@@ -101,7 +101,7 @@ namespace OniTrueDarkness
             int sleepLimit = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT;
             if (lux <= 0)
             {
-                return settings.Unlit / 100f;
+                return settings.PitchBlack / 100f;
             }
             if (lux >= settings.FullLux)
             {
@@ -109,9 +109,9 @@ namespace OniTrueDarkness
             }
             if (lux < sleepLimit)
             {
-                return Mathf.Lerp(settings.DimLow, settings.DimHigh, Mathf.InverseLerp(1, sleepLimit - 1, lux)) / 100f;
+                return Mathf.Lerp(settings.VeryDimLow, settings.VeryDimHigh, Mathf.InverseLerp(1, sleepLimit - 1, lux)) / 100f;
             }
-            return Mathf.Lerp(settings.Lit, 100, Mathf.InverseLerp(sleepLimit, settings.FullLux, lux)) / 100f;
+            return Mathf.Lerp(settings.Dim, 100, Mathf.InverseLerp(sleepLimit, settings.FullLux, lux)) / 100f;
         }
 
         private static float CellBrightness(int cell)

@@ -10,27 +10,27 @@ namespace OniTrueDarkness
     [JsonObject(MemberSerialization.OptIn)]
     public sealed class TrueDarknessSettings
     {
-        [Option("Unlit (%)", "A tile with no light at all, where Duplicants get no work bonus. 0 is pitch black. Applies the next time a colony is loaded.", Format = "F0")]
+        [Option("Pitch Black (%)", "A tile with no light at all, where Duplicants get no work bonus. 0 shows nothing. Applies the next time a colony is loaded.", Format = "F0")]
         [Limit(0, 100)]
         [JsonProperty]
-        public int Unlit { get; set; }
+        public int PitchBlack { get; set; }
 
-        [Option("Dim, at 1 lux (%)", "The faintest light that still counts as lit for work. Applies the next time a colony is loaded.", Format = "F0")]
+        [Option("Very Dim, at 1 lux (%)", "The faintest light that still counts as lit for work. Applies the next time a colony is loaded.", Format = "F0")]
         [Limit(0, 100)]
         [JsonProperty]
-        public int DimLow { get; set; }
+        public int VeryDimLow { get; set; }
 
-        [Option("Dim, at 499 lux (%)", "The brightest light a Duplicant still sleeps well in. Applies the next time a colony is loaded.", Format = "F0")]
+        [Option("Very Dim, at 499 lux (%)", "The brightest light a Duplicant still sleeps well in. Applies the next time a colony is loaded.", Format = "F0")]
         [Limit(0, 100)]
         [JsonProperty]
-        public int DimHigh { get; set; }
+        public int VeryDimHigh { get; set; }
 
-        [Option("Lit, at 500 lux (%)", "Too bright to sleep well. Rises from here to full brightness. Applies the next time a colony is loaded.", Format = "F0")]
+        [Option("Dim, at 500 lux (%)", "Too bright to sleep well. Rises from here to full brightness. Applies the next time a colony is loaded.", Format = "F0")]
         [Limit(0, 100)]
         [JsonProperty]
-        public int Lit { get; set; }
+        public int Dim { get; set; }
 
-        [Option("Full brightness (lux)", "Light at or above this is drawn as the game normally draws it. Applies the next time a colony is loaded.", Format = "F0")]
+        [Option("Full brightness (lux)", "Light at or above this is drawn as the game normally draws it. The game calls 1000 lux Well Lit. Applies the next time a colony is loaded.", Format = "F0")]
         [Limit(500, 2000)]
         [JsonProperty]
         public int FullLux { get; set; }
@@ -60,10 +60,10 @@ namespace OniTrueDarkness
 
         public TrueDarknessSettings()
         {
-            Unlit = 8;
-            DimLow = 35;
-            DimHigh = 55;
-            Lit = 75;
+            PitchBlack = 8;
+            VeryDimLow = 35;
+            VeryDimHigh = 55;
+            Dim = 75;
             FullLux = 1000;
             Walls = 50;
             ToolMinimum = 40;
