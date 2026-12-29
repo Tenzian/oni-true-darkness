@@ -443,6 +443,12 @@ namespace OniTrueDarkness
                 return;
             }
 
+            if (building_controller.PrefabID() == WallToiletConfig.ID)
+            {
+                LightWallToilet(__instance.meterController, building_controller, meter_animation);
+                return;
+            }
+
             var symbols = building_controller.AnimFiles[0].GetData().build.symbols;
             string lit = LitSymbols.Keys.FirstOrDefault(
                 name => symbols.Any(symbol => symbol.hash == new KAnimHashedString(name)));
@@ -496,6 +502,19 @@ namespace OniTrueDarkness
             {
                 StateLight.Add(screen.gameObject, ScreenColour).Follow("meter_display_frame", aside);
             }
+        }
+
+        // The bar of the Wall Toilet shows its water. While in use, a bar that is always full takes
+        // its place, and turns from the blue of the water to the colour of the waste.
+        private static void LightWallToilet(
+            KBatchedAnimController bar, KAnimControllerBase toilet, string meter_animation)
+        {
+            var (symbol, full) = meter_animation == "meter_dirty" ? ("meter_dirty", LightStyle.Green)
+                : meter_animation == "meter_gunky" ? ("meter_gunky", LightStyle.Magenta)
+                : ("meter_water", LightStyle.Blue);
+            toilet.gameObject.AddOrGet<GaugeLights>().Add(
+                bar, symbol, level => Color.Lerp(LightStyle.Blue, full, level),
+                darkWhenEmpty: symbol == "meter_water", oneColour: true);
         }
 
         /// <summary>The colour of a gauge's light at each level, to match the art of the gauge.</summary>
