@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
+using Klei.AI;
 using TUNING;
 using UnityEngine;
 
@@ -91,6 +92,25 @@ namespace OniTrueDarkness
                 text, GameUtil.GetFormattedPercent(-LightStyle.Chosen.DarkPenalty));
             item.resolveTooltipCallback_shouldStillCallIfDataIsNull = true;
             return item;
+        }
+    }
+
+    // The calorie rate shown during a meal is for display only, as the calories come with the food.
+    // The game has a figure for a lit meal but none for a slowed one.
+    [HarmonyPatch(typeof(Edible), "OnWorkTick")]
+    public static class Edible_OnWorkTick_Patch
+    {
+        // As the game has it for a meal that is neither lit nor slowed.
+        private const float CaloriesPerSecond = 50000f;
+
+        public static void Prefix(
+            Edible __instance, WorkerBase worker, AttributeModifier ___caloriesModifier)
+        {
+            if (!__instance.currentlyLit)
+            {
+                ___caloriesModifier.SetValue(
+                    CaloriesPerSecond * __instance.GetEfficiencyMultiplier(worker));
+            }
         }
     }
 
