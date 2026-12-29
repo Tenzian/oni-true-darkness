@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using TUNING;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -318,11 +319,13 @@ namespace OniTrueDarkness
                 // The Peat Burner's fire door.
                 { PeatGeneratorConfig.ID, new[] {
                     (LightStyle.Orange, Running, At(-0.85f, 0.45f)) } },
-                // The orange and pink lamps on the end of the Tidal Turbine, which share one light,
-                // lit while the tide is flowing out and giving it power.
+                // The orange and pink lamps on the end of the Tidal Turbine, which share a light in
+                // their tile and one in the tile beside it, lit while the tide is flowing out and
+                // giving it power.
                 { ReefGeneratorConfig.ID, new[] {
                     (Color.Lerp(LightStyle.Orange, LightStyle.Magenta, 0.5f),
-                        new[] { "exhale_pre", "exhale_loop", "exhale_pst" }, At(1.6f, 2.4f)) } },
+                        new[] { "exhale_pre", "exhale_loop", "exhale_pst" },
+                        At(1f, 2.4f, 1.6f, 2.4f)) } },
             };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
@@ -360,6 +363,12 @@ namespace OniTrueDarkness
                     else if (Halved.Contains(__instance.PrefabID().Name))
                     {
                         light.Halve();
+                    }
+                    else if (__instance.PrefabID() == ReefGeneratorConfig.ID)
+                    {
+                        // The brightest a tile can be and still count as very dim.
+                        light.Restyle(
+                            lamp => lamp.Lux = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1);
                     }
                 }
             }
