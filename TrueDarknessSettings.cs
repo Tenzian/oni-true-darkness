@@ -1,0 +1,65 @@
+using Newtonsoft.Json;
+using PeterHan.PLib.Options;
+
+namespace OniTrueDarkness
+{
+    /// <summary>
+    /// How bright each band of light is drawn, as a percentage of the game's normal brightness.
+    /// Format is set because PLib's slider labels default to "G3", which shows 1000 as 1E+03.
+    /// </summary>
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class TrueDarknessSettings
+    {
+        [Option("Unlit (%)", "A tile with no light at all, where Duplicants get no work bonus. 0 is pitch black. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int Unlit { get; set; }
+
+        [Option("Dim, at 1 lux (%)", "The faintest light that still counts as lit for work. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int DimLow { get; set; }
+
+        [Option("Dim, at 499 lux (%)", "The brightest light a Duplicant still sleeps well in. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int DimHigh { get; set; }
+
+        [Option("Lit, at 500 lux (%)", "Too bright to sleep well. Rises from here to full brightness. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int Lit { get; set; }
+
+        [Option("Full brightness (lux)", "Light at or above this is drawn as the game normally draws it. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(500, 2000)]
+        [JsonProperty]
+        public int FullLux { get; set; }
+
+        [Option("Walls (%)", "A solid tile shows at least this share of the brightness of the brightest open tile beside it, so rooms keep their shape. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int Walls { get; set; }
+
+        [Option("Minimum while using a tool (%)", "Nothing is drawn darker than this while digging, building or using any other tool. 0 leaves the dark as it is. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int ToolMinimum { get; set; }
+
+        [Option("Fade-out (seconds)", "How long a tile takes to go dark when its light goes. Light always appears at once. Applies the next time a colony is loaded.", Format = "F1")]
+        [Limit(0, 3)]
+        [JsonProperty]
+        public float FadeSeconds { get; set; }
+
+        public TrueDarknessSettings()
+        {
+            Unlit = 8;
+            DimLow = 35;
+            DimHigh = 55;
+            Lit = 75;
+            FullLux = 1000;
+            Walls = 50;
+            ToolMinimum = 40;
+            FadeSeconds = 0.4f;
+        }
+    }
+}
