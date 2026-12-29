@@ -68,7 +68,7 @@ namespace OniTrueDarkness
             Walls = 50;
             ToolMinimum = 40;
             FadeSeconds = 0.4f;
-            MagmaLux = 300;
+            MagmaLux = 500;
         }
     }
 }
