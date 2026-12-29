@@ -173,9 +173,10 @@ namespace OniTrueDarkness
     [HarmonyPatch(typeof(Game), "OnPrefabInit")]
     internal static class GameOnPrefabInitPatch
     {
-        internal static void Postfix()
+        internal static void Postfix(Game __instance)
         {
             Darkness.LoadSettings();
+            __instance.gameObject.AddOrGet<MagmaGlow>();
         }
     }
 
