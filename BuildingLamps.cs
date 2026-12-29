@@ -395,6 +395,71 @@ namespace OniTrueDarkness
         }
     }
 
+    // The Disease Clinic's lamp, and the chamber that scans its patient.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_DiseaseClinic_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.Def.PrefabID != AdvancedDoctorStationConfig.ID)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color Glow(string symbol, Color colour)
+            {
+                anim.GetSymbolLocalTransform(symbol, out bool drawn);
+                return drawn ? colour : Color.clear;
+            }
+
+            StateLight.Add(__instance.gameObject, () => Glow("light_bloom", LightStyle.Yellow))
+                .Follow("light_bloom");
+
+            // The scan rings sweep up and down, so the light stays put in both halves of the chamber.
+            foreach (float aside in new[] { -0.5f, 0.5f })
+            {
+                StateLight.Add(__instance.gameObject, () => Glow("healfx_bloom", LightStyle.Green))
+                    .Pin(new Vector2(aside, 1.5f));
+            }
+        }
+    }
+
+    // The headrest, screen and ready lamp of the Lubrication Station.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_LubricationStation_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.Def.PrefabID != OilChangerConfig.ID)
+            {
+                return;
+            }
+
+            GameObject station = __instance.gameObject;
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color InUse(Color colour)
+            {
+                return anim.currentAnim == "working_loop" ? colour : Color.clear;
+            }
+
+            // The lamp is a gauge of its own to the game, lit for as long as the station is ready.
+            Color ReadyColour()
+            {
+                var changer = station.GetSMI<OilChanger.Instance>();
+                return changer != null && changer.IsInsideState(changer.sm.operational.ready)
+                    ? LightStyle.Green
+                    : Color.clear;
+            }
+
+            StateLight.Add(station, () => InUse(LightStyle.Yellow)).Pin(new Vector2(-1.05f, 2.65f));
+            StateLight.Add(station, () => InUse(LightStyle.Green)).Pin(new Vector2(0.6f, 1.5f));
+            StateLight.Add(station, ReadyColour).Pin(new Vector2(0.45f, 2.3f));
+        }
+    }
+
     // The cyan rocker of the Canister Filler pops up to show that a canister is ready.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_CanisterFiller_Patch
