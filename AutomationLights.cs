@@ -41,7 +41,8 @@ namespace OniTrueDarkness
                 return;
             }
 
-            if (RobotLights.TryAdd(__instance))
+            // Robots are lit as they spawn, whether or not a mod has given them a switch.
+            if (RobotLights.Lights(__instance.PrefabID()))
             {
                 return;
             }

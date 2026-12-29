@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HarmonyLib;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -16,12 +17,18 @@ namespace OniTrueDarkness
             { ScoutRoverConfig.ID, LightStyle.Cyan },
         };
 
-        /// <returns>Whether the switch is a robot's, which then needs no other light.</returns>
-        public static bool TryAdd(Switch robot)
+        /// <summary>Lights a robot. Anything else built as a Rover is left alone.</summary>
+        public static void Add(GameObject robot)
         {
-            // The "Control your Robots" mod turns robots off and on with a Switch. The Flydo's
-            // head shows a green symbol while it runs on a charged power bank, and a red one when
-            // the bank is low or flat, or the Flydo is off.
+            // The game's robots cannot be turned off, but mods such as "Control your Robots" give
+            // them a Switch to do it with.
+            bool IsOn()
+            {
+                return !robot.TryGetComponent(out Switch toggle) || toggle.IsSwitchedOn;
+            }
+
+            // The Flydo's head shows a green symbol while it runs on a charged power bank, and a
+            // red one when the bank is low or flat, or the Flydo is off.
             if (robot.PrefabID() == FetchDroneConfig.ID)
             {
                 bool IsCharged()
@@ -31,27 +38,26 @@ namespace OniTrueDarkness
                         && battery.IsInsideState(battery.sm.powered.highBattery);
                 }
 
-                StateLight.Add(robot.gameObject,
-                    () => robot.IsSwitchedOn && IsCharged(), 0.5f)
+                StateLight.Add(robot, () => IsOn() && IsCharged(), 0.5f)
                     .Halve(strengthToo: true)
                     .Restyle(SpreadForRobot)
                     .Follow("meter_target");
-                return true;
             }
-
             // Other robots are left dark while off or defunct.
-            if (RobotColours.TryGetValue(robot.PrefabID(), out Color eyes))
+            else if (RobotColours.TryGetValue(robot.PrefabID(), out Color eyes))
             {
-                StateLight.Add(robot.gameObject,
-                    () => robot.IsSwitchedOn && !robot.HasTag(GameTags.Dead), 0.5f,
-                    eyes, Color.clear)
+                StateLight.Add(robot,
+                    () => IsOn() && !robot.HasTag(GameTags.Dead), 0.5f, eyes, Color.clear)
                     .Halve(strengthToo: true)
                     .Restyle(SpreadForRobot)
                     .Follow("scout_body");
-                return true;
             }
+        }
 
-            return false;
+        /// <summary>Whether this is a robot lit here, whose switch needs no light of its own.</summary>
+        public static bool Lights(Tag prefab)
+        {
+            return prefab == FetchDroneConfig.ID || RobotColours.ContainsKey(prefab);
         }
 
         // Robots move, and the game lights whole tiles, so a light of one tile visibly hops after
@@ -64,6 +70,26 @@ namespace OniTrueDarkness
             light.FalloffRate = 1f;
             light.drawOverlay = true;
             light.overlayColour = TUNING.LIGHT2D.LIGHT_OVERLAY;
+        }
+    }
+
+    // The Rover and the Biobot.
+    [HarmonyPatch(typeof(BaseRoverConfig), nameof(BaseRoverConfig.OnSpawn))]
+    public static class BaseRoverConfig_OnSpawn_Patch
+    {
+        public static void Postfix(GameObject inst)
+        {
+            RobotLights.Add(inst);
+        }
+    }
+
+    // The Flydo.
+    [HarmonyPatch(typeof(FetchDroneConfig), nameof(FetchDroneConfig.OnSpawn))]
+    public static class FetchDroneConfig_OnSpawn_Patch
+    {
+        public static void Postfix(GameObject inst)
+        {
+            RobotLights.Add(inst);
         }
     }
 
