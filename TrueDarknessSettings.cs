@@ -116,8 +116,8 @@ namespace OniTrueDarkness
             HatRange = 4;
             HatColourStrength = 1f;
             GaugeColourStrength = 5f;
-            RobotRange = 3;
-            RobotColourStrength = 1f;
+            RobotRange = 2;
+            RobotColourStrength = 2f;
         }
 
         #endregion
