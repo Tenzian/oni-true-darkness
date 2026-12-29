@@ -180,6 +180,16 @@ namespace OniTrueDarkness
         }
     }
 
+    // Standard and Bionic Duplicants both use MinionIdentity.
+    [HarmonyPatch(typeof(MinionIdentity), "OnPrefabInit")]
+    internal static class MinionIdentityOnPrefabInitPatch
+    {
+        internal static void Postfix(MinionIdentity __instance)
+        {
+            __instance.gameObject.AddOrGet<HatLight>();
+        }
+    }
+
     [HarmonyPatch(typeof(PropertyTextures), "LateUpdate")]
     internal static class PropertyTexturesLateUpdatePatch
     {

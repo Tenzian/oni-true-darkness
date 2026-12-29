@@ -58,6 +58,18 @@ namespace OniTrueDarkness
         [JsonProperty]
         public int MagmaLux { get; set; }
 
+        // Game reference points: a floor lamp is 1000 lux with a range of 4, a shine bug is 1800 lux
+        // with a range of 5 and the Bionic Duplicant's mouth light is 1800 lux with a range of 3.
+        [Option("Hat light (lux)", "How bright a skill hat's light is in the cell the Duplicant stands in. It fades with distance. A floor lamp gives 1000 lux. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(1, 5000)]
+        [JsonProperty]
+        public int HatLux { get; set; }
+
+        [Option("Hat light range (cells)", "How far a skill hat's light reaches, in cells. Solid tiles block it. A floor lamp reaches 4 cells. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(1, 12)]
+        [JsonProperty]
+        public int HatRange { get; set; }
+
         public TrueDarknessSettings()
         {
             PitchBlack = 8;
@@ -69,6 +81,8 @@ namespace OniTrueDarkness
             ToolMinimum = 40;
             FadeSeconds = 0.4f;
             MagmaLux = 500;
+            HatLux = 500;
+            HatRange = 4;
         }
     }
 }
