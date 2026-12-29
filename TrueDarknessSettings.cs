@@ -63,7 +63,7 @@ namespace OniTrueDarkness
 
         #region Work
 
-        [Option("Dark Workspace penalty (%)", "How much slower Duplicants work on a tile under 500 lux, where it is very dim or darker. Eating takes the same time in any light, whatever this is set to. Above 0, Lit Workspace also needs 1000 lux instead of any light at all. 0 leaves work as the game has it. Applies the next time a colony is loaded.", "Work", Format = "F0")]
+        [Option("Dark Workspace penalty (%)", "How much slower Duplicants work on a tile under 500 lux, where it is very dim or darker. Eating is slowed too, though a meal still gives the same calories. Above 0, Lit Workspace also needs 1000 lux instead of any light at all. 0 leaves work as the game has it. Applies the next time a colony is loaded.", "Work", Format = "F0")]
         [Limit(0, 50)]
         [JsonProperty]
         public int DarkPenalty { get; set; }

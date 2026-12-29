@@ -94,16 +94,6 @@ namespace OniTrueDarkness
         }
     }
 
-    // Light makes no difference to eating, so a meal is taken in at the same rate anywhere.
-    [HarmonyPatch(typeof(Edible), "OnPrefabInit")]
-    public static class Edible_OnPrefabInit_Patch
-    {
-        public static void Postfix(ref bool ___lightEfficiencyBonus)
-        {
-            ___lightEfficiencyBonus = false;
-        }
-    }
-
     [HarmonyPatch(typeof(Workable), nameof(Workable.StopWork))]
     public static class Workable_StopWork_Patch
     {
