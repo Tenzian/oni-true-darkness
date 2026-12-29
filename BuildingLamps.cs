@@ -318,6 +318,11 @@ namespace OniTrueDarkness
                 // The Peat Burner's fire door.
                 { PeatGeneratorConfig.ID, new[] {
                     (LightStyle.Orange, Running, At(-0.85f, 0.45f)) } },
+                // The orange and pink lamps on the end of the Tidal Turbine, which share one light,
+                // lit while the tide is flowing out and giving it power.
+                { ReefGeneratorConfig.ID, new[] {
+                    (Color.Lerp(LightStyle.Orange, LightStyle.Magenta, 0.5f),
+                        new[] { "exhale_pre", "exhale_loop", "exhale_pst" }, At(1.6f, 2.4f)) } },
             };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
