@@ -61,6 +61,15 @@ namespace OniTrueDarkness
 
         #endregion
 
+        #region Work
+
+        [Option("Dark Workspace penalty (%)", "How much slower Duplicants work on a tile under 500 lux, where it is very dim or darker. Eating is not slowed. Above 0, Lit Workspace also needs 1000 lux instead of any light at all. 0 leaves work as the game has it. Applies the next time a colony is loaded.", "Work", Format = "F0")]
+        [Limit(0, 50)]
+        [JsonProperty]
+        public int DarkPenalty { get; set; }
+
+        #endregion
+
         #region Hats
 
         // Game reference points: a floor lamp is 1000 lux with a range of 4, a shine bug is 1800 lux
@@ -113,6 +122,7 @@ namespace OniTrueDarkness
             ToolMinimum = 0;
             FadeInSeconds = 0.15f;
             FadeSeconds = 0.4f;
+            DarkPenalty = 30;
             HatRange = 4;
             HatColourStrength = 2f;
             GaugeColourStrength = 2f;
