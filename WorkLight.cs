@@ -43,9 +43,7 @@ namespace OniTrueDarkness
 
             int penalty = LightStyle.Chosen.DarkPenalty;
             int cell = Grid.PosToCell(worker);
-            // Eating gains calories for as long as it lasts, so slowing it would get more out of
-            // the same food.
-            bool dark = penalty > 0 && ___lightEfficiencyBonus && !(__instance is Edible)
+            bool dark = penalty > 0 && ___lightEfficiencyBonus
                 && Grid.IsValidCell(cell)
                 && Grid.LightIntensity[cell] < DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT;
             if (dark)
@@ -93,6 +91,16 @@ namespace OniTrueDarkness
                 text, GameUtil.GetFormattedPercent(-LightStyle.Chosen.DarkPenalty));
             item.resolveTooltipCallback_shouldStillCallIfDataIsNull = true;
             return item;
+        }
+    }
+
+    // Light makes no difference to eating, so a meal is taken in at the same rate anywhere.
+    [HarmonyPatch(typeof(Edible), "OnPrefabInit")]
+    public static class Edible_OnPrefabInit_Patch
+    {
+        public static void Postfix(ref bool ___lightEfficiencyBonus)
+        {
+            ___lightEfficiencyBonus = false;
         }
     }
 
