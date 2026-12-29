@@ -395,7 +395,8 @@ namespace OniTrueDarkness
         }
     }
 
-    // The Disease Clinic's lamp, and the chamber that scans its patient.
+    // The Disease Clinic's lamp. The chamber below it is left unlit: with a patient's hat in there
+    // too, it was far too bright.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_DiseaseClinic_Patch
     {
@@ -408,21 +409,13 @@ namespace OniTrueDarkness
 
             var anim = __instance.GetComponent<KBatchedAnimController>();
 
-            Color Glow(string symbol, Color colour)
+            Color LampColour()
             {
-                anim.GetSymbolLocalTransform(symbol, out bool drawn);
-                return drawn ? colour : Color.clear;
+                anim.GetSymbolLocalTransform("light_bloom", out bool lit);
+                return lit ? LightStyle.Yellow : Color.clear;
             }
 
-            StateLight.Add(__instance.gameObject, () => Glow("light_bloom", LightStyle.Yellow))
-                .Follow("light_bloom");
-
-            // The scan rings sweep up and down, so the light stays put in both halves of the chamber.
-            foreach (float aside in new[] { -0.5f, 0.5f })
-            {
-                StateLight.Add(__instance.gameObject, () => Glow("healfx_bloom", LightStyle.Green))
-                    .Pin(new Vector2(aside, 1.5f));
-            }
+            StateLight.Add(__instance.gameObject, LampColour).Follow("light_bloom");
         }
     }
 
