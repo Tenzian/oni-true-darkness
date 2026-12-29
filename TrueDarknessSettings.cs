@@ -49,7 +49,12 @@ namespace OniTrueDarkness
         [JsonProperty]
         public int ToolMinimum { get; set; }
 
-        [Option("Fade-out (seconds)", "How long a tile takes to go dark when its light goes. Light always appears at once. Applies the next time a colony is loaded.", "Darkness", Format = "F1")]
+        [Option("Fade-in (seconds)", "How long a tile takes to brighten fully when light reaches it. Softens lights that hop between tiles, but trails a little behind moving ones. 0 shows light at once. Applies the next time a colony is loaded.", "Darkness", Format = "F2")]
+        [Limit(0, 1)]
+        [JsonProperty]
+        public float FadeInSeconds { get; set; }
+
+        [Option("Fade-out (seconds)", "How long a tile takes to go dark when its light goes. Applies the next time a colony is loaded.", "Darkness", Format = "F1")]
         [Limit(0, 3)]
         [JsonProperty]
         public float FadeSeconds { get; set; }
@@ -109,6 +114,7 @@ namespace OniTrueDarkness
             FullLux = 1000;
             Walls = 50;
             ToolMinimum = 0;
+            FadeInSeconds = 0.15f;
             FadeSeconds = 0.4f;
             MagmaLux = 500;
             HatLux = 500;

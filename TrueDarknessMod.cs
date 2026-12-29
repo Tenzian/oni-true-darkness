@@ -42,13 +42,14 @@ namespace OniTrueDarkness
         private static TrueDarknessSettings settings = new TrueDarknessSettings();
 
         private static bool darkening;
-        private static float fadeStep;
+        private static float fadeInStep;
+        private static float fadeOutStep;
         private static int frame;
         private static float minimum;
         private static float sunlight;
         private static int topRow;
 
-        // What each cell was last drawn at, and when, for fading out.
+        // What each cell was last drawn at, and when, for fading.
         private static int[] drawnFrame;
         private static float[] shown;
 
@@ -81,7 +82,8 @@ namespace OniTrueDarkness
             InterfaceTool tool = PlayerController.Instance != null ? PlayerController.Instance.ActiveTool : null;
             minimum = !capturing && tool != null && !(tool is SelectTool) ? settings.ToolMinimum / 100f : 0f;
 
-            fadeStep = !capturing && settings.FadeSeconds > 0f ? Time.unscaledDeltaTime / settings.FadeSeconds : 1f;
+            fadeInStep = capturing ? 1f : FadeStep(settings.FadeInSeconds);
+            fadeOutStep = capturing ? 1f : FadeStep(settings.FadeSeconds);
         }
 
         public static void Install()
@@ -146,10 +148,18 @@ namespace OniTrueDarkness
         private static float Fade(int cell, float target)
         {
             // A cell just scrolled into view has only a stale value, so it is not faded from.
-            float value = drawnFrame[cell] == frame - 1 ? Mathf.Max(target, shown[cell] - fadeStep) : target;
+            float value = drawnFrame[cell] == frame - 1
+                ? Mathf.Clamp(target, shown[cell] - fadeOutStep, shown[cell] + fadeInStep)
+                : target;
             drawnFrame[cell] = frame;
             shown[cell] = value;
             return value;
+        }
+
+        /// <returns>How much of full brightness a fade may cover this frame.</returns>
+        private static float FadeStep(float seconds)
+        {
+            return seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
         }
 
         private static void WriteFog(TextureRegion region, int x0, int y0, int x1, int y1)
