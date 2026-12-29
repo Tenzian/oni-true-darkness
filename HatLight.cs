@@ -50,6 +50,12 @@ namespace OniTrueDarkness
             {
                 return;
             }
+            // A Bionic Duplicant's bedtime mouth light is this same Light2D, as the game fetches it
+            // with AddOrGet, so it is left to the game.
+            if (gameObject.HasTag(GameTags.BionicBedTime))
+            {
+                return;
+            }
             if (!TryGetLightOffset(out Vector2 offset))
             {
                 if (light.enabled)
