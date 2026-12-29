@@ -318,10 +318,6 @@ namespace OniTrueDarkness
                 // The Peat Burner's fire door.
                 { PeatGeneratorConfig.ID, new[] {
                     (LightStyle.Orange, Running, At(-0.85f, 0.45f)) } },
-                // The Hydrogen Generator's bulb rides a piston and flashes, so both of the tiles
-                // that it travels through are lit, steadily.
-                { HydrogenGeneratorConfig.ID, new[] {
-                    (LightStyle.Yellow, new[] { "working_loop" }, At(0.9f, 1.5f, 0.9f, 2.5f)) } },
             };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
@@ -376,6 +372,29 @@ namespace OniTrueDarkness
     // Lamps that the art draws green while the building is at work, or can be used, and red while
     // not. The Breathing Station takes no power, so its lamp is red for want of oxygen; the
     // dischargers are green while they discharge.
+    // The Hydrogen Generator's bulb rides a piston, and glows only on the way down.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_HydrogenBulb_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.PrefabID() != HydrogenGeneratorConfig.ID)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color BulbColour()
+            {
+                anim.GetSymbolLocalTransform("light_bloom", out bool glowing);
+                return glowing ? LightStyle.Yellow : Color.clear;
+            }
+
+            StateLight.Add(__instance.gameObject, BulbColour).Follow("light_bloom");
+        }
+    }
+
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_GreenRedLamp_Patch
     {

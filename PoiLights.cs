@@ -9,8 +9,8 @@ namespace OniTrueDarkness
     #region Geysers and vents
 
     // An analysed geyser or vent carries a spinner with a green lamp, which becomes a green screen
-    // while a Geotuner is tuning it. The art bobs the spinner about as the geyser erupts, so the
-    // light is kept where it rests.
+    // while a Geotuner is tuning it. The art bobs the spinner about as the geyser erupts, and the
+    // light goes with it.
     [HarmonyPatch(typeof(Studyable), "OnSpawn")]
     public static class Studyable_OnSpawn_Patch
     {
@@ -32,7 +32,9 @@ namespace OniTrueDarkness
             // The box with the lamp or screen is at the bottom of the spinner.
             Vector2 origin = __instance.transform.GetPosition();
             var box = new Vector2((min.x + max.x) / 2f - origin.x, min.y + 0.35f - origin.y);
-            StateLight.Add(__instance.gameObject, Colour).SetPlaces(box, box);
+            StateLight light = StateLight.Add(__instance.gameObject, Colour);
+            light.SetPlaces(box, box);
+            light.Follow(__instance.meterTrackerSymbol, above: 0.35f - (max.y - min.y) / 2f);
         }
     }
 

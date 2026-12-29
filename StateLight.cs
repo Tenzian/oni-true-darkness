@@ -17,6 +17,7 @@ namespace OniTrueDarkness
         private KBatchedAnimController anim;
         private string followed;
         private float followedAside;
+        private float followedAbove;
         private Vector2? pinned;
         private bool halved;
         private bool faint;
@@ -79,11 +80,13 @@ namespace OniTrueDarkness
         /// jump is drawn by its animation alone, with the robot's position following at the end.
         /// </summary>
         /// <param name="aside">How far to the right of the middle of the sprite to keep it.</param>
-        public void Follow(string symbol, float aside = 0f)
+        /// <param name="above">How far above the middle of the sprite to keep it.</param>
+        public void Follow(string symbol, float aside = 0f, float above = 0f)
         {
             anim = GetComponent<KBatchedAnimController>();
             followed = symbol;
             followedAside = aside;
+            followedAbove = above;
         }
 
         /// <summary>
@@ -110,6 +113,7 @@ namespace OniTrueDarkness
             {
                 place = (min + max) / 2f - (Vector2)transform.GetPosition();
                 place.x += followedAside;
+                place.y += followedAbove;
             }
             else if (pinned is Vector2 point)
             {
