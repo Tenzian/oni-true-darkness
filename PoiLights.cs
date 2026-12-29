@@ -206,8 +206,8 @@ namespace OniTrueDarkness
                 {
                     // The prongs, the band of lamps around the middle, and the two on the door.
                     At(0.9f, 3.6f, LightStyle.White),
-                    At(-1.7f, 1.9f, LightStyle.White), At(-0.5f, 2.3f, LightStyle.White),
-                    At(0.5f, 2.25f, LightStyle.White), At(1.15f, 1.85f, LightStyle.White),
+                    At(-2.2f, 1.45f, LightStyle.White), At(-1.45f, 2.2f, LightStyle.White),
+                    At(-0.5f, 2.3f, LightStyle.White), At(0.5f, 2.25f, LightStyle.White),
                     At(0.65f, 1.35f, LightStyle.White),
                 } },
             { "gravitas_hand_scanner_kanim", new[] { At(0f, 0.55f, LightStyle.Green) } },
