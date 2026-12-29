@@ -56,6 +56,8 @@ namespace OniTrueDarkness
             // with AddOrGet, so it is left to the game.
             if (gameObject.HasTag(GameTags.BionicBedTime))
             {
+                // The game sets everything else about it, but would keep the hat's colour strength.
+                light.IntensityAnimation = 1f;
                 return;
             }
             if (!TryGetLightOffset(out Vector2 offset))
@@ -91,8 +93,9 @@ namespace OniTrueDarkness
         {
             light.shape = LightShape.Circle;
             light.Range = settings.HatRange;
-            light.Lux = settings.HatLux;
+            light.Lux = LightStyle.Lux();
             light.Color = LIGHT2D.LIGHT_ORANGE;
+            light.IntensityAnimation = settings.HatColourStrength;
             light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
             light.drawOverlay = true;
         }

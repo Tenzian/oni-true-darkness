@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using PeterHan.PLib.Options;
 
 namespace OniTrueDarkness
 {
@@ -10,10 +9,11 @@ namespace OniTrueDarkness
     // reveal fog of war, then treat magma as a normal light source.
     public sealed class MagmaGlow : KMonoBehaviour, ISim1000ms
     {
+        // A magma cell lights itself and the four cells beside it, and emitters add up: magma
+        // surrounded by magma is five times as bright as an open cell beside a flat magma edge.
         private const float Radius = 1f;
 
         private LightGridManager.LightGridEmitter[] emitters;
-        private int lux;
         private ushort magmaIndex;
         private bool firstScanLogged;
 
@@ -28,8 +28,6 @@ namespace OniTrueDarkness
             {
                 emitters = new LightGridManager.LightGridEmitter[Grid.CellCount];
                 magmaIndex = ElementLoader.GetElementIndex(SimHashes.Magma);
-                // ReadSettings gives null until the options file has been written once.
-                lux = (POptions.ReadSettings<TrueDarknessSettings>() ?? new TrueDarknessSettings()).MagmaLux;
             }
 
             Stopwatch timer = Stopwatch.StartNew();
@@ -44,7 +42,7 @@ namespace OniTrueDarkness
                     LightGridManager.LightGridEmitter.State state = LightGridManager.LightGridEmitter.State.DEFAULT;
                     state.origin = cell;
                     state.radius = Radius;
-                    state.intensity = lux;
+                    state.intensity = LightStyle.Lux();
                     emitter = new LightGridManager.LightGridEmitter();
                     emitter.Refresh(state);
                     emitters[cell] = emitter;
@@ -61,7 +59,7 @@ namespace OniTrueDarkness
             if (!firstScanLogged)
             {
                 firstScanLogged = true;
-                Debug.Log("[oni-true-darkness] first magma scan: " + added + " magma cells lit at " + lux + " lux in " + timer.ElapsedMilliseconds + " ms");
+                Debug.Log("[oni-true-darkness] first magma scan: " + added + " magma cells lit at " + LightStyle.Lux() + " lux in " + timer.ElapsedMilliseconds + " ms");
             }
         }
     }

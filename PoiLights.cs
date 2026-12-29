@@ -13,7 +13,7 @@ namespace OniTrueDarkness
     // while a Geotuner is tuning it. The art bobs the spinner about as the geyser erupts, and the
     // light goes with it. On the liquid geysers that takes it in and out of the tile above, which
     // flashes, so both tiles are then lit,
-    // at no more than the brightest a tile can be and still count as very dim.
+    // at the brightest a tile can be and still count as very dim.
     [HarmonyPatch(typeof(Studyable), "OnSpawn")]
     public static class Studyable_OnSpawn_Patch
     {
@@ -59,8 +59,7 @@ namespace OniTrueDarkness
             {
                 Vector2 place = box + new Vector2(0f, up);
                 StateLight.Add(__instance.gameObject, () => Bobbing() ? Colour() : Color.clear)
-                    .Restyle(lamp => lamp.Lux =
-                        Mathf.Min(lamp.Lux, DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1))
+                    .Restyle(lamp => lamp.Lux = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1)
                     .SetPlaces(place, place);
             }
         }

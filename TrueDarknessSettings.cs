@@ -61,40 +61,23 @@ namespace OniTrueDarkness
 
         #endregion
 
-        #region Magma
-
-        // Game reference points: a floor lamp is 1000 lux, a ceiling light 1800. Each emitter reaches
-        // its own cell and the four beside it, and emitters add up: a magma cell surrounded by magma
-        // is five times this, and an open cell beside a flat magma edge is one times this.
-        [Option("Magma light (lux)", "How much light each magma cell gives off, to itself and the four cells beside it. Light from neighbouring magma cells adds up, so magma surrounded by magma is up to five times brighter. A floor lamp gives 1000 lux. Applies the next time a colony is loaded.", "Magma", Format = "F0")]
-        [Limit(1, 5000)]
-        [JsonProperty]
-        public int MagmaLux { get; set; }
-
-        #endregion
-
         #region Hats
 
         // Game reference points: a floor lamp is 1000 lux with a range of 4, a shine bug is 1800 lux
         // with a range of 5 and the Bionic Duplicant's mouth light is 1800 lux with a range of 3.
-        [Option("Hat light (lux)", "How bright a skill hat's light is in the cell the Duplicant stands in. It fades with distance. A floor lamp gives 1000 lux. Applies the next time a colony is loaded.", "Hats", Format = "F0")]
-        [Limit(1, 5000)]
-        [JsonProperty]
-        public int HatLux { get; set; }
-
         [Option("Hat light range (cells)", "How far a skill hat's light reaches, in cells. Solid tiles block it. A floor lamp reaches 4 cells. Applies the next time a colony is loaded.", "Hats", Format = "F0")]
         [Limit(1, 12)]
         [JsonProperty]
         public int HatRange { get; set; }
 
+        [Option("Hat colour strength", "How strongly the orange glow of skill hats is drawn, where 1 is as the game draws it. Does not change the lux. Applies the next time a colony is loaded.", "Hats", Format = "F1")]
+        [Limit(0, 8)]
+        [JsonProperty]
+        public float HatColourStrength { get; set; }
+
         #endregion
 
         #region Gauges
-
-        [Option("Gauge light (lux)", "How well a lit gauge or indicator shows up in the dark. A floor lamp gives 1000 lux. From 500, Duplicants no longer count the cell as dark for sleeping. Applies the next time a colony is loaded.", "Gauges", Format = "F0")]
-        [Limit(1, 2000)]
-        [JsonProperty]
-        public int GaugeLux { get; set; }
 
         [Option("Gauge colour strength", "How strongly the coloured glow of gauges and indicators is drawn. At 1 it is hard to tell the colour. Does not change the lux. Applies the next time a colony is loaded.", "Gauges", Format = "F1")]
         [Limit(1, 8)]
@@ -116,10 +99,8 @@ namespace OniTrueDarkness
             ToolMinimum = 0;
             FadeInSeconds = 0.15f;
             FadeSeconds = 0.4f;
-            MagmaLux = 500;
-            HatLux = 500;
             HatRange = 4;
-            GaugeLux = 500;
+            HatColourStrength = 1f;
             GaugeColourStrength = 5f;
         }
 
