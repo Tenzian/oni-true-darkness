@@ -123,6 +123,44 @@ namespace OniTrueDarkness
         }
     }
 
+    // Each of the Programmable Pixel Pack's four pixels fills a tile, which is lit in the colour
+    // that the pixel is showing.
+    [HarmonyPatch(typeof(PixelPack), "OnSpawn")]
+    public static class PixelPack_OnSpawn_Patch
+    {
+        public static void Postfix(PixelPack __instance)
+        {
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            var ports = __instance.GetComponent<LogicPorts>();
+
+            for (int i = 0; i < 4; i++)
+            {
+                int pixel = i;
+                Color PixelColour()
+                {
+                    if (anim.currentAnim != "on_pre" && anim.currentAnim != "on")
+                    {
+                        return Color.clear;
+                    }
+
+                    // A wire of one bit drives all four pixels with its signal.
+                    bool ribbon = ports.GetConnectedWireBitDepth(PixelPack.PORT_ID)
+                        == LogicWire.BitDepth.FourBit;
+                    PixelPack.ColorPair colours = __instance.colorSettings[pixel];
+                    Color colour = LogicCircuitNetwork.IsBitActive(
+                        ribbon ? pixel : 0, __instance.logicValue)
+                        ? colours.activeColor
+                        : colours.standbyColor;
+                    // Black is one of the choices, and a black pixel gives no light.
+                    return colour.maxColorComponent > 0f ? colour : Color.clear;
+                }
+
+                StateLight.Add(__instance.gameObject, PixelColour)
+                    .Pin(new Vector2(pixel - 1.5f, 0.5f));
+            }
+        }
+    }
+
     // The Duplicant Checkpoint's sign is at the top of the three cells it covers.
     [HarmonyPatch(typeof(Checkpoint), "OnSpawn")]
     public static class Checkpoint_OnSpawn_Patch

@@ -326,6 +326,12 @@ namespace OniTrueDarkness
                     (Color.Lerp(LightStyle.Orange, LightStyle.Magenta, 0.5f),
                         new[] { "exhale_pre", "exhale_loop", "exhale_pst" },
                         At(1f, 2.4f, 1.6f, 2.4f)) } },
+                // The lamp in the roof of the Sauna's pod.
+                { SaunaConfig.ID, new[] {
+                    (LightStyle.Yellow, Powered, At(-0.3f, 2.5f)) } },
+                // The violet glow at the base of the Vertical Wind Tunnel.
+                { VerticalWindTunnelConfig.ID, new[] {
+                    (LightStyle.Magenta, Powered, At(-1f, 0.5f, 0f, 0.5f, 1f, 0.5f)) } },
             };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
@@ -375,7 +381,7 @@ namespace OniTrueDarkness
         }
 
         /// <summary>Places given as pairs of how far across and up each is.</summary>
-        private static Vector2[] At(params float[] pairs)
+        internal static Vector2[] At(params float[] pairs)
         {
             return Enumerable.Range(0, pairs.Length / 2)
                 .Select(i => new Vector2(pairs[2 * i], pairs[2 * i + 1]))
@@ -563,6 +569,59 @@ namespace OniTrueDarkness
             }
 
             StateLight.Add(__instance.gameObject, LampColour).Pin(place);
+        }
+    }
+
+    // Lights that the art draws only while they are on, each with its own sprite.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_SpriteLamp_Patch
+    {
+        private static readonly Dictionary<string, (string Sprite, Color Colour, Vector2[] Places)[]>
+            Lamps = new Dictionary<string, (string, Color, Vector2[])[]>
+            {
+                // The Jukebot's five party lights, from left to right, which take turns.
+                { PhonoboxConfig.ID, new[] {
+                    ("light_purple", LightStyle.Magenta, At(-2f, 1.5f)),
+                    ("light_blue", LightStyle.Blue, At(-1f, 1.5f)),
+                    ("light_green", LightStyle.Green, At(0f, 1.5f)),
+                    ("light_red", LightStyle.Red, At(1f, 1.5f)),
+                    ("light_yellow", LightStyle.Yellow, At(2f, 1.5f)) } },
+                // The Arcade Cabinet's screen, and the sign above it.
+                { ArcadeMachineConfig.ID, new[] {
+                    ("arcade_monitor_bloom", LightStyle.ScreenBlue,
+                        At(-1f, 1.5f, 0f, 1.5f, 1f, 1.5f)),
+                    ("arcade_fancy_light_bloom", LightStyle.Yellow, At(0f, 2.3f)) } },
+                // The lamp of the Space Cadet Centrifuge, which glows while it spins.
+                { AstronautTrainingCenterConfig.ID, new[] {
+                    ("light_bloom", LightStyle.Yellow, At(2.29f, 0.43f)) } },
+            };
+
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (!Lamps.TryGetValue(__instance.PrefabID().Name, out var lamps))
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            foreach (var (sprite, colour, places) in lamps)
+            {
+                Color SpriteColour()
+                {
+                    anim.GetSymbolLocalTransform(sprite, out bool drawn);
+                    return drawn ? colour : Color.clear;
+                }
+
+                foreach (Vector2 place in places)
+                {
+                    StateLight.Add(__instance.gameObject, SpriteColour).Pin(place);
+                }
+            }
+        }
+
+        private static Vector2[] At(params float[] pairs)
+        {
+            return BuildingComplete_OnSpawn_Patch.At(pairs);
         }
     }
 
