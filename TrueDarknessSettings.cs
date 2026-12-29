@@ -70,6 +70,16 @@ namespace OniTrueDarkness
         [JsonProperty]
         public int HatRange { get; set; }
 
+        [Option("Gauge light (lux)", "How well a lit gauge or indicator shows up in the dark. A floor lamp gives 1000 lux. From 500, Duplicants no longer count the cell as dark for sleeping. Applies the next time a colony is loaded.", Format = "F0")]
+        [Limit(1, 2000)]
+        [JsonProperty]
+        public int GaugeLux { get; set; }
+
+        [Option("Gauge colour strength", "How strongly the coloured glow of gauges and indicators is drawn. At 1 it is hard to tell the colour. Does not change the lux. Applies the next time a colony is loaded.", Format = "F1")]
+        [Limit(1, 8)]
+        [JsonProperty]
+        public float GaugeColourStrength { get; set; }
+
         public TrueDarknessSettings()
         {
             PitchBlack = 8;
@@ -83,6 +93,8 @@ namespace OniTrueDarkness
             MagmaLux = 500;
             HatLux = 500;
             HatRange = 4;
+            GaugeLux = 500;
+            GaugeColourStrength = 5f;
         }
     }
 }
