@@ -196,7 +196,7 @@ namespace OniTrueDarkness
             // The Crashed, Wrecked and Crushed Satellites.
             { "satellite1_kanim", new[]
                 {
-                    At(0.3f, 1.1f, LightStyle.Magenta), At(0.9f, 1.55f, LightStyle.Magenta),
+                    At(0.3f, 1.1f, LightStyle.Magenta), At(0.3f, 0.5f, LightStyle.Magenta),
                 } },
             { "satellite2_kanim", new[]
                 {
@@ -204,8 +204,11 @@ namespace OniTrueDarkness
                 } },
             { "satellite3_kanim", new[]
                 {
-                    At(0.9f, 3.6f, LightStyle.White), At(-0.3f, 2.35f, LightStyle.White),
-                    At(-1.9f, 1.5f, LightStyle.White),
+                    // The prongs, the band of lamps around the middle, and the two on the door.
+                    At(0.9f, 3.6f, LightStyle.White),
+                    At(-1.7f, 1.9f, LightStyle.White), At(-0.5f, 2.3f, LightStyle.White),
+                    At(0.5f, 2.25f, LightStyle.White), At(1.15f, 1.85f, LightStyle.White),
+                    At(0.65f, 1.35f, LightStyle.White),
                 } },
             { "gravitas_hand_scanner_kanim", new[] { At(0f, 0.55f, LightStyle.Green) } },
             // The Research Portals of the three DLCs that have them.
