@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace OniTrueDarkness
 {
+    #region Hat light
+
     // Gives a Duplicant a Light2D that is on only while a skill hat is equipped (MinionResume) and
     // the hat symbol is drawn in the Duplicant's current animation frame. Animations that take the
     // hat off, or do not draw it, therefore switch the light off with no list of states to maintain.
@@ -139,4 +141,6 @@ namespace OniTrueDarkness
             return true;
         }
     }
+
+    #endregion
 }

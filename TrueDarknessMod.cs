@@ -10,6 +10,8 @@ using UnityEngine;
 
 namespace OniTrueDarkness
 {
+    #region Mod setup
+
     public sealed class TrueDarknessMod : UserMod2
     {
         public override void OnLoad(Harmony harmony)
@@ -26,6 +28,10 @@ namespace OniTrueDarkness
             Darkness.Install();
         }
     }
+
+    #endregion
+
+    #region Darkness
 
     /// <summary>
     /// Stands in for the game's fog of war writer, which runs on worker threads every frame for the
@@ -170,6 +176,10 @@ namespace OniTrueDarkness
         }
     }
 
+    #endregion
+
+    #region Patches
+
     [HarmonyPatch(typeof(Game), "OnPrefabInit")]
     internal static class GameOnPrefabInitPatch
     {
@@ -200,4 +210,6 @@ namespace OniTrueDarkness
             Darkness.BeginFrame();
         }
     }
+
+    #endregion
 }

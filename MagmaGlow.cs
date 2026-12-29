@@ -3,6 +3,8 @@ using PeterHan.PLib.Options;
 
 namespace OniTrueDarkness
 {
+    #region Magma glow
+
     // Every magma cell gets its own LightGridEmitter, so its lux reaches Grid.LightCount by the same
     // path as a lamp. Mods that read Grid.LightIntensity, or patch LightGridEmitter.AddToGrid to
     // reveal fog of war, then treat magma as a normal light source.
@@ -63,4 +65,6 @@ namespace OniTrueDarkness
             }
         }
     }
+
+    #endregion
 }

@@ -3,6 +3,8 @@ using PeterHan.PLib.Options;
 
 namespace OniTrueDarkness
 {
+    #region Options
+
     /// <summary>
     /// The percentages are of the game's normal brightness. Format is set because PLib's slider
     /// labels default to "G3", which shows 1000 as 1E+03.
@@ -10,6 +12,8 @@ namespace OniTrueDarkness
     [JsonObject(MemberSerialization.OptIn)]
     public sealed class TrueDarknessSettings
     {
+        #region Darkness
+
         [Option("Pitch Black (%)", "A tile with no light at all, where Duplicants get no work bonus. 0 shows nothing. Applies the next time a colony is loaded.", "Darkness", Format = "F0")]
         [Limit(0, 100)]
         [JsonProperty]
@@ -50,6 +54,10 @@ namespace OniTrueDarkness
         [JsonProperty]
         public float FadeSeconds { get; set; }
 
+        #endregion
+
+        #region Magma
+
         // Game reference points: a floor lamp is 1000 lux, a ceiling light 1800. Each emitter reaches
         // its own cell and the four beside it, and emitters add up: a magma cell surrounded by magma
         // is five times this, and an open cell beside a flat magma edge is one times this.
@@ -57,6 +65,10 @@ namespace OniTrueDarkness
         [Limit(1, 5000)]
         [JsonProperty]
         public int MagmaLux { get; set; }
+
+        #endregion
+
+        #region Hats
 
         // Game reference points: a floor lamp is 1000 lux with a range of 4, a shine bug is 1800 lux
         // with a range of 5 and the Bionic Duplicant's mouth light is 1800 lux with a range of 3.
@@ -70,6 +82,10 @@ namespace OniTrueDarkness
         [JsonProperty]
         public int HatRange { get; set; }
 
+        #endregion
+
+        #region Gauges
+
         [Option("Gauge light (lux)", "How well a lit gauge or indicator shows up in the dark. A floor lamp gives 1000 lux. From 500, Duplicants no longer count the cell as dark for sleeping. Applies the next time a colony is loaded.", "Gauges", Format = "F0")]
         [Limit(1, 2000)]
         [JsonProperty]
@@ -79,6 +95,10 @@ namespace OniTrueDarkness
         [Limit(1, 8)]
         [JsonProperty]
         public float GaugeColourStrength { get; set; }
+
+        #endregion
+
+        #region Defaults
 
         public TrueDarknessSettings()
         {
@@ -96,5 +116,9 @@ namespace OniTrueDarkness
             GaugeLux = 500;
             GaugeColourStrength = 5f;
         }
+
+        #endregion
     }
+
+    #endregion
 }
