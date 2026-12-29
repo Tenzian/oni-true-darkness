@@ -114,8 +114,8 @@ namespace OniTrueDarkness
             FadeInSeconds = 0.15f;
             FadeSeconds = 0.4f;
             HatRange = 4;
-            HatColourStrength = 1f;
-            GaugeColourStrength = 5f;
+            HatColourStrength = 2f;
+            GaugeColourStrength = 2f;
             RobotRange = 2;
             RobotColourStrength = 2f;
         }
