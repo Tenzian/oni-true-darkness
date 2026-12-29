@@ -11,7 +11,7 @@ namespace OniTrueDarkness
     // An analysed geyser or vent carries a spinner with a green lamp, which becomes a green screen
     // while a Geotuner is tuning it. The art bobs the spinner about as the geyser erupts, and the
     // light goes with it. On the liquid geysers that takes it in and out of the tile above, which
-    // flashes, so both tiles are then lit, at half brightness.
+    // flashes, so both tiles are then lit.
     [HarmonyPatch(typeof(Studyable), "OnSpawn")]
     public static class Studyable_OnSpawn_Patch
     {
@@ -57,7 +57,6 @@ namespace OniTrueDarkness
             {
                 Vector2 place = box + new Vector2(0f, up);
                 StateLight.Add(__instance.gameObject, () => Bobbing() ? Colour() : Color.clear)
-                    .Halve()
                     .SetPlaces(place, place);
             }
         }
