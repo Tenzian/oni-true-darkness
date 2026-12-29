@@ -120,13 +120,7 @@ namespace OniTrueDarkness
 
         public static void Postfix(KBatchedAnimController __instance)
         {
-            // Meters and the front layers of buildings share their art but occupy no cells. A
-            // building that is only planned has the art too.
-            if (!__instance.TryGetComponent<OccupyArea>(out _)
-                || __instance.TryGetComponent<BuildingPreview>(out _)
-                || __instance.TryGetComponent<BuildingUnderConstruction>(out _)
-                || __instance.AnimFiles == null
-                || __instance.AnimFiles.Length == 0
+            if (!IsPlacedObject(__instance)
                 || !Screens.TryGetValue(__instance.AnimFiles[0].name, out var screen))
             {
                 return;
@@ -152,6 +146,20 @@ namespace OniTrueDarkness
             }
         }
 
+        /// <summary>
+        /// Whether this is the art of an object in the world. Meters and the front layers of
+        /// buildings share their art but occupy no cells, and a building that is only planned has
+        /// the art too.
+        /// </summary>
+        internal static bool IsPlacedObject(KBatchedAnimController anim)
+        {
+            return anim.TryGetComponent<OccupyArea>(out _)
+                && !anim.TryGetComponent<BuildingPreview>(out _)
+                && !anim.TryGetComponent<BuildingUnderConstruction>(out _)
+                && anim.AnimFiles != null
+                && anim.AnimFiles.Length > 0;
+        }
+
         /// <summary>The places for a screen two tiles each way, on an object two tiles wide.</summary>
         private static Vector2[] Block(float bottom)
         {
@@ -162,6 +170,116 @@ namespace OniTrueDarkness
         private static Vector2[] Column(float across, float bottom)
         {
             return new[] { new Vector2(across, bottom), new Vector2(across, bottom + 1f) };
+        }
+    }
+
+    #endregion
+
+    #region Gravitas lamps
+
+    // The lamps of other Gravitas objects, found by their art like the screens.
+    [HarmonyPatch(typeof(KBatchedAnimController), "OnStart")]
+    public static class KBatchedAnimController_OnStart_Lamp_Patch
+    {
+        private sealed class Lamp
+        {
+            // In tiles from the origin of the art.
+            public Vector2 Place;
+            public Color Colour;
+            // Null for a lamp that is always lit.
+            public Func<KBatchedAnimController, bool> Lit;
+            public bool Halved;
+        }
+
+        private static readonly Dictionary<string, Lamp[]> Lamps = new Dictionary<string, Lamp[]>
+        {
+            // The Crashed, Wrecked and Crushed Satellites.
+            { "satellite1_kanim", new[]
+                {
+                    At(0.3f, 1.1f, LightStyle.Magenta), At(0.9f, 1.55f, LightStyle.Magenta),
+                } },
+            { "satellite2_kanim", new[]
+                {
+                    At(0.6f, 1.9f, LightStyle.Orange), At(-0.2f, 1.45f, LightStyle.Orange),
+                } },
+            { "satellite3_kanim", new[]
+                {
+                    At(0.9f, 3.6f, LightStyle.White), At(-0.3f, 2.35f, LightStyle.White),
+                    At(-1.9f, 1.5f, LightStyle.White),
+                } },
+            { "gravitas_hand_scanner_kanim", new[] { At(0f, 0.55f, LightStyle.Green) } },
+            // The Research Portals of the three DLCs that have them.
+            { "research_unlock_kanim", Portal() },
+            { "research_unlock_dino_kanim", Portal() },
+            { "research_unlock_aquatic_kanim", Portal() },
+            // The lantern of the Ancient Specimen.
+            { "fossil_dig_kanim", new[]
+                { At(-0.15f, 2.5f, LightStyle.Yellow, Drawing("lamp_bloom")) } },
+            // The brain jar of the Neural Vacillator, while a dupe is in the chair. The dupe's hat
+            // gives plenty of light already, so the jar's is dim.
+            { "geneshuffler_kanim", new[]
+                {
+                    At(-1.5f, 1.3f, LightStyle.Pink, InUse, halved: true),
+                    At(-0.5f, 1.3f, LightStyle.Pink, InUse, halved: true),
+                } },
+        };
+
+        public static void Postfix(KBatchedAnimController __instance)
+        {
+            if (!KBatchedAnimController_OnStart_Patch.IsPlacedObject(__instance)
+                || !Lamps.TryGetValue(__instance.AnimFiles[0].name, out Lamp[] lamps))
+            {
+                return;
+            }
+
+            foreach (Lamp lamp in lamps)
+            {
+                StateLight light = StateLight.Add(
+                    __instance.gameObject,
+                    () => lamp.Lit == null || lamp.Lit(__instance) ? lamp.Colour : Color.clear);
+                if (lamp.Halved)
+                {
+                    light.Halve();
+                }
+
+                light.Pin(lamp.Place);
+            }
+        }
+
+        private static Lamp At(
+            float across, float up, Color colour, Func<KBatchedAnimController, bool> lit = null,
+            bool halved = false)
+        {
+            return new Lamp
+            {
+                Place = new Vector2(across, up), Colour = colour, Lit = lit, Halved = halved,
+            };
+        }
+
+        private static Func<KBatchedAnimController, bool> Drawing(string symbol)
+        {
+            return anim =>
+            {
+                anim.GetSymbolLocalTransform(symbol, out bool drawn);
+                return drawn;
+            };
+        }
+
+        private static bool InUse(KBatchedAnimController anim)
+        {
+            return anim.currentAnim == "working_pre" || anim.currentAnim == "working_loop"
+                || anim.currentAnim == "working_pst";
+        }
+
+        // Red with a yellow beam while it waits, and green while it is being studied.
+        private static Lamp[] Portal()
+        {
+            return new[]
+            {
+                At(-0.6f, 2.65f, LightStyle.Red, Drawing("signal_jammed_fx")),
+                At(0f, 1.9f, LightStyle.Yellow, Drawing("fx_beam")),
+                At(0.75f, 2.7f, LightStyle.Green, Drawing("signal_go_fx")),
+            };
         }
     }
 
