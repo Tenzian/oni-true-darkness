@@ -329,9 +329,10 @@ namespace OniTrueDarkness
                 // The lamp in the roof of the Sauna's pod.
                 { SaunaConfig.ID, new[] {
                     (LightStyle.Yellow, Powered, At(-0.3f, 2.5f)) } },
-                // The violet glow at the base of the Vertical Wind Tunnel.
+                // The violet glows at the base and top of the Vertical Wind Tunnel.
                 { VerticalWindTunnelConfig.ID, new[] {
-                    (LightStyle.Magenta, Powered, At(-1f, 0.5f, 0f, 0.5f, 1f, 0.5f)) } },
+                    (LightStyle.Magenta, Powered,
+                        At(-1f, 0.5f, 0f, 0.5f, 1f, 0.5f, -1f, 5.3f, 0f, 5.3f, 1f, 5.3f)) } },
             };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
