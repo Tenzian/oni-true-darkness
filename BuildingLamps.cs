@@ -395,6 +395,35 @@ namespace OniTrueDarkness
         }
     }
 
+    // The arrow and rocket on the screen of a rocket port, whether for liquid, gas or solids. The
+    // art lights them while a rocket is docked, and blinks them during a transfer.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_RocketPort_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.gameObject.GetDef<ModularConduitPortController.Def>() == null)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color IconColour()
+            {
+                anim.GetSymbolLocalTransform("arrow_fx", out bool arrow);
+                anim.GetSymbolLocalTransform("rocket_fx", out bool rocket);
+                return arrow || rocket ? LightStyle.Cyan : Color.clear;
+            }
+
+            // The screen is two tiles tall.
+            foreach (float up in new[] { 0.5f, 1.5f })
+            {
+                StateLight.Add(__instance.gameObject, IconColour).Pin(new Vector2(-0.15f, up));
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_GreenRedLamp_Patch
     {

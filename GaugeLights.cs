@@ -447,9 +447,12 @@ namespace OniTrueDarkness
             string lit = LitSymbols.Keys.FirstOrDefault(
                 name => symbols.Any(symbol => symbol.hash == new KAnimHashedString(name)));
             // A solar panel would collect its own gauge's light, and in the dark that gauge is empty.
-            // The Wide Hydroponic Farm's gauge is only the water behind its glass.
+            // The Wide Hydroponic Farm's gauge is only the water behind its glass, and that of a
+            // Pitcher Pump or bottle emptier only the bottle filling up.
             if (lit == null
                 || building_controller.PrefabID() == WideFarmTileConfig.ID
+                || building_controller.TryGetComponent<LiquidPumpingStation>(out _)
+                || building_controller.TryGetComponent<BottleEmptier>(out _)
                 || building_controller.TryGetComponent<SolarPanel>(out _)
                 || building_controller.TryGetComponent<ModuleSolarPanel>(out _))
             {
