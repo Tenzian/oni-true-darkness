@@ -434,7 +434,8 @@ namespace OniTrueDarkness
 
     // A tuned up generator carries a gadget with a blue lamp, which is hidden otherwise. The lamp
     // rides the generator's moving parts, so its light is kept where it is while the generator
-    // idles. Tended farm plants have no gadget, and nor does the art of the Tidal Turbine.
+    // idles, except on the Hydrogen Generator, where it goes with the lamp. Tended farm plants have
+    // no gadget, and nor does the art of the Tidal Turbine.
     [HarmonyPatch(typeof(Tinkerable), "OnSpawn")]
     public static class Tinkerable_OnSpawn_Patch
     {
@@ -460,7 +461,12 @@ namespace OniTrueDarkness
             }
 
             Vector2 place = (min + max) / 2f - (Vector2)__instance.transform.GetPosition();
-            StateLight.Add(__instance.gameObject, Colour).SetPlaces(place, place);
+            StateLight light = StateLight.Add(__instance.gameObject, Colour);
+            light.SetPlaces(place, place);
+            if (__instance.PrefabID() == HydrogenGeneratorConfig.ID)
+            {
+                light.Follow("blue_light_bloom");
+            }
         }
     }
 
