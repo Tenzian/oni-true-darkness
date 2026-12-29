@@ -39,7 +39,6 @@ namespace OniTrueDarkness
                 }
 
                 StateLight.Add(robot, () => IsOn() && IsCharged(), 0.5f)
-                    .Halve(strengthToo: true)
                     .Restyle(SpreadForRobot)
                     .Follow("meter_target");
             }
@@ -48,7 +47,6 @@ namespace OniTrueDarkness
             {
                 StateLight.Add(robot,
                     () => IsOn() && !robot.HasTag(GameTags.Dead), 0.5f, eyes, Color.clear)
-                    .Halve(strengthToo: true)
                     .Restyle(SpreadForRobot)
                     .Follow("scout_body");
             }
@@ -65,9 +63,10 @@ namespace OniTrueDarkness
         // lights have too, which move smoothly.
         private static void SpreadForRobot(Light2D light)
         {
-            // The tiles next to the middle one get as much light as it, then a half and a third.
-            light.Range = 3f;
+            // The tiles next to the middle one get as much light as it, then a half, a third and on.
+            light.Range = LightStyle.Chosen.RobotRange;
             light.FalloffRate = 1f;
+            light.IntensityAnimation = LightStyle.Chosen.RobotColourStrength;
             light.drawOverlay = true;
             light.overlayColour = TUNING.LIGHT2D.LIGHT_OVERLAY;
         }

@@ -86,6 +86,20 @@ namespace OniTrueDarkness
 
         #endregion
 
+        #region Robots
+
+        [Option("Robot light range (cells)", "How far the light of a Flydo, Rover or Biobot reaches, in cells. A wider one hides that the game lights whole tiles, which shows as the light hopping after a moving robot. Applies the next time a colony is loaded.", "Robots", Format = "F0")]
+        [Limit(1, 8)]
+        [JsonProperty]
+        public int RobotRange { get; set; }
+
+        [Option("Robot colour strength", "How strongly the coloured glow of robots is drawn, where 1 is as the game draws a light. Does not change the lux. Applies the next time a colony is loaded.", "Robots", Format = "F1")]
+        [Limit(0, 8)]
+        [JsonProperty]
+        public float RobotColourStrength { get; set; }
+
+        #endregion
+
         #region Defaults
 
         public TrueDarknessSettings()
@@ -102,6 +116,8 @@ namespace OniTrueDarkness
             HatRange = 4;
             HatColourStrength = 1f;
             GaugeColourStrength = 5f;
+            RobotRange = 3;
+            RobotColourStrength = 1f;
         }
 
         #endregion
