@@ -63,17 +63,19 @@ namespace OniTrueDarkness
             topRow = world != null ? world.WorldSize.y + world.WorldOffset.y - 1 : Grid.HeightInCells;
             sunlight = world != null ? world.currentSunlightIntensity : 0f;
 
-            // Overlays and timelapse screenshots are for reading the base, so they are left alone.
+            // Overlays are for planning, so they are left alone.
             darkening = world != null
                 && PropertyTextures.IsFogOfWarEnabled
                 && OverlayScreen.Instance != null
-                && OverlayScreen.Instance.GetMode() == OverlayModes.None.ID
-                && !GameUtil.IsCapturingTimeLapse();
+                && OverlayScreen.Instance.GetMode() == OverlayModes.None.ID;
+
+            // Timelapse pictures record the dark as it is: no help for a selected tool, and no fade.
+            bool capturing = GameUtil.IsCapturingTimeLapse();
 
             InterfaceTool tool = PlayerController.Instance != null ? PlayerController.Instance.ActiveTool : null;
-            minimum = tool != null && !(tool is SelectTool) ? settings.ToolMinimum / 100f : 0f;
+            minimum = !capturing && tool != null && !(tool is SelectTool) ? settings.ToolMinimum / 100f : 0f;
 
-            fadeStep = settings.FadeSeconds > 0f ? Time.unscaledDeltaTime / settings.FadeSeconds : 1f;
+            fadeStep = !capturing && settings.FadeSeconds > 0f ? Time.unscaledDeltaTime / settings.FadeSeconds : 1f;
         }
 
         public static void Install()
