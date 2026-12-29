@@ -78,7 +78,7 @@ namespace OniTrueDarkness
             Dim = 75;
             FullLux = 1000;
             Walls = 50;
-            ToolMinimum = 40;
+            ToolMinimum = 0;
             FadeSeconds = 0.4f;
             MagmaLux = 500;
             HatLux = 500;
