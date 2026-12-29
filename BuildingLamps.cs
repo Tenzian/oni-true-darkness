@@ -395,6 +395,39 @@ namespace OniTrueDarkness
         }
     }
 
+    // The cyan rocker of the Canister Filler pops up to show that a canister is ready.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_CanisterFiller_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.Def.PrefabID != GasBottlerConfig.ID)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color ReadyColour()
+            {
+                KAnim.Anim current = anim.GetCurrentAnim();
+                if (current == null)
+                {
+                    return Color.clear;
+                }
+
+                // It pops up early in the bottling animation, and drops late in the emptying one.
+                int step = anim.GetCurrentFrameIndex() - current.firstFrameIdx;
+                bool up = anim.currentAnim == "ready"
+                    || (anim.currentAnim == "working" && step >= 10)
+                    || (anim.currentAnim == "pick_up" && step <= 90);
+                return up ? LightStyle.Cyan : Color.clear;
+            }
+
+            StateLight.Add(__instance.gameObject, ReadyColour).Follow("button");
+        }
+    }
+
     // The arrow and rocket on the screen of a rocket port, whether for liquid, gas or solids. The
     // art lights them while a rocket is docked, and blinks them during a transfer.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
