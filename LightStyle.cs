@@ -1,0 +1,46 @@
+using PeterHan.PLib.Options;
+using UnityEngine;
+
+namespace OniTrueDarkness
+{
+    #region Shared values
+
+    public static class LightStyle
+    {
+        // Any lux at all has gameplay effects: it counts as lit for work speed and decor, and stops
+        // plants that need darkness. From 500 the game no longer treats the cell as dark for sleeping.
+        // A range under 1 lights only the light's own cell, while still sizing the coloured wash.
+        public const float Range = 0.75f;
+
+        /// <summary>The lux of one light: the player's brightness, or half of it.</summary>
+        /// <param name="halved">For lights clustered four to a group, which add to one another.</param>
+        public static int Lux(bool halved)
+        {
+            return Mathf.Max(1, halved ? Chosen.GaugeLux / 2 : Chosen.GaugeLux);
+        }
+
+        // The player's choices, read again each time a colony is loaded.
+        public static TrueDarknessSettings Chosen { get; private set; } = new TrueDarknessSettings();
+
+        public static void Load()
+        {
+            // ReadSettings gives null until the options file has been written once.
+            Chosen = POptions.ReadSettings<TrueDarknessSettings>() ?? new TrueDarknessSettings();
+        }
+
+        public static readonly Color Blue = new Color(0.2f, 0.45f, 0.9f, 1f);
+        public static readonly Color BlueWhite = new Color(0.55f, 0.75f, 1f, 1f);
+        public static readonly Color Cyan = new Color(0.2f, 0.8f, 0.9f, 1f);
+        public static readonly Color Green = new Color(0.2f, 0.8f, 0.2f, 1f);
+        public static readonly Color Magenta = new Color(0.9f, 0.2f, 0.8f, 1f);
+        public static readonly Color Orange = new Color(0.9f, 0.5f, 0.15f, 1f);
+        public static readonly Color Pink = new Color(0.9f, 0.2f, 0.45f, 1f);
+        public static readonly Color Red = new Color(0.9f, 0.2f, 0.2f, 1f);
+        public static readonly Color ScreenBlue = new Color(0.1f, 0.2f, 1f, 1f);
+        public static readonly Color Teal = new Color(0.2f, 0.8f, 0.55f, 1f);
+        public static readonly Color White = new Color(0.9f, 0.9f, 0.9f, 1f);
+        public static readonly Color Yellow = new Color(0.9f, 0.8f, 0.2f, 1f);
+    }
+
+    #endregion
+}

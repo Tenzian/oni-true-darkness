@@ -1,0 +1,159 @@
+using System;
+using UnityEngine;
+
+namespace OniTrueDarkness
+{
+    #region StateLight component
+
+    /// <summary>Lights an indicator in one colour or another, following the state of its object.</summary>
+    public sealed class StateLight : KMonoBehaviour, IRenderEveryTick
+    {
+        private Func<bool> isOn;
+        private Vector2 onPlace;
+        private Vector2 offPlace;
+        private Func<Color> onColour;
+        private Color offColour;
+        private Light2D lamp;
+        private KBatchedAnimController anim;
+        private string followed;
+        private float followedAside;
+        private Vector2? pinned;
+        private bool halved;
+        private bool faint;
+        private Action<Light2D> restyle;
+
+        /// <summary>Adds an indicator that is green while on and red while off.</summary>
+        /// <param name="height">How far the indicator is above the base of the object.</param>
+        public static StateLight Add(GameObject owner, Func<bool> isOn, float height)
+        {
+            return Add(owner, isOn, height, LightStyle.Green, LightStyle.Red);
+        }
+
+        /// <param name="offColour">Color.clear leaves the indicator unlit while off.</param>
+        public static StateLight Add(
+            GameObject owner, Func<bool> isOn, float height, Color onColour, Color offColour)
+        {
+            StateLight state = Add(owner, () => onColour);
+            state.isOn = isOn;
+            state.offColour = offColour;
+            state.SetPlaces(new Vector2(0f, height), new Vector2(0f, height));
+            return state;
+        }
+
+        /// <summary>Adds a light whose colour is asked for each frame.</summary>
+        /// <param name="colour">Color.clear leaves it unlit.</param>
+        public static StateLight Add(GameObject owner, Func<Color> colour)
+        {
+            var state = owner.AddComponent<StateLight>();
+            state.isOn = () => true;
+            state.onColour = colour;
+            return state;
+        }
+
+        /// <summary>For a light in a cluster, to be given half the brightness.</summary>
+        /// <param name="strengthToo">Halves the colour strength as well.</param>
+        public StateLight Halve(bool strengthToo = false)
+        {
+            halved = true;
+            faint = strengthToo;
+            return this;
+        }
+
+        /// <summary>For a light that is more than an indicator's glow.</summary>
+        /// <param name="change">Applied over the usual set-up each time the light comes on.</param>
+        public StateLight Restyle(Action<Light2D> change)
+        {
+            restyle = change;
+            return this;
+        }
+
+        /// <summary>For an object with separate lamps for on and off.</summary>
+        public void SetPlaces(Vector2 on, Vector2 off)
+        {
+            onPlace = on;
+            offPlace = off;
+        }
+
+        /// <summary>
+        /// Keeps the light on a sprite of the object, wherever its animation draws it. A robot's
+        /// jump is drawn by its animation alone, with the robot's position following at the end.
+        /// </summary>
+        /// <param name="aside">How far to the right of the middle of the sprite to keep it.</param>
+        public void Follow(string symbol, float aside = 0f)
+        {
+            anim = GetComponent<KBatchedAnimController>();
+            followed = symbol;
+            followedAside = aside;
+        }
+
+        /// <summary>
+        /// Keeps the light on a point of the object's art, however the object is flipped. For a
+        /// screen or lamp that has no sprite of its own to follow.
+        /// </summary>
+        /// <param name="point">In tiles from the origin of the art, with up positive.</param>
+        public void Pin(Vector2 point)
+        {
+            anim = GetComponent<KBatchedAnimController>();
+            pinned = point;
+        }
+
+        // On the game's render tick, which keeps a light in step with an object that moves.
+        public void RenderEveryTick(float dt)
+        {
+            bool on = isOn();
+            Color colour = on ? onColour() : offColour;
+            Vector2 place = on ? onPlace : offPlace;
+            // Some animations do not draw the sprite, which leaves the light at its usual place.
+            if (followed != null
+                && GaugeLights.TryGetExtent(anim, followed, anim.GetTransformMatrix(),
+                    anim.GetCurrentFrameIndex(), out Vector2 min, out Vector2 max))
+            {
+                place = (min + max) / 2f - (Vector2)transform.GetPosition();
+                place.x += followedAside;
+            }
+            else if (pinned is Vector2 point)
+            {
+                // The art is in units of 200 to a tile, with down positive.
+                Vector3 drawn = ((Matrix4x4)anim.GetTransformMatrix())
+                    .MultiplyPoint(new Vector3(point.x, -point.y) * 200f);
+                place = drawn - transform.GetPosition();
+            }
+
+            if (colour == Color.clear)
+            {
+                if (lamp != null)
+                {
+                    lamp.enabled = false;
+                }
+
+                return;
+            }
+
+            if (lamp == null)
+            {
+                lamp = GaugeLights.CreateLight(transform);
+            }
+
+            if (!lamp.enabled)
+            {
+                GaugeLights.Configure(lamp, colour, halved, faint);
+                restyle?.Invoke(lamp);
+                lamp.Offset = place;
+                lamp.enabled = true;
+                lamp.FullRefresh();
+                return;
+            }
+
+            lamp.Color = colour;
+            // Light2D follows only the cell changes of its own object, not of one it is a child of.
+            // Moving the glow is cheap, but a refresh is only needed on reaching another cell.
+            lamp.Offset = place;
+            if (lamp.cachedCell != Grid.PosToCell(lamp.transform.GetPosition() + (Vector3)place))
+            {
+                lamp.FullRefresh();
+            }
+        }
+    }
+
+    #endregion
+}

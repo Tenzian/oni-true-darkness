@@ -1,0 +1,449 @@
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using UnityEngine;
+
+namespace OniTrueDarkness
+{
+    #region Pumps, valves and temperature control
+
+    // Pumps have lamps: the two large ones while they work, and the Mini Gas Pump a blue one, or a
+    // red one while off.
+    [HarmonyPatch(typeof(Pump), "OnSpawn")]
+    public static class Pump_OnSpawn_Patch
+    {
+        public static void Postfix(Pump __instance)
+        {
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            // The Mini Liquid Pump draws both colours with one sprite, which moves between them.
+            if (__instance.PrefabID() == LiquidMiniPumpConfig.ID)
+            {
+                StateLight.Add(__instance.gameObject, () => anim.currentAnim != "off", 0f,
+                    LightStyle.Blue, LightStyle.Red)
+                    .Follow("blue_bloom");
+                return;
+            }
+
+            var lights = __instance.gameObject.AddOrGet<GaugeLights>();
+            lights.Add(anim, "lamp_bloom", level => LightStyle.Yellow);
+            lights.Add(anim, "blue_bloom", level => LightStyle.Blue);
+            lights.Add(anim, "red_bloom", level => LightStyle.Red);
+        }
+    }
+
+    // Gas and Liquid Valves, and the shutoffs, which are a kind of valve, light up while open.
+    [HarmonyPatch(typeof(ValveBase), "OnSpawn")]
+    public static class ValveBase_OnSpawn_Patch
+    {
+        public static void Postfix(ValveBase __instance)
+        {
+            __instance.gameObject.AddOrGet<GaugeLights>().Add(
+                __instance.GetComponent<KBatchedAnimController>(), "light_bloom",
+                level => LightStyle.Green);
+        }
+    }
+
+    // The Conveyor Shutoff's two domes light while it is on, as does an arrow, which turns into a
+    // red stop sign while it holds something back.
+    [HarmonyPatch(typeof(SolidLogicValve), "OnSpawn")]
+    public static class SolidLogicValve_OnSpawn_Patch
+    {
+        public static void Postfix(SolidLogicValve __instance)
+        {
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            __instance.gameObject.AddOrGet<GaugeLights>().Add(
+                anim, "light_bloom", level => LightStyle.Green);
+
+            bool IsSignShown(bool stop)
+            {
+                anim.GetSymbolLocalTransform("stop_symbol", out bool drawn);
+                return drawn && (anim.currentAnim == "off_flow") == stop;
+            }
+
+            StateLight.Add(__instance.gameObject, () => IsSignShown(false), 0f,
+                LightStyle.Green, Color.clear)
+                .Follow("stop_symbol");
+            StateLight.Add(__instance.gameObject, () => IsSignShown(true), 0f,
+                LightStyle.Red, Color.clear)
+                .Follow("stop_symbol");
+        }
+    }
+
+    // The lamp of the Thermo Aquatuner, and of the Thermo Regulator, which glows while they work.
+    [HarmonyPatch(typeof(AirConditioner), "OnSpawn")]
+    public static class AirConditioner_OnSpawn_Patch
+    {
+        public static void Postfix(AirConditioner __instance)
+        {
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            if (__instance.PrefabID() != LiquidConditionerConfig.ID)
+            {
+                __instance.gameObject.AddOrGet<GaugeLights>().Add(
+                    anim, "light_bloom", level => LightStyle.Yellow);
+                return;
+            }
+
+            bool IsLampDrawn()
+            {
+                anim.GetSymbolLocalTransform("light_bloom", out bool drawn);
+                return drawn;
+            }
+
+            // The Aquatuner's lamp is midway between its two bottom tiles, so both are lit, from
+            // their centres. The game's list of its cells allows for it being flipped.
+            Vector3 origin = __instance.transform.GetPosition();
+            int row = Grid.CellRow(Grid.PosToCell(origin));
+            foreach (int cell in __instance.GetComponent<Building>().PlacementCells)
+            {
+                if (Grid.CellRow(cell) != row)
+                {
+                    continue;
+                }
+
+                var place = (Vector2)(Grid.CellToPosCCC(cell, Grid.SceneLayer.Building) - origin);
+                StateLight.Add(__instance.gameObject, IsLampDrawn, 0f, LightStyle.Yellow, Color.clear)
+                    .SetPlaces(place, place);
+            }
+        }
+    }
+
+    #endregion
+
+    #region Metal Refinery and Power Bank Charger
+
+    // The Metal Refinery shows a green lamp while it can operate, and a red one below it otherwise.
+    [HarmonyPatch(typeof(LiquidCooledRefinery), "OnSpawn")]
+    public static class LiquidCooledRefinery_OnSpawn_Patch
+    {
+        public static void Postfix(LiquidCooledRefinery __instance)
+        {
+            // The lamps are placed by eye from this building's art, which others need not share.
+            if (__instance.PrefabID() != MetalRefineryConfig.ID)
+            {
+                return;
+            }
+
+            var operational = __instance.GetComponent<Operational>();
+            StateLight
+                .Add(__instance.gameObject, () => operational.IsOperational, 0f,
+                    LightStyle.Green, LightStyle.Red)
+                .SetPlaces(new Vector2(-0.82f, 1.35f), new Vector2(-0.82f, 0.63f));
+        }
+    }
+
+    // The Power Bank Charger's lamp is red until it charges, and then green. While it charges, a
+    // wheel also turns below the lamp, and arrows light up beside it. Its charge gauge is lit with
+    // the other gauges.
+    [HarmonyPatch(typeof(ElectrobankCharger.Instance), MethodType.Constructor,
+        typeof(IStateMachineTarget), typeof(ElectrobankCharger.Def))]
+    public static class ElectrobankCharger_Instance_Patch
+    {
+        public static void Postfix(ElectrobankCharger.Instance __instance)
+        {
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            bool IsCharging()
+            {
+                anim.GetSymbolLocalTransform("green_light_bloom", out bool drawn);
+                return drawn;
+            }
+
+            // Measured from the art. The green light sits between the lamp and the arrows, so
+            // that one light serves both without doubling the lux of their tile.
+            StateLight.Add(anim.gameObject, IsCharging, 0f, LightStyle.Green, LightStyle.Red)
+                .SetPlaces(new Vector2(0.1f, 1.28f), new Vector2(-0.2f, 1.08f));
+            StateLight.Add(anim.gameObject, IsCharging, 0.53f, LightStyle.Green, Color.clear)
+                .SetPlaces(new Vector2(0.07f, 0.53f), new Vector2(0.07f, 0.53f));
+        }
+    }
+
+    #endregion
+
+    #region Building lamps and glows
+
+    // The fires, lamps and glowing parts of buildings that have no gauge or state of their own to
+    // go by, only their animation. The lights are steady where the art pulses.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_Patch
+    {
+        private static readonly string[] Working = { "working_pre", "working_loop", "working_pst" };
+        // For art that starts to glow only as working_pre ends.
+        private static readonly string[] Running = { "working_loop", "working_pst" };
+        // For lamps that are also lit while the building is ready to work.
+        private static readonly string[] Powered =
+            { "on", "working_pre", "working_loop", "working_pst", "working_pst_complete" };
+
+        // The lamp on each of the two doors of Peter Han's Airlock Door. A lamp slides out of
+        // sight as its door opens, so it is unlit until that door has closed again, while the
+        // other door's stays red. Both are unlit with no power, though the art is red then.
+        private static readonly (Color Colour, string[] LitIn, Vector2[] Places)[] AirlockLamps =
+        {
+            (LightStyle.Green, new[] { "idle" }, At(-0.99f, 1.5f, 0.99f, 1.5f)),
+            // The left door's lamp, then the right's.
+            (LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst", "vacuum",
+                "open_right", "exit_right", "static_right", "close_right" }, At(-0.99f, 1.5f)),
+            (LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst", "vacuum",
+                "open_left", "exit_left", "static_left", "close_left" }, At(0.99f, 1.5f)),
+        };
+
+        // The place of the Dehydrator's base lamps, whose light is dimmed to half the brightness
+        // and colour strength, or it hides them.
+        private static readonly Vector2 DehydratorBaseLamps = new Vector2(-0.05f, 0.45f);
+
+        // What each building lights, in which animations, and with a light for each tile that it
+        // reaches. Places are in tiles from the origin of the art, which others need not share.
+        private static readonly Dictionary<string, (Color Colour, string[] LitIn, Vector2[] Places)[]>
+            Glows = new Dictionary<string, (Color, string[], Vector2[])[]>
+            {
+                // The oven door.
+                { GlassForgeConfig.ID, new[] {
+                    (LightStyle.Orange, Working, At(1.2f, 1.6f, 1.8f, 1.6f)) } },
+                // The chamber and embers.
+                { KilnConfig.ID, new[] {
+                    (LightStyle.Orange, Working, At(-0.5f, 0.8f, 0.5f, 0.8f)) } },
+                // The burner.
+                { OilRefineryConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(-1.3f, 1.4f, -0.6f, 1.4f)) } },
+                // The burner, and the bar on top of the tank.
+                { EthanolDistilleryConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(0.85f, 0.55f, 1.6f, 0.55f)),
+                    (LightStyle.Green, Running, At(-1.5f, 2.55f)) } },
+                // The porthole.
+                { OxyliteRefineryConfig.ID, new[] {
+                    (LightStyle.Cyan, Running, At(-0.75f, 0.9f, -0.25f, 0.9f)) } },
+                // The Molecular Forge's rods, core and panel lamp.
+                { SupermaterialRefineryConfig.ID, new[] {
+                    (LightStyle.Cyan, Running, At(-0.6f, 0.85f, 0.45f, 0.85f)),
+                    (LightStyle.Green, Running, At(-0.5f, 3.4f, 0.5f, 3.4f)),
+                    (LightStyle.Green, Powered, At(-1.75f, 2.15f)) } },
+                // The Water Sieve's bulb.
+                { WaterPurifierConfig.ID, new[] {
+                    (LightStyle.Yellow, Running, At(1.75f, 1.55f)) } },
+                // The Vulcanizer's dome.
+                { RubberMakerConfig.ID, new[] {
+                    (LightStyle.Yellow, Powered, At(0.98f, 2.8f)) } },
+                { DiamondPressConfig.ID, new[] {
+                    (LightStyle.Green, Powered, At(0f, 2.5f)) } },
+                // The Gleaner's lamp, which calls for it to be emptied.
+                { MilkFatSeparatorConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "ready", "working_pre", "working_loop" },
+                        At(-0.5f, 2.98f)) } },
+                // The Emulsifier's lamp.
+                { ChemicalRefineryConfig.ID, new[] {
+                    (LightStyle.Yellow, new[] { "on", "working_pre", "working_loop" },
+                        At(-1.74f, 2.62f)) } },
+                // The Mechanized Airlock's lamp. It slides out of sight as the door opens.
+                { PressureDoorConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "closed" }, At(0f, 1.49f)),
+                    (LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst" },
+                        At(0f, 1.49f)) } },
+                // Peter Han's Airlock Door and its insulated version.
+                { "PAirlockDoor", AirlockLamps },
+                { "PAirlockDoorInsulated", AirlockLamps },
+                // The lamp on the console of the Transit Tube Access.
+                { TravelTubeEntranceConfig.ID, new[] {
+                    (LightStyle.Yellow,
+                        new[] { "on", "working_pre", "working_loop", "working_pst", "wax" },
+                        At(1.28f, 1.6f)) } },
+                // The Bleach Stone Hopper's lamp.
+                { ChlorinatorConfig.ID, new[] {
+                    (LightStyle.Red, new[] { "working_loop" }, At(1.25f, 1.43f)) } },
+                // The Sublimation Station's pair of lamps.
+                { SublimationStationConfig.ID, new[] {
+                    (LightStyle.Yellow, Powered, At(0.86f, 0.13f)) } },
+                // The Microbe Musher's bulb.
+                { MicrobeMusherConfig.ID, new[] {
+                    (LightStyle.Yellow, new[] { "working_loop" }, At(0.9f, 2.68f)) } },
+                // The strip of heat along the Electric Grill.
+                { CookingStationConfig.ID, new[] {
+                    (LightStyle.Orange, new[] { "working_loop" },
+                        At(-0.9f, 1.05f, 0.1f, 1.05f, 1.1f, 1.05f)) } },
+                // The Deep Fryer's two wells.
+                { DeepfryerConfig.ID, new[] {
+                    (LightStyle.Orange, new[] { "working_loop" },
+                        At(-0.3f, 1.05f, 0.27f, 1.05f)) } },
+                // The Gas Range's oven window, lamp and vent slots. All are dark while it is idle.
+                { GourmetCookingStationConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(-0.45f, 0.7f)),
+                    (LightStyle.Green, Working, At(0.69f, 1.8f)),
+                    (LightStyle.Yellow, Working, At(1.12f, 0.94f)) } },
+                // The Dehydrator's lamp, the small green and orange lamps on its base, which share
+                // one dim light, and the glow over the food in its window.
+                { FoodDehydratorConfig.ID, new[] {
+                    (LightStyle.Yellow, Running, At(1f, 1.66f)),
+                    (LightStyle.Yellow, Running, new[] { DehydratorBaseLamps }),
+                    (LightStyle.Yellow, new[] { "working_loop" },
+                        At(-0.9f, 1.6f, -0.9f, 2.3f)) } },
+                // The screen on the Spice Grinder's mill.
+                { SpiceGrinderConfig.ID, new[] {
+                    (LightStyle.Teal, Running, At(-0.17f, 2.14f)) } },
+                // The Farm Station's two lamps, and the bubbles in its screen.
+                { FarmStationConfig.ID, new[] {
+                    (LightStyle.Red, new[] { "off", "on" }, At(0.28f, 0.5f)),
+                    (LightStyle.Green, Running, At(0.28f, 0.8f)),
+                    (LightStyle.Green, new[] { "working_loop" }, At(0.55f, 1.55f)) } },
+                // The Botanical Analyzer's two screens, a light for each tile, and its small lamp.
+                { GeneticAnalysisStationConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "working_loop" },
+                        At(-0.9f, 1.55f, 0f, 1.55f, 0.9f, 1.55f, 2.88f, 0.84f)) } },
+                // The Critter Fountain's lamps: one on its base, and one that shows it has milk.
+                { MilkFeederConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "on", "empty", "fill", "full", "emptying" },
+                        At(-1.09f, 0.31f)),
+                    (LightStyle.Green, new[] { "on", "full", "emptying" }, At(1.35f, 2.25f)) } },
+                // The Shearing Station's lamp, and the arcs that play around its shears.
+                { ShearingStationConfig.ID, new[] {
+                    (LightStyle.Red, new[] { "working_loop" }, At(1.03f, 0.7f)),
+                    (LightStyle.BlueWhite, new[] { "working_loop" }, At(0.35f, 1.8f)) } },
+                // The spotlight of the Aquatic Shearing Station.
+                { UnderwaterShearingStationConfig.ID, new[] {
+                    (LightStyle.White, new[] { "working_loop" }, At(-0.7f, 1.6f, -0.7f, 0.6f)) } },
+                // The two round lightning signs of the transformers, lit while they hold power.
+                { PowerTransformerConfig.ID, new[] {
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
+                { PowerTransformerSmallConfig.ID, new[] {
+                    (LightStyle.Yellow, Working, At(-0.53f, 1.46f, 0.68f, 0.45f)) } },
+                // The plasma chambers of the dischargers, which arc while they discharge: the
+                // sphere of the Large one and the cylinder of the Compact one.
+                { LargeElectrobankDischargerConfig.ID, new[] {
+                    (LightStyle.BlueWhite, Working, At(-0.73f, 1.8f)) } },
+                { SmallElectrobankDischargerConfig.ID, new[] {
+                    (LightStyle.BlueWhite, new[] { "working_loop" }, At(-0.39f, 0.78f)) } },
+                // The Power Shutoff's dome.
+                { LogicPowerRelayConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "on_pre", "on" }, At(0f, 0.66f)) } },
+                // The Wood Burner's fire door and lamp.
+                { WoodGasGeneratorConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(-0.53f, 1.08f)),
+                    (LightStyle.Yellow, new[] { "working_loop" }, At(0.4f, 1.53f)) } },
+                // The Peat Burner's fire door.
+                { PeatGeneratorConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(-0.85f, 0.45f)) } },
+                // The Hydrogen Generator's bulb rides a piston and flashes, so both of the tiles
+                // that it travels through are lit, steadily.
+                { HydrogenGeneratorConfig.ID, new[] {
+                    (LightStyle.Yellow, new[] { "working_loop" }, At(0.9f, 1.5f, 0.9f, 2.5f)) } },
+            };
+
+        // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
+        // one tile with the lights of its gauge and lamp.
+        private static readonly HashSet<string> Halved = new HashSet<string>
+        {
+            PowerTransformerConfig.ID,
+            PowerTransformerSmallConfig.ID,
+            SmallElectrobankDischargerConfig.ID,
+        };
+
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (!Glows.TryGetValue(__instance.PrefabID().Name, out var glows))
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            foreach (var (colour, litIn, places) in glows)
+            {
+                Color GlowColour()
+                {
+                    return litIn.Any(name => anim.currentAnim == name) ? colour : Color.clear;
+                }
+
+                foreach (Vector2 place in places)
+                {
+                    StateLight light = StateLight.Add(__instance.gameObject, GlowColour);
+                    light.Pin(place);
+                    if (place == DehydratorBaseLamps)
+                    {
+                        light.Halve(strengthToo: true);
+                    }
+                    else if (Halved.Contains(__instance.PrefabID().Name))
+                    {
+                        light.Halve();
+                    }
+                }
+            }
+        }
+
+        /// <summary>Places given as pairs of how far across and up each is.</summary>
+        private static Vector2[] At(params float[] pairs)
+        {
+            return Enumerable.Range(0, pairs.Length / 2)
+                .Select(i => new Vector2(pairs[2 * i], pairs[2 * i + 1]))
+                .ToArray();
+        }
+    }
+
+    // Lamps that the art draws green while the building is at work, or can be used, and red while
+    // not. The Breathing Station takes no power, so its lamp is red for want of oxygen; the
+    // dischargers are green while they discharge.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_GreenRedLamp_Patch
+    {
+        // In tiles from the origin of the art.
+        private static readonly Dictionary<string, Vector2> Places =
+            new Dictionary<string, Vector2>
+            {
+                { UnderwaterBreathingStationConfig.ID, new Vector2(0.6f, 0.61f) },
+                { SmallElectrobankDischargerConfig.ID, new Vector2(-0.25f, 0.1f) },
+                { LargeElectrobankDischargerConfig.ID, new Vector2(0.1f, 0.75f) },
+            };
+
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (!Places.TryGetValue(__instance.PrefabID().Name, out Vector2 place))
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color LampColour()
+            {
+                anim.GetSymbolLocalTransform("green_light_bloom", out bool green);
+                if (green)
+                {
+                    return LightStyle.Green;
+                }
+
+                anim.GetSymbolLocalTransform("red_light_bloom", out bool red);
+                return red ? LightStyle.Red : Color.clear;
+            }
+
+            StateLight.Add(__instance.gameObject, LampColour).Pin(place);
+        }
+    }
+
+    // A tuned up generator carries a gadget with a blue lamp, which is hidden otherwise. The lamp
+    // rides the generator's moving parts, so its light is kept where it is while the generator
+    // idles. Tended farm plants have no gadget, and nor does the art of the Tidal Turbine.
+    [HarmonyPatch(typeof(Tinkerable), "OnSpawn")]
+    public static class Tinkerable_OnSpawn_Patch
+    {
+        public static void Postfix(Tinkerable __instance)
+        {
+            if (__instance.boostSymbolNames == null)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            KAnim.Anim rest = anim.GetAnim("on");
+            if (rest == null || !GaugeLights.TryGetExtent(anim, "blue_light_bloom",
+                anim.GetTransformMatrix(), rest.firstFrameIdx, out Vector2 min, out Vector2 max))
+            {
+                return;
+            }
+
+            var effects = __instance.GetComponent<Klei.AI.Effects>();
+            Color Colour()
+            {
+                return effects.HasEffect(__instance.addedEffect) ? LightStyle.Cyan : Color.clear;
+            }
+
+            Vector2 place = (min + max) / 2f - (Vector2)__instance.transform.GetPosition();
+            StateLight.Add(__instance.gameObject, Colour).SetPlaces(place, place);
+        }
+    }
+
+    #endregion
+}

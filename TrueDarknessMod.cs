@@ -177,7 +177,7 @@ namespace OniTrueDarkness
         {
             Darkness.LoadSettings();
             // Before any building spawns, as their lights are set up from these.
-            Settings.Load();
+            LightStyle.Load();
             __instance.gameObject.AddOrGet<MagmaGlow>();
         }
     }
