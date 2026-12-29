@@ -10,7 +10,8 @@ namespace OniTrueDarkness
 
     // An analysed geyser or vent carries a spinner with a green lamp, which becomes a green screen
     // while a Geotuner is tuning it. The art bobs the spinner about as the geyser erupts, and the
-    // light goes with it.
+    // light goes with it. On the liquid geysers that takes it in and out of the tile above, which
+    // flashes, so both tiles are then lit, at half brightness.
     [HarmonyPatch(typeof(Studyable), "OnSpawn")]
     public static class Studyable_OnSpawn_Patch
     {
@@ -32,9 +33,55 @@ namespace OniTrueDarkness
             // The box with the lamp or screen is at the bottom of the spinner.
             Vector2 origin = __instance.transform.GetPosition();
             var box = new Vector2((min.x + max.x) / 2f - origin.x, min.y + 0.35f - origin.y);
-            StateLight light = StateLight.Add(__instance.gameObject, Colour);
+            float rise = Rise(anim, __instance.meterTrackerSymbol, (min.y + max.y) / 2f);
+            bool crosses =
+                Mathf.FloorToInt(origin.y + box.y) != Mathf.FloorToInt(origin.y + box.y + rise);
+
+            bool Bobbing()
+            {
+                return crosses && anim.currentAnim != "inactive";
+            }
+
+            StateLight light = StateLight.Add(
+                __instance.gameObject, () => Bobbing() ? Color.clear : Colour());
             light.SetPlaces(box, box);
             light.Follow(__instance.meterTrackerSymbol, above: 0.35f - (max.y - min.y) / 2f);
+
+            if (!crosses)
+            {
+                return;
+            }
+
+            // One at each end of the spinner's travel.
+            foreach (float up in new[] { 0f, rise })
+            {
+                Vector2 place = box + new Vector2(0f, up);
+                StateLight.Add(__instance.gameObject, () => Bobbing() ? Colour() : Color.clear)
+                    .Halve()
+                    .SetPlaces(place, place);
+            }
+        }
+
+        /// <returns>How far above its resting height an eruption takes the spinner.</returns>
+        private static float Rise(KBatchedAnimController anim, string tracker, float rest)
+        {
+            float rise = 0f;
+            KAnim.Anim erupt = anim.GetAnim("erupt");
+            if (erupt == null)
+            {
+                return rise;
+            }
+
+            for (int i = erupt.firstFrameIdx; i < erupt.firstFrameIdx + erupt.numFrames; i++)
+            {
+                if (GaugeLights.TryGetExtent(anim, tracker, anim.GetTransformMatrix(), i,
+                    out Vector2 min, out Vector2 max))
+                {
+                    rise = Mathf.Max(rise, (min.y + max.y) / 2f - rest);
+                }
+            }
+
+            return rise;
         }
     }
 
