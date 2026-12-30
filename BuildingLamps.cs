@@ -740,7 +740,7 @@ namespace OniTrueDarkness
 
     // The Soldering Station and Skill Scrubber have a lamp that the art draws green while they can
     // be used and red while not, and the Ice Maker one that is blue or red. The Soldering Station
-    // has a yellow lamp and an orange control panel besides. All are dark with no power.
+    // has a yellow lamp and an orange control panel besides.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_PowerLamp_Patch
     {
@@ -756,16 +756,10 @@ namespace OniTrueDarkness
 
             GameObject station = __instance.gameObject;
             var anim = __instance.GetComponent<KBatchedAnimController>();
-            var power = __instance.GetComponent<EnergyConsumer>();
-
-            Color WhilePowered(Color colour)
-            {
-                return power.IsPowered ? colour : Color.clear;
-            }
 
             Color ready = iceMaker ? LightStyle.Blue : LightStyle.Green;
-            StateLight lamp = StateLight.Add(station, () => WhilePowered(
-                anim.currentAnim == "off" ? LightStyle.Red : ready));
+            StateLight lamp = StateLight.Add(
+                station, () => anim.currentAnim == "off" ? LightStyle.Red : ready);
             if (iceMaker)
             {
                 lamp.Pin(new Vector2(-0.3f, 1.85f));
@@ -780,10 +774,8 @@ namespace OniTrueDarkness
             }
 
             lamp.Pin(new Vector2(0.1f, 2.57f));
-            StateLight.Add(station, () => WhilePowered(LightStyle.Yellow))
-                .Pin(new Vector2(0.45f, 1.9f));
-            StateLight.Add(station, () => WhilePowered(LightStyle.Orange))
-                .Pin(new Vector2(1f, 1.25f));
+            StateLight.Add(station, () => LightStyle.Yellow).Pin(new Vector2(0.45f, 1.9f));
+            StateLight.Add(station, () => LightStyle.Orange).Pin(new Vector2(1f, 1.25f));
 
             Color SparkColour()
             {

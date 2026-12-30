@@ -8,7 +8,10 @@ namespace OniTrueDarkness
 {
     #region GaugeLights component
 
-    /// <summary>Puts small lights at each of one object's gauges or indicators.</summary>
+    /// <summary>
+    /// Puts small lights at each of one object's gauges or indicators. All are dark on a building
+    /// that has no power.
+    /// </summary>
     public sealed class GaugeLights : MonoBehaviour
     {
         // How far inside the ends of a gauge its end lights sit. Less than a sliver, so that they
@@ -42,6 +45,7 @@ namespace OniTrueDarkness
         }
 
         private readonly List<Gauge> gauges = new List<Gauge>();
+        private EnergyConsumer power;
 
         /// <param name="colourAt">Color.clear leaves the gauge unlit.</param>
         public void Add(
@@ -161,8 +165,14 @@ namespace OniTrueDarkness
             return min.x <= max.x;
         }
 
+        private void Start()
+        {
+            power = GetComponent<EnergyConsumer>();
+        }
+
         private void LateUpdate()
         {
+            bool unpowered = power != null && !power.IsPowered;
             for (int i = gauges.Count - 1; i >= 0; i--)
             {
                 Gauge gauge = gauges[i];
@@ -177,7 +187,8 @@ namespace OniTrueDarkness
                 // as a sliver, so the position of the gauge has to be checked too.
                 Matrix2x3 sprite = gauge.Anim.GetSymbolLocalTransform(gauge.Symbol, out bool inFrame);
                 float level = gauge.Anim.GetPositionPercent();
-                bool on = inFrame && gauge.Anim.enabled && gauge.Anim.gameObject.activeSelf
+                bool on = !unpowered && inFrame && gauge.Anim.enabled
+                    && gauge.Anim.gameObject.activeSelf
                     && !(gauge.DarkWhenEmpty && level <= 0f) && gauge.ColourAt(level) != Color.clear;
                 if (!on)
                 {

@@ -132,25 +132,12 @@ namespace OniTrueDarkness
         }
 
         // One lamp, which the art draws green while ready, red as it cools or cannot work, yellow
-        // as it fires, and grey while out of ammunition. It is dark with no power, though the art is
-        // red then.
+        // as it fires, and grey while out of ammunition.
         private static void LightMeteorBlaster(GameObject owner, KBatchedAnimController anim)
         {
-            var power = owner.GetComponent<EnergyConsumer>();
-
-            Color LampColour()
-            {
-                if (!power.IsPowered)
-                {
-                    return Color.clear;
-                }
-
-                return IsDrawn(anim, "light", 0) ? LightStyle.Green
-                    : IsDrawn(anim, "light", 1) ? LightStyle.Red
-                    : While(IsDrawn(anim, "light", 3), LightStyle.Yellow);
-            }
-
-            Lamp(owner, LampColour, -1.11f, 1.57f);
+            Lamp(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
+                : IsDrawn(anim, "light", 1) ? LightStyle.Red
+                : While(IsDrawn(anim, "light", 3), LightStyle.Yellow), -1.11f, 1.57f);
         }
 
         private static void LightMissionControl(GameObject owner, KBatchedAnimController anim)

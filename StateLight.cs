@@ -5,7 +5,10 @@ namespace OniTrueDarkness
 {
     #region StateLight component
 
-    /// <summary>Lights an indicator in one colour or another, following the state of its object.</summary>
+    /// <summary>
+    /// Lights an indicator in one colour or another, following the state of its object. Nothing is
+    /// lit on a building that has no power, whatever colour its art is then.
+    /// </summary>
     public sealed class StateLight : KMonoBehaviour, IRenderEveryTick
     {
         private Func<bool> isOn;
@@ -23,6 +26,7 @@ namespace OniTrueDarkness
         private bool halved;
         private bool faint;
         private Action<Light2D> restyle;
+        private EnergyConsumer power;
 
         /// <summary>Adds an indicator that is green while on and red while off.</summary>
         /// <param name="height">How far the indicator is above the base of the object.</param>
@@ -112,11 +116,20 @@ namespace OniTrueDarkness
             return this;
         }
 
+        protected override void OnSpawn()
+        {
+            base.OnSpawn();
+            // A gauge's object is a child of its building, whose power it goes by.
+            power = GetComponentInParent<EnergyConsumer>();
+        }
+
         // On the game's render tick, which keeps a light in step with an object that moves.
         public void RenderEveryTick(float dt)
         {
             bool on = isOn();
-            Color colour = on ? onColour() : offColour;
+            Color colour = power != null && !power.IsPowered ? Color.clear
+                : on ? onColour()
+                : offColour;
             Vector2 place = on ? onPlace : offPlace;
             // Some animations do not draw the sprite, which leaves the light at its usual place.
             if (followed != null
