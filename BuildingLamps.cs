@@ -649,6 +649,9 @@ namespace OniTrueDarkness
                 // The Materials Study Terminal's screen.
                 { NuclearResearchCenterConfig.ID, new[] {
                     ("screen_fx", LightStyle.Green, At(1.65f, 2.35f)) } },
+                // The Crafting Station's welding beam, which is between two tiles.
+                { CraftingTableConfig.ID, new[] {
+                    ("beam_bloom", LightStyle.Orange, At(-0.25f, 1.2f, 0.25f, 1.2f)) } },
                 // The Geotuner's screen.
                 { GeoTunerConfig.ID, new[] {
                     ("oscillatorthing_bloom", LightStyle.Green, At(1.5f, 1.5f)) } },
