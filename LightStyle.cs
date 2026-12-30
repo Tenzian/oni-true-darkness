@@ -42,8 +42,6 @@ namespace OniTrueDarkness
         public static readonly Color Blue = new Color(0.2f, 0.45f, 0.9f, 1f);
         public static readonly Color BlueWhite = new Color(0.55f, 0.75f, 1f, 1f);
         public static readonly Color Cyan = new Color(0.2f, 0.8f, 0.9f, 1f);
-        // For a red lamp on white art, on which the green and blue in Red only add brightness.
-        public static readonly Color DeepRed = new Color(0.9f, 0f, 0f, 1f);
         // For a heat source over pale art, which washes Orange out to yellow.
         public static readonly Color DeepOrange = new Color(0.9f, 0.3f, 0.05f, 1f);
         public static readonly Color Green = new Color(0.2f, 0.8f, 0.2f, 1f);
