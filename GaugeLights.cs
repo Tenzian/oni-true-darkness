@@ -390,6 +390,9 @@ namespace OniTrueDarkness
                 { (OilWellCapConfig.ID, "meter"), ("meter_fill", LightStyle.Red) },
                 { (UnderwaterVentDrillConfig.ID, "meter"),
                     ("meter_light", LightStyle.BlueWhite) },
+                // The databanks of the two Robo-Pilot Modules.
+                { (RoboPilotModuleConfig.ID, "meter"), ("meter", LightStyle.Green) },
+                { (RoboPilotCommandModuleConfig.ID, "meter"), ("meter", LightStyle.Green) },
             };
 
         public static void Postfix(
@@ -466,6 +469,41 @@ namespace OniTrueDarkness
                 return;
             }
 
+            // The cargo gauges of the Interplanetary Launcher and Payload Opener are banded. The
+            // Launcher's radbolt gauge slides up from out of sight, so it is given one light.
+            if (building_controller.PrefabID() == RailGunConfig.ID
+                || building_controller.PrefabID() == RailGunPayloadOpenerConfig.ID)
+            {
+                var cargo = building_controller.gameObject.AddOrGet<GaugeLights>();
+                if (meter_animation == "meter_orb")
+                {
+                    cargo.Add(__instance.meterController, "meter_orb_fill",
+                        level => LightStyle.Green, darkWhenEmpty: true, oneLight: true);
+                }
+                else
+                {
+                    cargo.Add(__instance.meterController, "meter_storage_level", BandColour,
+                        darkWhenEmpty: true);
+                }
+
+                return;
+            }
+
+            // The fuel gauge of the Small Petroleum Engine is drawn whole, whatever its level.
+            if (building_controller.PrefabID() == KeroseneEngineClusterSmallConfig.ID)
+            {
+                building_controller.gameObject.AddOrGet<GaugeLights>().Add(
+                    __instance.meterController, "meter_frame", level => LightStyle.Cyan,
+                    darkWhenEmpty: true, oneColour: true, covered: true);
+                return;
+            }
+
+            if (building_controller.PrefabID() == SugarEngineConfig.ID)
+            {
+                LightSugarTanks(__instance.meterController, building_controller.gameObject);
+                return;
+            }
+
             var symbols = building_controller.AnimFiles[0].GetData().build.symbols;
             string lit = LitSymbols.Keys.FirstOrDefault(
                 name => symbols.Any(symbol => symbol.hash == new KAnimHashedString(name)));
@@ -495,6 +533,29 @@ namespace OniTrueDarkness
                 oneColour: building_controller.TryGetComponent<SteamTurbine>(out _)
                     || building_controller.TryGetComponent<TravelTubeEntrance>(out _),
                 covered: lit == "meter_color");
+        }
+
+        /// <summary>The colour of a banded level gauge: green, then yellow, then red.</summary>
+        private static Color BandColour(float level)
+        {
+            return level < 0.4f ? LightStyle.Green
+                : level < 0.72f ? LightStyle.Yellow
+                : LightStyle.Red;
+        }
+
+        // The Sugar Engine's three tanks of striped fuel are wider than they are tall, so a gauge's
+        // lights would fill them from the side. Each tile is instead lit once the fuel reaches it.
+        private static void LightSugarTanks(KBatchedAnimController tanks, GameObject engine)
+        {
+            foreach (float across in new[] { -1f, 0f, 1f })
+            {
+                foreach (var (up, above) in new[] { (0.6f, 0f), (1.6f, 0.5f) })
+                {
+                    StateLight.Add(engine, () => tanks.GetPositionPercent() > above
+                        ? LightStyle.Magenta
+                        : Color.clear).Pin(new Vector2(across, up));
+                }
+            }
         }
 
         private static void LightBiobotScreen(KBatchedAnimController screen)
@@ -574,9 +635,7 @@ namespace OniTrueDarkness
             // Storage and reservoirs have level lights in three colours, the other way about.
             if (lit == "meter_level" && IsBanded(building, new KAnimHashedString(lit)))
             {
-                return level => level < 0.4f ? LightStyle.Green
-                    : level < 0.72f ? LightStyle.Yellow
-                    : LightStyle.Red;
+                return BandColour;
             }
 
             Color colour = LitSymbols[lit];

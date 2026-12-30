@@ -697,6 +697,16 @@ namespace OniTrueDarkness
                 // The Geotuner's screen.
                 { GeoTunerConfig.ID, new[] {
                     ("oscillatorthing_bloom", LightStyle.Green, At(1.5f, 1.5f)) } },
+                // The Targeting Beacon's bulb, which blinks while it works.
+                { LandingBeaconConfig.ID, new[] {
+                    ("light", LightStyle.Green, At(0f, 2.3f)) } },
+                // The Cartographic Module's screen, which is two tiles tall.
+                { ScannerModuleConfig.ID, new[] {
+                    ("screen_light", LightStyle.Green, At(1.05f, 2.6f, 1.05f, 3.5f)) } },
+                // The beacon on the tip of the Solo Spacefarer Nosecone, which flashes while the
+                // rocket is ready to launch.
+                { HabitatModuleSmallConfig.ID, new[] {
+                    ("light_glow", LightStyle.Red, At(0.12f, 2.64f)) } },
             };
 
         public static void Postfix(BuildingComplete __instance)
