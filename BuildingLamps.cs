@@ -753,7 +753,7 @@ namespace OniTrueDarkness
     }
 
     // The Liquid Tepidizer's two bulbs, one green and one red while it heats, both red at its
-    // hardest, and its coil.
+    // hardest, and its coil: a glow that spills a tile up and down, or in turbo mode a lamp.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_Tepidizer_Patch
     {
@@ -777,10 +777,20 @@ namespace OniTrueDarkness
                 return anim.currentAnim == "working_loop_turbo" ? LightStyle.Red : Color.clear;
             }
 
+            bool Turbo()
+            {
+                return anim.currentAnim == "working_loop_turbo";
+            }
+
             Color CoilColour()
             {
                 anim.GetSymbolLocalTransform("glow_bloom", out bool glowing);
-                return glowing ? LightStyle.Orange : Color.clear;
+                return glowing && !Turbo() ? LightStyle.Orange : Color.clear;
+            }
+
+            Color TurboColour()
+            {
+                return Turbo() ? LightStyle.Orange : Color.clear;
             }
 
             // The bulbs stand on the two ends, in the tiles above the building.
@@ -791,9 +801,23 @@ namespace OniTrueDarkness
 
             foreach (float across in new[] { -1.5f, -0.5f, 0.5f, 1.5f })
             {
-                // The brightest a tile can be and still count as very dim.
-                StateLight.Add(heater, CoilColour)
-                    .Restyle(lamp => lamp.Lux = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1)
+                StateLight.Add(heater, CoilColour).Pin(new Vector2(across, 0.5f));
+                StateLight.Add(heater, CoilColour).Halve().Pin(new Vector2(across, 1.5f));
+                StateLight.Add(heater, CoilColour).Halve().Pin(new Vector2(across, -0.5f));
+            }
+
+            // Two lamps of 750 lux add to 1500 over the coil, which has no middle tile for one.
+            foreach (float across in new[] { -0.5f, 0.5f })
+            {
+                StateLight.Add(heater, TurboColour)
+                    .Restyle(light =>
+                    {
+                        light.Lux = 750;
+                        light.Range = LIGHT2D.FLOORLAMP_RANGE;
+                        light.IntensityAnimation = 2f;
+                        light.drawOverlay = true;
+                        light.overlayColour = LightStyle.Orange;
+                    })
                     .Pin(new Vector2(across, 0.5f));
             }
         }
