@@ -639,7 +639,7 @@ namespace OniTrueDarkness
                     ("light_bloom", LightStyle.Yellow, At(2.29f, 0.43f)) } },
                 // The Space Heater's coil.
                 { SpaceHeaterConfig.ID, new[] {
-                    ("halo_bloom", LightStyle.Orange, At(-0.5f, 1.3f, 0.5f, 1.3f)) } },
+                    ("halo_bloom", LightStyle.DeepOrange, At(-0.5f, 1.3f, 0.5f, 1.3f)) } },
                 // The fire in the Wood Heater's window.
                 { CampfireConfig.ID, new[] {
                     ("fire_column_bloom", LightStyle.Orange, At(0f, 0.8f)) } },
