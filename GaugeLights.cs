@@ -500,18 +500,28 @@ namespace OniTrueDarkness
                 return;
             }
 
-            // Two gauges are drawn whole, whatever their level: the fuel gauge of the Small
-            // Petroleum Engine, and the Meteor Blaster's five rockets, which count its
-            // Intracosmic Blastshot.
-            bool rockets = building_controller.PrefabID() == MissileLauncherConfig.ID
-                && meter_animation == "meter_longrange";
-            if (rockets
-                || building_controller.PrefabID() == KeroseneEngineClusterSmallConfig.ID)
+            // The fuel gauge of the Small Petroleum Engine is drawn whole, whatever its level.
+            if (building_controller.PrefabID() == KeroseneEngineClusterSmallConfig.ID)
             {
-                Color colour = rockets ? LightStyle.Green : LightStyle.Cyan;
                 building_controller.gameObject.AddOrGet<GaugeLights>().Add(
-                    __instance.meterController, rockets ? "meter_longrange" : "meter_frame",
-                    level => colour, darkWhenEmpty: true, oneColour: true, covered: true);
+                    __instance.meterController, "meter_frame", level => LightStyle.Cyan,
+                    darkWhenEmpty: true, oneColour: true, covered: true);
+                return;
+            }
+
+            // The Meteor Blaster's five rockets, which count its Intracosmic Blastshot, stand in
+            // its lamp's tile and the one below. Only the lower one is lit here: a green light
+            // beside the lamp would wash out its red, and double the lux of that tile.
+            if (building_controller.PrefabID() == MissileLauncherConfig.ID
+                && meter_animation == "meter_longrange")
+            {
+                KBatchedAnimController rockets = __instance.meterController;
+                StateLight
+                    .Add(building_controller.gameObject,
+                        () => rockets.gameObject.activeSelf && rockets.GetPositionPercent() > 0f
+                            ? LightStyle.Green
+                            : Color.clear)
+                    .Pin(new Vector2(-0.57f, 0.6f));
                 return;
             }
 
