@@ -345,9 +345,9 @@ namespace OniTrueDarkness
                         At(0f, 1.85f)) } },
                 { LeadSuitMarkerConfig.ID, new[] {
                     (LightStyle.Green, Working, At(-0.25f, 3.05f, 0.25f, 3.05f)) } },
-                // The windows in the base of the Ice Liquefier, lit while it boils.
+                // The wood fire under the Ice Liquefier, alight while it boils.
                 { IceKettleConfig.ID, new[] {
-                    (LightStyle.Yellow,
+                    (LightStyle.Orange,
                         new[] { "boiling_pre", "boiling_loop", "boiling_pst" },
                         At(0.15f, 0.3f)) } },
                 // The two lamps of the Marine Drill.

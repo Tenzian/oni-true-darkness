@@ -390,8 +390,6 @@ namespace OniTrueDarkness
                 { (OilWellCapConfig.ID, "meter"), ("meter_fill", LightStyle.Red) },
                 { (UnderwaterVentDrillConfig.ID, "meter"),
                     ("meter_light", LightStyle.BlueWhite) },
-                // The gauge on the side of the Ice Liquefier's kettle.
-                { (IceKettleConfig.ID, "meter_kettle"), ("meter", LightStyle.Cyan) },
             };
 
         public static void Postfix(
@@ -473,8 +471,8 @@ namespace OniTrueDarkness
                 name => symbols.Any(symbol => symbol.hash == new KAnimHashedString(name)));
             // A solar panel would collect its own gauge's light, and in the dark that gauge is empty.
             // The Wide Hydroponic Farm's gauge is only the water behind its glass, and that of a
-            // Pitcher Pump or bottle emptier only the bottle filling up, as is the Ice
-            // Liquefier's other gauge.
+            // Pitcher Pump or bottle emptier only the bottle filling up. The Ice Liquefier's two
+            // show the water in its kettle and its bottle.
             if (lit == null
                 || building_controller.PrefabID() == WideFarmTileConfig.ID
                 || building_controller.PrefabID() == IceKettleConfig.ID
