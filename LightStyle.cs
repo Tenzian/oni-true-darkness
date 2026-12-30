@@ -24,6 +24,12 @@ namespace OniTrueDarkness
             return halved ? dim / 2 : dim;
         }
 
+        /// <summary>
+        /// Very dim, as the light of the game's Wood Heater is: for a light that is not to make a
+        /// tile dim.
+        /// </summary>
+        public const int VeryDim = 450;
+
         // The player's choices, read again each time a colony is loaded.
         public static TrueDarknessSettings Chosen { get; private set; } = new TrueDarknessSettings();
 
