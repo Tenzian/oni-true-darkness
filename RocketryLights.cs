@@ -132,12 +132,26 @@ namespace OniTrueDarkness
         }
 
         // One lamp, which the art draws green while ready, red as it cools or cannot work, yellow
-        // as it fires, and grey while out of ammunition.
+        // as it fires, and grey while out of ammunition. The next column of tiles holds the gauges
+        // of both kinds of ammunition: the striped one, and the right half of the five rockets.
         private static void LightMeteorBlaster(GameObject owner, KBatchedAnimController anim)
         {
             Lamp(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
                 : IsDrawn(anim, "light", 1) ? LightStyle.Red
                 : While(IsDrawn(anim, "light", 3), LightStyle.Yellow), -1.11f, 1.57f);
+
+            bool HasAmmunition()
+            {
+                var launcher = owner.GetSMI<MissileLauncher.Instance>();
+                return launcher?.MissileStorage != null
+                    && (launcher.MissileStorage.MassStored() > 0f
+                        || launcher.LongRangeStorage.MassStored() > 0f);
+            }
+
+            foreach (float up in new[] { 0.6f, 1.6f })
+            {
+                Lamp(owner, () => While(HasAmmunition(), LightStyle.Green), -0.35f, up);
+            }
         }
 
         private static void LightMissionControl(GameObject owner, KBatchedAnimController anim)

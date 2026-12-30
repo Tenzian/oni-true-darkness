@@ -509,19 +509,10 @@ namespace OniTrueDarkness
                 return;
             }
 
-            // The Meteor Blaster's five rockets, which count its Intracosmic Blastshot, stand in
-            // its lamp's tile and the one below. Only the lower one is lit here: a green light
-            // beside the lamp would wash out its red, and double the lux of that tile.
-            if (building_controller.PrefabID() == MissileLauncherConfig.ID
-                && meter_animation == "meter_longrange")
+            // The Meteor Blaster's two ammunition gauges stand in the same tiles, so are lit
+            // together, with its lamp.
+            if (building_controller.PrefabID() == MissileLauncherConfig.ID)
             {
-                KBatchedAnimController rockets = __instance.meterController;
-                StateLight
-                    .Add(building_controller.gameObject,
-                        () => rockets.gameObject.activeSelf && rockets.GetPositionPercent() > 0f
-                            ? LightStyle.Green
-                            : Color.clear)
-                    .Pin(new Vector2(-0.57f, 0.6f));
                 return;
             }
 
