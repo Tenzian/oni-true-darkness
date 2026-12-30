@@ -139,7 +139,9 @@ namespace OniTrueDarkness
             StateLight.Add(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
                     : IsDrawn(anim, "light", 1) ? LightStyle.Red
                     : While(IsDrawn(anim, "light", 3), LightStyle.Yellow))
-                .TakeAway(2.5f)
+                // Red counts for so little towards brightness that taking much away adds enough red to
+                // flood the black ring about the lamp.
+                .TakeAway(colour => colour == LightStyle.Red ? 0.6f : 2.5f)
                 .Pin(new Vector2(-1.11f, 1.57f));
 
             bool HasAmmunition()

@@ -25,7 +25,7 @@ namespace OniTrueDarkness
         private Func<Vector3> tracked;
         private bool halved;
         private bool faint;
-        private float taken;
+        private Func<Color, float> taken;
         private Action<Light2D> restyle;
         private EnergyConsumer power;
 
@@ -70,8 +70,8 @@ namespace OniTrueDarkness
         /// Takes the other colours from what the light falls on, which adding more of its own cannot
         /// do to white art. The light is as bright as before.
         /// </summary>
-        /// <param name="amount">How much of them to take.</param>
-        public StateLight TakeAway(float amount)
+        /// <param name="amount">How much of them to take, for the colour then shown.</param>
+        public StateLight TakeAway(Func<Color, float> amount)
         {
             taken = amount;
             return this;
@@ -179,7 +179,7 @@ namespace OniTrueDarkness
                 lamp = GaugeLights.CreateLight(transform);
             }
 
-            Color shone = taken > 0f ? Against(colour, taken) : colour;
+            Color shone = taken != null ? Against(colour, taken(colour)) : colour;
             if (!lamp.enabled)
             {
                 GaugeLights.Configure(lamp, shone, halved, faint);
