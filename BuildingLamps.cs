@@ -659,6 +659,21 @@ namespace OniTrueDarkness
                     ("on_glow", LightStyle.Green, At(0f, 0.7f)) } },
                 { LogicInterasteroidReceiverConfig.ID, new[] {
                     ("on_glow", LightStyle.Green, At(0f, 0.5f)) } },
+                // The lamp on the Auto-Sweeper's antenna.
+                { SolidTransferArmConfig.ID, new[] {
+                    ("light_bloom", LightStyle.Yellow, At(-0.65f, 0.9f)) } },
+                // The dome on top of the Conveyor Loader.
+                { SolidConduitInboxConfig.ID, new[] {
+                    ("light_bloom", LightStyle.Yellow, At(0f, 1.9f)) } },
+                // The lamp on the Conveyor Filter.
+                { SolidFilterConfig.ID, new[] {
+                    ("light_bloom", LightStyle.Yellow, At(0.5f, 0.95f)) } },
+                // The panel on the base of the Auto-Miner.
+                { AutoMinerConfig.ID, new[] {
+                    ("light_bloom", LightStyle.Yellow, At(-0.73f, 0.46f)) } },
+                // The scanner stripes of the Conveyor Meter, while items pass.
+                { SolidLimitValveConfig.ID, new[] {
+                    ("light_bloom_scan", LightStyle.Teal, At(0f, 0.65f)) } },
                 // The burner under the Research Station's flask.
                 { ResearchCenterConfig.ID, new[] {
                     ("flame_bloom", LightStyle.Orange, At(0.55f, 1.45f)) } },
@@ -870,6 +885,33 @@ namespace OniTrueDarkness
             StateLight.Add(__instance.gameObject,
                 () => operational.IsOperational ? LightStyle.Blue : Color.clear)
                 .Pin(new Vector2(1.54f, 3.15f));
+        }
+    }
+
+    // The glow at the tip of the Auto-Miner's gun while it digs. The gun is an object of its own,
+    // which turns about its base to aim.
+    [HarmonyPatch(typeof(AutoMiner), "OnSpawn")]
+    public static class AutoMiner_OnSpawn_Patch
+    {
+        private static readonly AccessTools.FieldRef<AutoMiner, GameObject> Gun =
+            AccessTools.FieldRefAccess<AutoMiner, GameObject>("arm_go");
+
+        // From the base of the gun to its tip, as it is drawn pointing straight up.
+        private static readonly Vector3 Tip = new Vector3(0f, 1.23f, 0f);
+
+        public static void Postfix(AutoMiner __instance)
+        {
+            Transform gun = Gun(__instance).transform;
+            var anim = gun.GetComponent<KBatchedAnimController>();
+
+            Color TipColour()
+            {
+                return anim.currentAnim == "gun_digging" ? LightStyle.Yellow : Color.clear;
+            }
+
+            StateLight.Add(__instance.gameObject, TipColour)
+                .Restyle(RobotLights.SpreadForMoving)
+                .Track(() => gun.position + gun.rotation * Tip);
         }
     }
 

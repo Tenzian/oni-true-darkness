@@ -19,6 +19,7 @@ namespace OniTrueDarkness
         private float followedAside;
         private float followedAbove;
         private Vector2? pinned;
+        private Func<Vector3> tracked;
         private bool halved;
         private bool faint;
         private Action<Light2D> restyle;
@@ -100,6 +101,17 @@ namespace OniTrueDarkness
             pinned = point;
         }
 
+        /// <summary>
+        /// Keeps the light on a point of something that moves apart from the object's art, such as
+        /// a tool.
+        /// </summary>
+        /// <param name="point">Gives the point, in the world.</param>
+        public StateLight Track(Func<Vector3> point)
+        {
+            tracked = point;
+            return this;
+        }
+
         // On the game's render tick, which keeps a light in step with an object that moves.
         public void RenderEveryTick(float dt)
         {
@@ -121,6 +133,10 @@ namespace OniTrueDarkness
                 Vector3 drawn = ((Matrix4x4)anim.GetTransformMatrix())
                     .MultiplyPoint(new Vector3(point.x, -point.y) * 200f);
                 place = drawn - transform.GetPosition();
+            }
+            else if (tracked != null)
+            {
+                place = tracked() - transform.GetPosition();
             }
 
             if (colour == Color.clear)
