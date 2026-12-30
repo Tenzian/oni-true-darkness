@@ -637,10 +637,9 @@ namespace OniTrueDarkness
                 { AdvancedResearchCenterConfig.ID, new[] {
                     ("screenjunk", LightStyle.Green,
                         At(-0.8f, 1.7f, -0.2f, 2.5f, 1f, 2.3f)) } },
-                // The Virtual Planetarium's globe, the lamp on top of it, and its screen.
+                // The lamp on top of the Virtual Planetarium, and its screen. The globe is left
+                // dark: the hat of the Duplicant sitting in it is light enough.
                 { DLC1CosmicResearchCenterConfig.ID, new[] {
-                    ("dome_fg", LightStyle.Magenta, At(-1.5f, 1.5f, -0.5f, 1.5f, 0.5f, 1.5f,
-                        1.5f, 1.5f, -1.5f, 2.5f, -0.5f, 2.5f, 0.5f, 2.5f, 1.5f, 2.5f)),
                     ("glowglow_fg", LightStyle.Cyan, At(-0.5f, 3.85f, 0.5f, 3.85f)),
                     ("grid_fg", LightStyle.Green, At(1.05f, 0.9f)) } },
                 // The screen of the Orbital Data Collection Lab, and the sample it lights up.
