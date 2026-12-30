@@ -500,12 +500,18 @@ namespace OniTrueDarkness
                 return;
             }
 
-            // The fuel gauge of the Small Petroleum Engine is drawn whole, whatever its level.
-            if (building_controller.PrefabID() == KeroseneEngineClusterSmallConfig.ID)
+            // Two gauges are drawn whole, whatever their level: the fuel gauge of the Small
+            // Petroleum Engine, and the Meteor Blaster's five rockets, which count its
+            // Intracosmic Blastshot.
+            bool rockets = building_controller.PrefabID() == MissileLauncherConfig.ID
+                && meter_animation == "meter_longrange";
+            if (rockets
+                || building_controller.PrefabID() == KeroseneEngineClusterSmallConfig.ID)
             {
+                Color colour = rockets ? LightStyle.Green : LightStyle.Cyan;
                 building_controller.gameObject.AddOrGet<GaugeLights>().Add(
-                    __instance.meterController, "meter_frame", level => LightStyle.Cyan,
-                    darkWhenEmpty: true, oneColour: true, covered: true);
+                    __instance.meterController, rockets ? "meter_longrange" : "meter_frame",
+                    level => colour, darkWhenEmpty: true, oneColour: true, covered: true);
                 return;
             }
 
