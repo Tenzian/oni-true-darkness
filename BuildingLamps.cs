@@ -365,9 +365,11 @@ namespace OniTrueDarkness
                 { MissileFabricatorConfig.ID, new[] {
                     (LightStyle.Blue, Powered, At(2.05f, 0.85f)),
                     (LightStyle.Yellow, Powered, At(2.75f, 2.32f)) } },
-                // The Exosuit Forge's battery, which blinks all the while it works.
+                // The Exosuit Forge's battery, which blinks all the while it works, and the cyan bar
+                // on its right. The art draws the bar as a gauge that the game never drives.
                 { SuitFabricatorConfig.ID, new[] {
-                    (LightStyle.Green, new[] { "working_loop" }, At(-1.47f, 0.2f)) } },
+                    (LightStyle.Green, new[] { "working_loop" }, At(-1.47f, 0.2f)),
+                    (LightStyle.Cyan, Powered, At(1.44f, 1.45f)) } },
             };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
