@@ -746,6 +746,15 @@ namespace OniTrueDarkness
                 .Pin(new Vector2(0.45f, 1.9f));
             StateLight.Add(station, () => WhilePowered(LightStyle.Orange))
                 .Pin(new Vector2(1f, 1.25f));
+
+            Color SparkColour()
+            {
+                anim.GetSymbolLocalTransform("spark_individual", out bool sparking);
+                return sparking ? LightStyle.Yellow : Color.clear;
+            }
+
+            // The flash of the soldering, inside the chamber.
+            StateLight.Add(station, SparkColour).Pin(new Vector2(-0.6f, 1.2f));
         }
     }
 
