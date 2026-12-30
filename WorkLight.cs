@@ -53,6 +53,16 @@ namespace OniTrueDarkness
             }
 
             worker.GetComponent<KSelectable>().ToggleStatusItem(DarkWorkspace, dark);
+
+            // The game takes Lit Workspace off only through the task that gave it, so it stays on
+            // if what was being worked on is destroyed first. That went unseen while any light at
+            // all earned it.
+            if (Grid.IsValidCell(cell)
+                && Grid.LightIntensity[cell] <= LitAbove(DUPLICANTSTATS.STANDARD.Light.NO_LIGHT))
+            {
+                worker.GetComponent<KSelectable>().RemoveStatusItem(
+                    Db.Get().DuplicantStatusItems.LightWorkEfficiencyBonus);
+            }
         }
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
