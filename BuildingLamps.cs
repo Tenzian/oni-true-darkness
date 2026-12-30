@@ -640,9 +640,6 @@ namespace OniTrueDarkness
                 // The Space Heater's coil.
                 { SpaceHeaterConfig.ID, new[] {
                     ("halo_bloom", LightStyle.DeepOrange, At(-0.5f, 1.3f, 0.5f, 1.3f)) } },
-                // The fire in the Wood Heater's window.
-                { CampfireConfig.ID, new[] {
-                    ("fire_column_bloom", LightStyle.Orange, At(0f, 0.8f)) } },
                 // The glow as Sweepy empties into its dock, and the lamp while it sleeps there.
                 { SweepBotStationConfig.ID, new[] {
                     ("glow", LightStyle.Green, At(-0.5f, 0.5f, 0.5f, 0.5f)),
