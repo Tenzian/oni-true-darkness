@@ -750,8 +750,7 @@ namespace OniTrueDarkness
     }
 
     // The Liquid Tepidizer's two bulbs, one green and one red while it heats, both red at its
-    // hardest, and its coil: a glow that spills a tile up, down and off each end, or in turbo mode
-    // a lamp.
+    // hardest, and its coil: a glow that spills a tile up and down, or in turbo mode a lamp.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_Tepidizer_Patch
     {
@@ -802,11 +801,6 @@ namespace OniTrueDarkness
                 StateLight.Add(heater, CoilColour).Pin(new Vector2(across, 0.5f));
                 StateLight.Add(heater, CoilColour).Halve().Pin(new Vector2(across, 1.5f));
                 StateLight.Add(heater, CoilColour).Halve().Pin(new Vector2(across, -0.5f));
-            }
-
-            foreach (float across in new[] { -2.5f, 2.5f })
-            {
-                StateLight.Add(heater, CoilColour).Halve().Pin(new Vector2(across, 0.5f));
             }
 
             // Two lamps of 750 lux add to 1500 over the coil, which has no middle tile for one.
