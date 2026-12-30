@@ -50,6 +50,8 @@ namespace OniTrueDarkness
         public static readonly Color Pink = new Color(0.9f, 0.2f, 0.45f, 1f);
         public static readonly Color Red = new Color(0.9f, 0.2f, 0.2f, 1f);
         public static readonly Color ScreenBlue = new Color(0.1f, 0.2f, 1f, 1f);
+        // For art that has its own colours, where coloured lights would mix towards white.
+        public static readonly Color SoftWhite = new Color(0.45f, 0.45f, 0.45f, 1f);
         public static readonly Color Teal = new Color(0.2f, 0.8f, 0.55f, 1f);
         public static readonly Color White = new Color(0.9f, 0.9f, 0.9f, 1f);
         public static readonly Color Yellow = new Color(0.9f, 0.8f, 0.2f, 1f);

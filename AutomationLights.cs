@@ -263,26 +263,17 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             GameObject dock = __instance.gameObject;
 
-            // The arrows are red while the docked suit has too little to be used. They are drawn red
-            // on an empty dock too, but are left dark then, as the lamp drops down beside them.
-            Color ArrowColour(bool enough, Color colour)
+            // The arrows and the ring are lit white: their colours are close enough together that
+            // lights of those colours would mix. An empty dock's arrows are left dark, as the lamp
+            // drops down beside them.
+            foreach (string arrow in new[] { "petrol_no_bloom", "oxygen_no_bloom" })
             {
-                if (__instance.GetStoredOutfit() == null)
-                {
-                    return Color.clear;
-                }
-
-                return enough ? colour : LightStyle.Red;
+                StateLight.Add(dock, () => __instance.GetStoredOutfit() == null
+                        ? Color.clear
+                        : LightStyle.SoftWhite)
+                    .Halve(strengthToo: true)
+                    .Follow(arrow);
             }
-
-            StateLight.Add(dock, () => ArrowColour(
-                    __instance.IsFuelTankAboveMinimumLevel(), LightStyle.Yellow))
-                .Halve(strengthToo: true)
-                .Follow("petrol_no_bloom");
-            StateLight.Add(dock, () => ArrowColour(
-                    __instance.IsOxygenTankAboveMinimumLevel(), LightStyle.Cyan))
-                .Halve(strengthToo: true)
-                .Follow("oxygen_no_bloom");
 
             // The lamp is on the line between the dock's two tiles, so it gets a light either side.
             foreach (float aside in new[] { -0.25f, 0.25f })
@@ -314,6 +305,7 @@ namespace OniTrueDarkness
                 {
                     StateLight.Add(__instance.gameObject, () => anim.currentAnim != "no_suit", 0f)
                         .Halve()
+                        .TakeAway(0.4f)
                         .Pin(new Vector2(-0.07f + aside, 3.13f + above));
                 }
             }

@@ -25,7 +25,7 @@ namespace OniTrueDarkness
         private Func<Vector3> tracked;
         private bool halved;
         private bool faint;
-        private Func<Color, float> taken;
+        private float taken;
         private Action<Light2D> restyle;
         private EnergyConsumer power;
 
@@ -70,10 +70,12 @@ namespace OniTrueDarkness
         /// Takes the other colours from what the light falls on, which adding more of its own cannot
         /// do to white art. The light is as bright as before.
         /// </summary>
-        /// <param name="amount">How much of them to take, for the colour then shown.</param>
-        public StateLight TakeAway(Func<Color, float> amount)
+        /// <param name="share">
+        /// Less than 1 for one of several lights close together, as what they take adds up.
+        /// </param>
+        public StateLight TakeAway(float share = 1f)
         {
-            taken = amount;
+            taken = share;
             return this;
         }
 
@@ -179,7 +181,7 @@ namespace OniTrueDarkness
                 lamp = GaugeLights.CreateLight(transform);
             }
 
-            Color shone = taken != null ? Against(colour, taken(colour)) : colour;
+            Color shone = taken > 0f ? Against(colour, Amount(colour) * taken) : colour;
             if (!lamp.enabled)
             {
                 GaugeLights.Configure(lamp, shone, halved, faint);
@@ -198,6 +200,13 @@ namespace OniTrueDarkness
             {
                 lamp.FullRefresh();
             }
+        }
+
+        // Red and blue count for so little towards brightness that taking much away adds enough of
+        // them to flood the black lines about the lamp.
+        private static float Amount(Color colour)
+        {
+            return colour == LightStyle.Red || colour == LightStyle.Blue ? 1.5f : 2.5f;
         }
 
         // The game adds its lights together, so a colour below zero takes that colour away. The

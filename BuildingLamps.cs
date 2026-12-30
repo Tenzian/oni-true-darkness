@@ -25,6 +25,24 @@ namespace OniTrueDarkness
                 return;
             }
 
+            // The Mini Gas Pump's body is nearly white.
+            if (__instance.PrefabID() == GasMiniPumpConfig.ID)
+            {
+                foreach (var (sprite, colour) in new[] {
+                    ("blue_bloom", LightStyle.Blue), ("red_bloom", LightStyle.Red) })
+                {
+                    StateLight.Add(__instance.gameObject, () =>
+                        {
+                            anim.GetSymbolLocalTransform(sprite, out bool drawn);
+                            return drawn ? colour : Color.clear;
+                        })
+                        .TakeAway()
+                        .Follow(sprite);
+                }
+
+                return;
+            }
+
             var lights = __instance.gameObject.AddOrGet<GaugeLights>();
             lights.Add(anim, "lamp_bloom", level => LightStyle.Yellow);
             lights.Add(anim, "blue_bloom", level => LightStyle.Blue);
@@ -382,6 +400,14 @@ namespace OniTrueDarkness
                     (LightStyle.Cyan, Powered, At(1.44f, 1.45f)) } },
             };
 
+        // Lamps in front of nearly white art, which more colour alone cannot tint.
+        private static readonly HashSet<(string, Vector2)> Pale = new HashSet<(string, Vector2)>
+        {
+            (SpiceGrinderConfig.ID, new Vector2(-0.17f, 2.14f)),
+            (GeneticAnalysisStationConfig.ID, new Vector2(2.88f, 0.84f)),
+            (SupermaterialRefineryConfig.ID, new Vector2(-1.75f, 2.15f)),
+        };
+
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
         // one tile with the lights of its gauge and lamp.
         private static readonly HashSet<string> Halved = new HashSet<string>
@@ -412,6 +438,11 @@ namespace OniTrueDarkness
                 {
                     StateLight light = StateLight.Add(__instance.gameObject, GlowColour);
                     light.Pin(place);
+                    if (Pale.Contains((__instance.PrefabID().Name, place)))
+                    {
+                        light.TakeAway();
+                    }
+
                     if (place == DehydratorBaseLamps)
                     {
                         light.Halve(strengthToo: true);
@@ -517,7 +548,8 @@ namespace OniTrueDarkness
 
             StateLight.Add(station, () => InUse(LightStyle.Yellow)).Pin(new Vector2(-1.05f, 2.65f));
             StateLight.Add(station, () => InUse(LightStyle.Green)).Pin(new Vector2(0.6f, 1.5f));
-            StateLight.Add(station, ReadyColour).Pin(new Vector2(0.45f, 2.3f));
+            // The ready lamp is on the white tank.
+            StateLight.Add(station, ReadyColour).TakeAway().Pin(new Vector2(0.45f, 2.3f));
         }
     }
 
@@ -727,7 +759,14 @@ namespace OniTrueDarkness
 
                 foreach (Vector2 place in places)
                 {
-                    StateLight.Add(__instance.gameObject, SpriteColour).Pin(place);
+                    StateLight light = StateLight.Add(__instance.gameObject, SpriteColour);
+                    // The broadcaster's rings are nearly white.
+                    if (__instance.PrefabID() == LogicInterasteroidSenderConfig.ID)
+                    {
+                        light.TakeAway();
+                    }
+
+                    light.Pin(place);
                 }
             }
         }

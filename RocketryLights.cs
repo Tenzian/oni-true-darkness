@@ -126,9 +126,11 @@ namespace OniTrueDarkness
         private static void LightInterplanetaryLauncher(
             GameObject owner, KBatchedAnimController anim)
         {
-            Lamp(owner, () => Drawn(anim, "light_bloom")
-                .Select(sprite => sprite.Picture == 0 ? LightStyle.Yellow : LightStyle.Red)
-                .FirstOrDefault(), -1.25f, 1.5f);
+            StateLight.Add(owner, () => Drawn(anim, "light_bloom")
+                    .Select(sprite => sprite.Picture == 0 ? LightStyle.Yellow : LightStyle.Red)
+                    .FirstOrDefault())
+                .TakeAway()
+                .Pin(new Vector2(-1.25f, 1.5f));
         }
 
         // One lamp, which the art draws green while ready, red as it cools or cannot work, yellow
@@ -139,9 +141,7 @@ namespace OniTrueDarkness
             StateLight.Add(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
                     : IsDrawn(anim, "light", 1) ? LightStyle.Red
                     : While(IsDrawn(anim, "light", 3), LightStyle.Yellow))
-                // Red counts for so little towards brightness that taking much away adds enough red to
-                // flood the black ring about the lamp.
-                .TakeAway(colour => colour == LightStyle.Red ? 1.5f : 2.5f)
+                .TakeAway()
                 .Pin(new Vector2(-1.11f, 1.57f));
 
             bool HasAmmunition()
