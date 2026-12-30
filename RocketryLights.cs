@@ -136,9 +136,11 @@ namespace OniTrueDarkness
         // of both kinds of ammunition: the striped one, and the right half of the five rockets.
         private static void LightMeteorBlaster(GameObject owner, KBatchedAnimController anim)
         {
-            Lamp(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
-                : IsDrawn(anim, "light", 1) ? LightStyle.Red
-                : While(IsDrawn(anim, "light", 3), LightStyle.Yellow), -1.11f, 1.57f);
+            StateLight.Add(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
+                    : IsDrawn(anim, "light", 1) ? LightStyle.Red
+                    : While(IsDrawn(anim, "light", 3), LightStyle.Yellow))
+                .Rays()
+                .Pin(new Vector2(-1.11f, 1.57f));
 
             bool HasAmmunition()
             {

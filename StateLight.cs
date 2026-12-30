@@ -25,6 +25,7 @@ namespace OniTrueDarkness
         private Func<Vector3> tracked;
         private bool halved;
         private bool faint;
+        private bool rays;
         private Action<Light2D> restyle;
         private EnergyConsumer power;
 
@@ -62,6 +63,13 @@ namespace OniTrueDarkness
         {
             halved = true;
             faint = strengthToo;
+            return this;
+        }
+
+        /// <summary>Draws rays about the light, in whatever colour it then is.</summary>
+        public StateLight Rays()
+        {
+            rays = true;
             return this;
         }
 
@@ -167,9 +175,16 @@ namespace OniTrueDarkness
                 lamp = GaugeLights.CreateLight(transform);
             }
 
+            // The game tints rays by this, not by the light's colour.
+            if (rays)
+            {
+                lamp.overlayColour = colour;
+            }
+
             if (!lamp.enabled)
             {
                 GaugeLights.Configure(lamp, colour, halved, faint);
+                lamp.drawOverlay = rays;
                 restyle?.Invoke(lamp);
                 lamp.Offset = place;
                 lamp.enabled = true;
