@@ -26,6 +26,7 @@ namespace OniTrueDarkness
         private bool halved;
         private bool faint;
         private bool rays;
+        private float taken;
         private Action<Light2D> restyle;
         private EnergyConsumer power;
 
@@ -70,6 +71,17 @@ namespace OniTrueDarkness
         public StateLight Rays()
         {
             rays = true;
+            return this;
+        }
+
+        /// <summary>
+        /// Takes the other colours from what the light falls on, which adding more of its own cannot
+        /// do to white art. The light is as bright as before.
+        /// </summary>
+        /// <param name="amount">How much of them to take.</param>
+        public StateLight TakeAway(float amount)
+        {
+            taken = amount;
             return this;
         }
 
@@ -181,9 +193,10 @@ namespace OniTrueDarkness
                 lamp.overlayColour = colour;
             }
 
+            Color shone = taken > 0f ? Against(colour, taken) : colour;
             if (!lamp.enabled)
             {
-                GaugeLights.Configure(lamp, colour, halved, faint);
+                GaugeLights.Configure(lamp, shone, halved, faint);
                 lamp.drawOverlay = rays;
                 restyle?.Invoke(lamp);
                 lamp.Offset = place;
@@ -192,7 +205,7 @@ namespace OniTrueDarkness
                 return;
             }
 
-            lamp.Color = colour;
+            lamp.Color = shone;
             // Light2D follows only the cell changes of its own object, not of one it is a child of.
             // Moving the glow is cheap, but a refresh is only needed on reaching another cell.
             lamp.Offset = place;
@@ -200,6 +213,17 @@ namespace OniTrueDarkness
             {
                 lamp.FullRefresh();
             }
+        }
+
+        // The game adds its lights together, so a colour below zero takes that colour away. The
+        // light's own colour is raised to keep the brightness, which is all the art is shaded by.
+        private static Color Against(Color colour, float taken)
+        {
+            float white = Mathf.Min(colour.r, colour.g, colour.b);
+            Color own = colour - new Color(white, white, white, 0f);
+            float scale = (colour.grayscale + taken) / own.grayscale;
+            return new Color(
+                own.r * scale - taken, own.g * scale - taken, own.b * scale - taken, colour.a);
         }
     }
 
