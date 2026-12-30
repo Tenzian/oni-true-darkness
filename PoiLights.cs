@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
-using TUNING;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -59,7 +58,7 @@ namespace OniTrueDarkness
             {
                 Vector2 place = box + new Vector2(0f, up);
                 StateLight.Add(__instance.gameObject, () => Bobbing() ? Colour() : Color.clear)
-                    .Restyle(lamp => lamp.Lux = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1)
+                    .Restyle(lamp => lamp.Lux = LightStyle.VeryDim)
                     .SetPlaces(place, place);
             }
         }

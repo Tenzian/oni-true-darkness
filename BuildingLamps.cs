@@ -422,9 +422,7 @@ namespace OniTrueDarkness
                     }
                     else if (__instance.PrefabID() == ReefGeneratorConfig.ID)
                     {
-                        // The brightest a tile can be and still count as very dim.
-                        light.Restyle(
-                            lamp => lamp.Lux = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1);
+                        light.Restyle(lamp => lamp.Lux = LightStyle.VeryDim);
                     }
                 }
             }
