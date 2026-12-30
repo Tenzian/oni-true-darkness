@@ -140,7 +140,7 @@ namespace OniTrueDarkness
                     : IsDrawn(anim, "light", 1) ? LightStyle.Red
                     : While(IsDrawn(anim, "light", 3), LightStyle.Yellow))
                 .Rays()
-                .TakeAway(3f)
+                .TakeAway(2f)
                 .Pin(new Vector2(-1.11f, 1.57f));
 
             bool HasAmmunition()
