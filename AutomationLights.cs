@@ -177,6 +177,8 @@ namespace OniTrueDarkness
 
     // While a suit charges on an Atmo Suit Dock, a gauge runs across its belly, which shows a
     // warning there instead if it cannot charge. The dock's own gauge is lit with the others.
+    // There is also a lamp on top, which turns green while the dock waits for a suit, and red
+    // while its suit is in use.
     [HarmonyPatch(typeof(SuitLocker), "OnSpawn")]
     public static class SuitLocker_OnSpawn_Patch
     {
@@ -204,6 +206,24 @@ namespace OniTrueDarkness
             }
 
             StateLight.Add(__instance.gameObject, GaugeColour).Pin(new Vector2(0f, 1.52f));
+
+            Color LampColour()
+            {
+                anim.GetSymbolLocalTransform("lamp_bloom", out bool lit);
+                if (!lit)
+                {
+                    return Color.clear;
+                }
+
+                if (anim.currentAnim == "awaiting_suit")
+                {
+                    return LightStyle.Green;
+                }
+
+                return anim.currentAnim == "suit_in_use" ? LightStyle.Red : LightStyle.Yellow;
+            }
+
+            StateLight.Add(__instance.gameObject, LampColour).Pin(new Vector2(0f, 2.67f));
         }
     }
 

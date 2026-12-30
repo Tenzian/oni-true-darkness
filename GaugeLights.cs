@@ -373,6 +373,17 @@ namespace OniTrueDarkness
                 // The charge of the Printing Pod and the Mini-Pod towards their next delivery.
                 { (HeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Yellow) },
                 { (ExobaseHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Yellow) },
+                // The oxygen of the Oxygen Mask Dock, and of the Lead Suit Dock, whose battery
+                // charge the game calls its petrol.
+                { (OxygenMaskLockerConfig.ID, "meter"), ("meter", LightStyle.Green) },
+                { (LeadSuitLockerConfig.ID, "meter_oxygen"),
+                    ("meter_target_top", LightStyle.Cyan) },
+                { (LeadSuitLockerConfig.ID, "meter_petrol"),
+                    ("meter_target_side", LightStyle.Green) },
+                // The radbolts held by the Materials Study Terminal.
+                { (NuclearResearchCenterConfig.ID, "meter"), ("meter", LightStyle.Orange) },
+                // How well the Data Miner's temperature suits it, which its art draws white.
+                { (DataMinerConfig.ID, "meter"), ("meter_fill", LightStyle.White) },
             };
 
         public static void Postfix(

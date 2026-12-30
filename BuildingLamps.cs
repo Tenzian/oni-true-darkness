@@ -172,6 +172,9 @@ namespace OniTrueDarkness
         // For lamps that are also lit while the building is ready to work.
         private static readonly string[] Powered =
             { "on", "working_pre", "working_loop", "working_pst", "working_pst_complete" };
+        private static readonly string[] Controlling = { "working_pre", "hat_pre",
+            "working_loop_1", "working_loop_2", "working_loop_3", "working_loop_4",
+            "working_loop_5", "working_pst", "working_hat_pst" };
 
         // The lamp on each of the two doors of Peter Han's Airlock Door. A lamp slides out of
         // sight as its door opens, so it is unlit until that door has closed again, while the
@@ -333,6 +336,38 @@ namespace OniTrueDarkness
                 { VerticalWindTunnelConfig.ID, new[] {
                     (LightStyle.Magenta, Powered,
                         At(-1f, 0.5f, 0f, 0.5f, 1f, 0.5f, -1f, 5.3f, 0f, 5.3f, 1f, 5.3f)) } },
+                // The arrows of the Oxygen Mask and Lead Suit Checkpoints, which light as a
+                // Duplicant passes.
+                { OxygenMaskMarkerConfig.ID, new[] {
+                    (Color.Lerp(LightStyle.Green, LightStyle.Yellow, 0.5f), Working,
+                        At(0f, 1.85f)) } },
+                { LeadSuitMarkerConfig.ID, new[] {
+                    (LightStyle.Green, Working, At(-0.25f, 3.05f, 0.25f, 3.05f)) } },
+                // The Data Miner's lamp.
+                { DataMinerConfig.ID, new[] {
+                    (LightStyle.Yellow, Powered, At(-0.77f, 1.95f)) } },
+                // The Power Control Station's lamp, green while it can be used and red while not.
+                // It is between two tiles.
+                { PowerControlStationConfig.ID, new[] {
+                    (LightStyle.Green, Powered, At(-0.25f, 0.78f, 0.25f, 0.78f)),
+                    (LightStyle.Red, new[] { "off" }, At(-0.25f, 0.78f, 0.25f, 0.78f)) } },
+                // The lens of the Materials Study Terminal.
+                { NuclearResearchCenterConfig.ID, new[] {
+                    (LightStyle.Green, Powered, At(-2f, 1.5f)) } },
+                // The Artifact Analysis Station's lamp.
+                { ArtifactAnalysisStationConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "working_loop" }, At(1.75f, 0.75f)) } },
+                // The screen and overhead light of the Remote Controller.
+                { RemoteWorkTerminalConfig.ID, new[] {
+                    (LightStyle.Magenta, Controlling,
+                        At(-1.15f, 1.45f, 0f, 2.7f, 0.8f, 2.7f)) } },
+                // The blue button of the Blastshot Maker, and the light bulb on its side.
+                { MissileFabricatorConfig.ID, new[] {
+                    (LightStyle.Blue, Powered, At(2.05f, 0.85f)),
+                    (LightStyle.Yellow, Powered, At(2.75f, 2.32f)) } },
+                // The Exosuit Forge's battery, which blinks all the while it works.
+                { SuitFabricatorConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "working_loop" }, At(-1.47f, 0.2f)) } },
             };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
@@ -595,6 +630,29 @@ namespace OniTrueDarkness
                 // The lamp of the Space Cadet Centrifuge, which glows while it spins.
                 { AstronautTrainingCenterConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow, At(2.29f, 0.43f)) } },
+                // The burner under the Research Station's flask.
+                { ResearchCenterConfig.ID, new[] {
+                    ("flame_bloom", LightStyle.Orange, At(0.55f, 1.45f)) } },
+                // The Super Computer's three screens.
+                { AdvancedResearchCenterConfig.ID, new[] {
+                    ("screenjunk", LightStyle.Green,
+                        At(-0.8f, 1.7f, -0.2f, 2.5f, 1f, 2.3f)) } },
+                // The Virtual Planetarium's globe, the lamp on top of it, and its screen.
+                { DLC1CosmicResearchCenterConfig.ID, new[] {
+                    ("dome_fg", LightStyle.Magenta, At(-1.5f, 1.5f, -0.5f, 1.5f, 0.5f, 1.5f,
+                        1.5f, 1.5f, -1.5f, 2.5f, -0.5f, 2.5f, 0.5f, 2.5f, 1.5f, 2.5f)),
+                    ("glowglow_fg", LightStyle.Cyan, At(-0.5f, 3.85f, 0.5f, 3.85f)),
+                    ("grid_fg", LightStyle.Green, At(1.05f, 0.9f)) } },
+                // The screen of the Orbital Data Collection Lab, and the sample it lights up.
+                { OrbitalResearchCenterConfig.ID, new[] {
+                    ("green_bar", LightStyle.Green, At(-0.25f, 2.75f, 0.25f, 2.75f)),
+                    ("glow_shimmer", LightStyle.Green, At(-0.85f, 1.9f)) } },
+                // The Materials Study Terminal's screen.
+                { NuclearResearchCenterConfig.ID, new[] {
+                    ("screen_fx", LightStyle.Green, At(1.65f, 2.35f)) } },
+                // The Geotuner's screen.
+                { GeoTunerConfig.ID, new[] {
+                    ("oscillatorthing_bloom", LightStyle.Green, At(1.5f, 1.5f)) } },
             };
 
         public static void Postfix(BuildingComplete __instance)
@@ -623,6 +681,74 @@ namespace OniTrueDarkness
         private static Vector2[] At(params float[] pairs)
         {
             return BuildingComplete_OnSpawn_Patch.At(pairs);
+        }
+    }
+
+    // The Soldering Station and Skill Scrubber have a lamp that the art draws green while they can
+    // be used and red while not, and the Soldering Station a yellow lamp and an orange control
+    // panel besides. All are dark with no power.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_PowerLamp_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            bool scrubber = __instance.Def.PrefabID == ResetSkillsStationConfig.ID;
+            if (!scrubber && __instance.Def.PrefabID != AdvancedCraftingTableConfig.ID)
+            {
+                return;
+            }
+
+            GameObject station = __instance.gameObject;
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            var power = __instance.GetComponent<EnergyConsumer>();
+
+            Color WhilePowered(Color colour)
+            {
+                return power.IsPowered ? colour : Color.clear;
+            }
+
+            StateLight lamp = StateLight.Add(station, () => WhilePowered(
+                anim.currentAnim == "off" ? LightStyle.Red : LightStyle.Green));
+            if (scrubber)
+            {
+                // The lamp rides the chamber, which moves while it works.
+                lamp.Follow("chamber_lock_indicator_fg");
+                return;
+            }
+
+            lamp.Pin(new Vector2(0.1f, 2.57f));
+            StateLight.Add(station, () => WhilePowered(LightStyle.Yellow))
+                .Pin(new Vector2(0.45f, 1.9f));
+            StateLight.Add(station, () => WhilePowered(LightStyle.Orange))
+                .Pin(new Vector2(1f, 1.25f));
+        }
+    }
+
+    // The back panel and rings of the Remote Worker Dock. Its animations are many, and only those
+    // named as off are dark.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_RemoteDock_Patch
+    {
+        private static readonly string[] Dark = { "off", "off_full", "off_empty" };
+
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.Def.PrefabID != RemoteWorkerDockConfig.ID)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color WhileOn(Color colour)
+            {
+                return Dark.Any(name => anim.currentAnim == name) ? Color.clear : colour;
+            }
+
+            StateLight.Add(__instance.gameObject, () => WhileOn(LightStyle.Blue))
+                .Pin(new Vector2(0f, 1.5f));
+            StateLight.Add(__instance.gameObject, () => WhileOn(LightStyle.Magenta))
+                .Pin(new Vector2(0f, 0.6f));
         }
     }
 
