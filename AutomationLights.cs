@@ -180,7 +180,9 @@ namespace OniTrueDarkness
                 return drawn ? LightStyle.Cyan : Color.clear;
             }
 
-            StateLight.Add(__instance.gameObject, TipColour).Follow("light_blink");
+            StateLight.Add(__instance.gameObject, TipColour)
+                .Restyle(RobotLights.SpreadForMoving)
+                .Follow("light_blink");
         }
     }
 

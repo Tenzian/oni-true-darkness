@@ -42,7 +42,7 @@ namespace OniTrueDarkness
                 }
 
                 StateLight.Add(robot, () => IsOn() && IsCharged(), 0.5f)
-                    .Restyle(SpreadForRobot)
+                    .Restyle(SpreadForMoving)
                     .Follow("meter_target");
             }
             // Other robots are left dark while off or defunct, and Sweepy while its eyes are shut
@@ -53,7 +53,7 @@ namespace OniTrueDarkness
                 StateLight.Add(robot,
                     () => IsOn() && !robot.HasTag(GameTags.Dead) && anim.currentAnim != "sleep_idle",
                     0.5f, kind.Colour, Color.clear)
-                    .Restyle(SpreadForRobot)
+                    .Restyle(SpreadForMoving)
                     .Follow(kind.Sprite);
             }
         }
@@ -64,10 +64,11 @@ namespace OniTrueDarkness
             return prefab == FetchDroneConfig.ID || Robots.ContainsKey(prefab);
         }
 
-        // Robots move, and the game lights whole tiles, so a light of one tile visibly hops after
-        // them. A wide, soft light hides that, as do the rays that Duplicants' and Shine Bugs'
-        // lights have too, which move smoothly.
-        private static void SpreadForRobot(Light2D light)
+        /// <summary>For a light that moves, as a robot's does.</summary>
+        // The game lights whole tiles, so a light of one tile visibly hops after what it follows.
+        // A wide, soft light hides that, as do the rays that Duplicants' and Shine Bugs' lights
+        // have too, which move smoothly.
+        public static void SpreadForMoving(Light2D light)
         {
             // The tiles next to the middle one get as much light as it, then a half, a third and on.
             light.Range = LightStyle.Chosen.RobotRange;
