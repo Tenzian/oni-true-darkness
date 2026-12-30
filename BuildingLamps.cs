@@ -306,6 +306,11 @@ namespace OniTrueDarkness
                     (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
                 { PowerTransformerSmallConfig.ID, new[] {
                     (LightStyle.Yellow, Working, At(-0.53f, 1.46f, 0.68f, 0.45f)) } },
+                // Giga-watt Wire's two transformers, which wear the art of the large one.
+                { "PowerTransformer2MW", new[] {
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
+                { "PowerTransformer100kW", new[] {
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
                 // The plasma chambers of the dischargers, which arc while they discharge: the
                 // sphere of the Large one and the cylinder of the Compact one.
                 { LargeElectrobankDischargerConfig.ID, new[] {
@@ -383,6 +388,8 @@ namespace OniTrueDarkness
         {
             PowerTransformerConfig.ID,
             PowerTransformerSmallConfig.ID,
+            "PowerTransformer2MW",
+            "PowerTransformer100kW",
             SmallElectrobankDischargerConfig.ID,
         };
 
