@@ -384,6 +384,14 @@ namespace OniTrueDarkness
                 { (NuclearResearchCenterConfig.ID, "meter"), ("meter", LightStyle.Orange) },
                 // How well the Data Miner's temperature suits it, which its art draws white.
                 { (DataMinerConfig.ID, "meter"), ("meter_fill", LightStyle.White) },
+                // The chlorine left in the Ore Scrubber.
+                { (OreScrubberConfig.ID, "meter_clean"), ("meter_clean_fill", LightStyle.Green) },
+                // The back pressure of the Oil Well, and the Marine Drill's progress.
+                { (OilWellCapConfig.ID, "meter"), ("meter_fill", LightStyle.Red) },
+                { (UnderwaterVentDrillConfig.ID, "meter"),
+                    ("meter_light", LightStyle.BlueWhite) },
+                // The gauge on the side of the Ice Liquefier's kettle.
+                { (IceKettleConfig.ID, "meter_kettle"), ("meter", LightStyle.Cyan) },
             };
 
         public static void Postfix(
@@ -465,9 +473,11 @@ namespace OniTrueDarkness
                 name => symbols.Any(symbol => symbol.hash == new KAnimHashedString(name)));
             // A solar panel would collect its own gauge's light, and in the dark that gauge is empty.
             // The Wide Hydroponic Farm's gauge is only the water behind its glass, and that of a
-            // Pitcher Pump or bottle emptier only the bottle filling up.
+            // Pitcher Pump or bottle emptier only the bottle filling up, as is the Ice
+            // Liquefier's other gauge.
             if (lit == null
                 || building_controller.PrefabID() == WideFarmTileConfig.ID
+                || building_controller.PrefabID() == IceKettleConfig.ID
                 || building_controller.TryGetComponent<LiquidPumpingStation>(out _)
                 || building_controller.TryGetComponent<BottleEmptier>(out _)
                 || building_controller.TryGetComponent<SolarPanel>(out _)

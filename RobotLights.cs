@@ -6,16 +6,19 @@ namespace OniTrueDarkness
 {
     #region Robots
 
-    // The lights of the Flydo, Rover and Biobot.
+    // The lights of the Flydo, Rover, Biobot and Sweepy.
     public static class RobotLights
     {
-        // The colour of light a robot gives: that of its eyes, or for a Biobot of its lamp. The
-        // Flydo is not listed, as it shows the state of its power bank instead.
-        private static readonly Dictionary<Tag, Color> RobotColours = new Dictionary<Tag, Color>
-        {
-            { MorbRoverConfig.ID, LightStyle.Magenta },
-            { ScoutRoverConfig.ID, LightStyle.Cyan },
-        };
+        // The colour of light a robot gives, that of its eyes, or for a Biobot of its lamp, and
+        // the sprite that the light follows. The Flydo is not listed, as it shows the state of
+        // its power bank instead.
+        private static readonly Dictionary<Tag, (Color Colour, string Sprite)> Robots =
+            new Dictionary<Tag, (Color, string)>
+            {
+                { MorbRoverConfig.ID, (LightStyle.Magenta, "scout_body") },
+                { ScoutRoverConfig.ID, (LightStyle.Cyan, "scout_body") },
+                { SweepBotConfig.ID, (LightStyle.Green, "head") },
+            };
 
         /// <summary>Lights a robot. Anything else built as a Rover is left alone.</summary>
         public static void Add(GameObject robot)
@@ -42,20 +45,23 @@ namespace OniTrueDarkness
                     .Restyle(SpreadForRobot)
                     .Follow("meter_target");
             }
-            // Other robots are left dark while off or defunct.
-            else if (RobotColours.TryGetValue(robot.PrefabID(), out Color eyes))
+            // Other robots are left dark while off or defunct, and Sweepy while its eyes are shut
+            // in its dock.
+            else if (Robots.TryGetValue(robot.PrefabID(), out var kind))
             {
+                var anim = robot.GetComponent<KBatchedAnimController>();
                 StateLight.Add(robot,
-                    () => IsOn() && !robot.HasTag(GameTags.Dead), 0.5f, eyes, Color.clear)
+                    () => IsOn() && !robot.HasTag(GameTags.Dead) && anim.currentAnim != "sleep_idle",
+                    0.5f, kind.Colour, Color.clear)
                     .Restyle(SpreadForRobot)
-                    .Follow("scout_body");
+                    .Follow(kind.Sprite);
             }
         }
 
         /// <summary>Whether this is a robot lit here, whose switch needs no light of its own.</summary>
         public static bool Lights(Tag prefab)
         {
-            return prefab == FetchDroneConfig.ID || RobotColours.ContainsKey(prefab);
+            return prefab == FetchDroneConfig.ID || Robots.ContainsKey(prefab);
         }
 
         // Robots move, and the game lights whole tiles, so a light of one tile visibly hops after
@@ -75,6 +81,16 @@ namespace OniTrueDarkness
     // The Rover and the Biobot.
     [HarmonyPatch(typeof(BaseRoverConfig), nameof(BaseRoverConfig.OnSpawn))]
     public static class BaseRoverConfig_OnSpawn_Patch
+    {
+        public static void Postfix(GameObject inst)
+        {
+            RobotLights.Add(inst);
+        }
+    }
+
+    // Sweepy.
+    [HarmonyPatch(typeof(SweepBotConfig), nameof(SweepBotConfig.OnSpawn))]
+    public static class SweepBotConfig_OnSpawn_Patch
     {
         public static void Postfix(GameObject inst)
         {

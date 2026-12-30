@@ -172,6 +172,8 @@ namespace OniTrueDarkness
         // For lamps that are also lit while the building is ready to work.
         private static readonly string[] Powered =
             { "on", "working_pre", "working_loop", "working_pst", "working_pst_complete" };
+        private static readonly string[] Drilling =
+            { "idle", "working_pre", "working_loop", "working_pst" };
         private static readonly string[] Controlling = { "working_pre", "hat_pre",
             "working_loop_1", "working_loop_2", "working_loop_3", "working_loop_4",
             "working_loop_5", "working_pst", "working_hat_pst" };
@@ -343,6 +345,15 @@ namespace OniTrueDarkness
                         At(0f, 1.85f)) } },
                 { LeadSuitMarkerConfig.ID, new[] {
                     (LightStyle.Green, Working, At(-0.25f, 3.05f, 0.25f, 3.05f)) } },
+                // The windows in the base of the Ice Liquefier, lit while it boils.
+                { IceKettleConfig.ID, new[] {
+                    (LightStyle.Yellow,
+                        new[] { "boiling_pre", "boiling_loop", "boiling_pst" },
+                        At(0.15f, 0.3f)) } },
+                // The two lamps of the Marine Drill.
+                { UnderwaterVentDrillConfig.ID, new[] {
+                    (LightStyle.Orange, Drilling, At(0.58f, 3.62f)),
+                    (LightStyle.Blue, Drilling, At(1.54f, 3.15f)) } },
                 // The Data Miner's lamp.
                 { DataMinerConfig.ID, new[] {
                     (LightStyle.Yellow, Powered, At(-0.77f, 1.95f)) } },
@@ -632,6 +643,16 @@ namespace OniTrueDarkness
                 // The lamp of the Space Cadet Centrifuge, which glows while it spins.
                 { AstronautTrainingCenterConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow, At(2.29f, 0.43f)) } },
+                // The Space Heater's coil.
+                { SpaceHeaterConfig.ID, new[] {
+                    ("halo_bloom", LightStyle.Orange, At(-0.5f, 1.3f, 0.5f, 1.3f)) } },
+                // The fire in the Wood Heater's window.
+                { CampfireConfig.ID, new[] {
+                    ("fire_column_bloom", LightStyle.Orange, At(0f, 0.8f)) } },
+                // The glow as Sweepy empties into its dock, and the lamp while it sleeps there.
+                { SweepBotStationConfig.ID, new[] {
+                    ("glow", LightStyle.Green, At(-0.5f, 0.5f, 0.5f, 0.5f)),
+                    ("green light", LightStyle.Green, At(0.78f, 0.65f)) } },
                 // The burner under the Research Station's flask.
                 { ResearchCenterConfig.ID, new[] {
                     ("flame_bloom", LightStyle.Orange, At(0.55f, 1.45f)) } },
@@ -689,15 +710,17 @@ namespace OniTrueDarkness
     }
 
     // The Soldering Station and Skill Scrubber have a lamp that the art draws green while they can
-    // be used and red while not, and the Soldering Station a yellow lamp and an orange control
-    // panel besides. All are dark with no power.
+    // be used and red while not, and the Ice Maker one that is blue or red. The Soldering Station
+    // has a yellow lamp and an orange control panel besides. All are dark with no power.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_PowerLamp_Patch
     {
         public static void Postfix(BuildingComplete __instance)
         {
             bool scrubber = __instance.Def.PrefabID == ResetSkillsStationConfig.ID;
-            if (!scrubber && __instance.Def.PrefabID != AdvancedCraftingTableConfig.ID)
+            bool iceMaker = __instance.Def.PrefabID == IceMachineConfig.ID;
+            if (!scrubber && !iceMaker
+                && __instance.Def.PrefabID != AdvancedCraftingTableConfig.ID)
             {
                 return;
             }
@@ -711,8 +734,15 @@ namespace OniTrueDarkness
                 return power.IsPowered ? colour : Color.clear;
             }
 
+            Color ready = iceMaker ? LightStyle.Blue : LightStyle.Green;
             StateLight lamp = StateLight.Add(station, () => WhilePowered(
-                anim.currentAnim == "off" ? LightStyle.Red : LightStyle.Green));
+                anim.currentAnim == "off" ? LightStyle.Red : ready));
+            if (iceMaker)
+            {
+                lamp.Pin(new Vector2(-0.3f, 1.85f));
+                return;
+            }
+
             if (scrubber)
             {
                 // The lamp rides the chamber, which moves while it works.
@@ -725,6 +755,53 @@ namespace OniTrueDarkness
                 .Pin(new Vector2(0.45f, 1.9f));
             StateLight.Add(station, () => WhilePowered(LightStyle.Orange))
                 .Pin(new Vector2(1f, 1.25f));
+        }
+    }
+
+    // The Liquid Tepidizer's two bulbs, one green and one red while it heats, both red at its
+    // hardest, and its coil.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_Tepidizer_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.Def.PrefabID != LiquidHeaterConfig.ID)
+            {
+                return;
+            }
+
+            GameObject heater = __instance.gameObject;
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color BulbColour(Color working)
+            {
+                if (anim.currentAnim == "working_loop")
+                {
+                    return working;
+                }
+
+                return anim.currentAnim == "working_loop_turbo" ? LightStyle.Red : Color.clear;
+            }
+
+            Color CoilColour()
+            {
+                anim.GetSymbolLocalTransform("glow_bloom", out bool glowing);
+                return glowing ? LightStyle.Orange : Color.clear;
+            }
+
+            // The bulbs stand on the two ends, in the tiles above the building.
+            StateLight.Add(heater, () => BulbColour(LightStyle.Green))
+                .Pin(new Vector2(-1.55f, 1.25f));
+            StateLight.Add(heater, () => BulbColour(LightStyle.Red))
+                .Pin(new Vector2(1.52f, 1.25f));
+
+            foreach (float across in new[] { -1.5f, -0.5f, 0.5f, 1.5f })
+            {
+                // The brightest a tile can be and still count as very dim.
+                StateLight.Add(heater, CoilColour)
+                    .Restyle(lamp => lamp.Lux = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1)
+                    .Pin(new Vector2(across, 0.5f));
+            }
         }
     }
 
