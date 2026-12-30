@@ -161,6 +161,29 @@ namespace OniTrueDarkness
         }
     }
 
+    // The lamp on the tip of the Space Scanner's antenna, which the dish carries as it turns. The
+    // art blinks it, and the light is steady.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_Scanner_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.Def.PrefabID != CometDetectorConfig.ID)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            Color TipColour()
+            {
+                anim.GetSymbolLocalTransform("light_blink", out bool drawn);
+                return drawn ? LightStyle.Cyan : Color.clear;
+            }
+
+            StateLight.Add(__instance.gameObject, TipColour).Follow("light_blink");
+        }
+    }
+
     // The Duplicant Checkpoint's sign is at the top of the three cells it covers.
     [HarmonyPatch(typeof(Checkpoint), "OnSpawn")]
     public static class Checkpoint_OnSpawn_Patch

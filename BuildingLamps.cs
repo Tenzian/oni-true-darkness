@@ -651,6 +651,14 @@ namespace OniTrueDarkness
                 { SweepBotStationConfig.ID, new[] {
                     ("glow", LightStyle.Green, At(-0.5f, 0.5f, 0.5f, 0.5f)),
                     ("green light", LightStyle.Green, At(0.78f, 0.65f)) } },
+                // The red panel on the Space Scanner, which flashes while it detects something.
+                { CometDetectorConfig.ID, new[] {
+                    ("meteor_flashing", LightStyle.Red, At(0.3f, 0.35f)) } },
+                // The rings and lamps of the Automation Broadcaster and Receiver, one tile each.
+                { LogicInterasteroidSenderConfig.ID, new[] {
+                    ("on_glow", LightStyle.Green, At(0f, 0.7f)) } },
+                { LogicInterasteroidReceiverConfig.ID, new[] {
+                    ("on_glow", LightStyle.Green, At(0f, 0.5f)) } },
                 // The burner under the Research Station's flask.
                 { ResearchCenterConfig.ID, new[] {
                     ("flame_bloom", LightStyle.Orange, At(0.55f, 1.45f)) } },
