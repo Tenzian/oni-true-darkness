@@ -172,8 +172,6 @@ namespace OniTrueDarkness
         // For lamps that are also lit while the building is ready to work.
         private static readonly string[] Powered =
             { "on", "working_pre", "working_loop", "working_pst", "working_pst_complete" };
-        private static readonly string[] Drilling =
-            { "idle", "working_pre", "working_loop", "working_pst" };
         private static readonly string[] Controlling = { "working_pre", "hat_pre",
             "working_loop_1", "working_loop_2", "working_loop_3", "working_loop_4",
             "working_loop_5", "working_pst", "working_hat_pst" };
@@ -350,10 +348,6 @@ namespace OniTrueDarkness
                     (LightStyle.Orange,
                         new[] { "boiling_pre", "boiling_loop", "boiling_pst" },
                         At(0.15f, 0.3f)) } },
-                // The two lamps of the Marine Drill.
-                { UnderwaterVentDrillConfig.ID, new[] {
-                    (LightStyle.Orange, Drilling, At(0.58f, 3.62f)),
-                    (LightStyle.Blue, Drilling, At(1.54f, 3.15f)) } },
                 // The Data Miner's lamp.
                 { DataMinerConfig.ID, new[] {
                     (LightStyle.Yellow, Powered, At(-0.77f, 1.95f)) } },
@@ -802,6 +796,35 @@ namespace OniTrueDarkness
                     .Restyle(lamp => lamp.Lux = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT - 1)
                     .Pin(new Vector2(across, 0.5f));
             }
+        }
+    }
+
+    // The Marine Drill's two lamps: orange while it drills, and blue for as long as it is able to.
+    // Its animation is the same when it is off as when it is waiting.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_MarineDrill_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.Def.PrefabID != UnderwaterVentDrillConfig.ID)
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+            var operational = __instance.GetComponent<Operational>();
+
+            Color DrillingColour()
+            {
+                return anim.currentAnim == "working_pre" || anim.currentAnim == "working_loop"
+                    || anim.currentAnim == "working_pst" ? LightStyle.Orange : Color.clear;
+            }
+
+            StateLight.Add(__instance.gameObject, DrillingColour)
+                .Pin(new Vector2(0.58f, 3.62f));
+            StateLight.Add(__instance.gameObject,
+                () => operational.IsOperational ? LightStyle.Blue : Color.clear)
+                .Pin(new Vector2(1.54f, 3.15f));
         }
     }
 
