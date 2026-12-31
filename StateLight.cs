@@ -78,9 +78,15 @@ namespace OniTrueDarkness
 
         /// <summary>
         /// For a bulb or indicator lamp. It has rays of its own colour, and its light is very dim
-        /// and spreads to the tiles about it, which get a half and then a quarter as much. The rays
-        /// and colour, which give no light, stay on the lamp as the art moves it, while the light
-        /// stays put. A lamp that takes colour away has no rays.
+        /// and spreads to the tiles about it. The rays and colour, which give no light, stay on the
+        /// lamp as the art moves it, while the light stays put. A lamp that takes colour away has
+        /// no rays.
+        /// <para>
+        /// The rule for the light: a lamp within a tile gives 450 lux there, 225 in the four tiles
+        /// beside it, and 112 on the diagonals and two tiles out. A lamp whose art falls on the
+        /// border between two tiles is given both: each then has 450, the tiles beside the pair
+        /// 225, and those further out 75. A halved lamp gives half of each.
+        /// </para>
         /// </summary>
         /// <param name="litTiles">
         /// Points in the tiles to light, as for Pin: two for a lamp drawn across two. Without any,
