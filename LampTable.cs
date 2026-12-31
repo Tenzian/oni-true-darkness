@@ -27,7 +27,8 @@ namespace OniTrueDarkness
         public Color Colour;
         // The animations in which it is lit, or null for a lamp that goes by a sprite.
         public string[] LitIn;
-        // The sprite whose drawing lights it, or null for a lamp that goes by the animation.
+        // The sprite whose drawing lights it, or null for a lamp that goes by the animation. With
+        // LitIn too, it is only the sprite that the rays of a point lamp follow.
         public string Sprite;
         // The tiles of a point lamp, or a place for each light of a diffuse glow.
         public Vector2[] Places;
@@ -438,10 +439,10 @@ namespace OniTrueDarkness
 
                 #region Not in a build menu
                 // The two crystals of the Anti Entropy Thermo-Nullifier, which the game pulses a
-                // glow around while it runs.
+                // glow around while it runs. They bob, and each is drawn across two tiles.
                 { MassiveHeatSinkConfig.ID, new[] {
-                    Diffuse(LightStyle.Magenta, Working,
-                        At(-1.54f, 1.65f, -1.54f, 2.2f, 1.48f, 1.65f, 1.48f, 2.2f)) } },
+                    Point("crystal1", LightStyle.Magenta, Working, At(-1.54f, 1.5f, -1.54f, 2.4f)),
+                    Point("crystal2", LightStyle.Magenta, Working, At(1.48f, 1.5f, 1.48f, 2.4f)) } },
                 // The crystal of the Temporal Tear Opener, which glows once it can take radbolts.
                 { TemporalTearOpenerConfig.ID, new[] {
                     Diffuse(LightStyle.Magenta,
@@ -475,7 +476,7 @@ namespace OniTrueDarkness
             {
                 Color Colour()
                 {
-                    bool lit = lamp.Sprite == null
+                    bool lit = lamp.LitIn != null
                         ? lamp.LitIn.Any(name => anim.currentAnim == name)
                         // The Data Miner's lamp is drawn even while it is off.
                         : anim.Draws(lamp.Sprite) && !(lamp.IsPoint && anim.currentAnim == "off");
@@ -525,6 +526,13 @@ namespace OniTrueDarkness
         {
             Lamp lamp = Diffuse(sprite, colour, tiles);
             lamp.IsPoint = true;
+            return lamp;
+        }
+
+        private static Lamp Point(string sprite, Color colour, string[] litIn, Vector2[] tiles)
+        {
+            Lamp lamp = Point(colour, litIn, tiles);
+            lamp.Sprite = sprite;
             return lamp;
         }
     }
