@@ -36,6 +36,8 @@ namespace OniTrueDarkness
             public bool Covered;
             // Whether the gauge only ever has one light, however far it reaches.
             public bool OneLight;
+            // Whether the gauge gives very dim light, rather than the usual.
+            public bool VeryDim;
             public readonly List<Light2D> Lights = new List<Light2D>();
 
             // The frame, position and rotation that the lights were last laid out for.
@@ -49,12 +51,12 @@ namespace OniTrueDarkness
         public void Add(
             KBatchedAnimController gauge, string symbol, Func<float, Color> colourAt,
             bool darkWhenEmpty = false, bool oneColour = false, bool covered = false,
-            bool oneLight = false)
+            bool oneLight = false, bool veryDim = false)
         {
             gauges.Add(new Gauge
             {
                 Anim = gauge, Symbol = symbol, ColourAt = colourAt, DarkWhenEmpty = darkWhenEmpty,
-                OneColour = oneColour, Covered = covered, OneLight = oneLight,
+                OneColour = oneColour, Covered = covered, OneLight = oneLight, VeryDim = veryDim,
             });
         }
 
@@ -307,7 +309,8 @@ namespace OniTrueDarkness
                 // Lights that share a tile share the lux too, so that the tile is no brighter.
                 int sharing = positions.Count(other =>
                     Mathf.FloorToInt(other[axis]) == Mathf.FloorToInt(positions[i][axis]));
-                int lux = Mathf.Max(1, LightStyle.Lux() / sharing);
+                int full = gauge.VeryDim ? LightStyle.VeryDim : LightStyle.Lux();
+                int lux = Mathf.Max(1, full / sharing);
                 var offset = (Vector2)(positions[i] - light.transform.GetPosition());
                 light.Color = colour;
                 // Moving the glow is cheap but a refresh is not, and the lamp of a working pump
@@ -441,7 +444,7 @@ namespace OniTrueDarkness
                 bool onSuitDock = building_controller.PrefabID() == JetSuitLockerConfig.ID;
                 building_controller.gameObject.AddOrGet<GaugeLights>().Add(
                     __instance.meterController, named.Symbol, level => named.Colour,
-                    darkWhenEmpty: true, oneLight: onSuitDock);
+                    darkWhenEmpty: true, oneLight: onSuitDock, veryDim: onSuitDock);
                 return;
             }
 

@@ -270,6 +270,7 @@ namespace OniTrueDarkness
                 StateLight.Add(dock, () => __instance.GetStoredOutfit() == null
                         ? Color.clear
                         : LightStyle.NoGlow)
+                    .Restyle(light => light.Lux = LightStyle.VeryDim)
                     .Follow(arrow);
             }
 
@@ -310,7 +311,7 @@ namespace OniTrueDarkness
                     StateLight.Add(__instance.gameObject, () => anim.currentAnim != "no_suit", 0f,
                             LightStyle.Lime, LightStyle.Red)
                         .Halve()
-                        .TakeAway(0.4f)
+                        .TakeAway(0.4f, offShare: 0.2f)
                         .Pin(new Vector2(-0.07f + aside, 3.13f + above));
                 }
             }

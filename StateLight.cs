@@ -26,6 +26,7 @@ namespace OniTrueDarkness
         private bool halved;
         private bool faint;
         private float taken;
+        private float takenOff;
         private Action<Light2D> restyle;
         private EnergyConsumer power;
 
@@ -74,9 +75,11 @@ namespace OniTrueDarkness
         /// Less than 1 for a gentler colour, or for one of several lights close together, as what
         /// they take adds up.
         /// </param>
-        public StateLight TakeAway(float share = 1f)
+        /// <param name="offShare">The share while off, if not the same.</param>
+        public StateLight TakeAway(float share = 1f, float? offShare = null)
         {
             taken = share;
+            takenOff = offShare ?? share;
             return this;
         }
 
@@ -182,7 +185,8 @@ namespace OniTrueDarkness
                 lamp = GaugeLights.CreateLight(transform);
             }
 
-            Color shone = taken > 0f ? Against(colour, Amount(colour) * taken) : colour;
+            float share = on ? taken : takenOff;
+            Color shone = share > 0f ? Against(colour, Amount(colour) * share) : colour;
             if (!lamp.enabled)
             {
                 GaugeLights.Configure(lamp, shone, halved, faint);
