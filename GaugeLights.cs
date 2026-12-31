@@ -381,6 +381,10 @@ namespace OniTrueDarkness
                     ("meter_oxygen_bloom", LightStyle.NoGlow) },
                 // The Printerceptor's count of interceptions.
                 { (HijackedHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Magenta) },
+                // The radbolts stored in the Radbolt Chamber, and how near the Radbolt Generator is to
+                // its next one.
+                { (HEPBatteryConfig.ID, "meter"), ("meter_level", LightStyle.Cyan) },
+                { (HighEnergyParticleSpawnerConfig.ID, "meter"), ("meter", LightStyle.Yellow) },
                 // The store of brackwax on the Transit Tube Access.
                 { (TravelTubeEntranceConfig.ID, "wax_meter"), ("wax_meter_fill", LightStyle.Teal) },
                 // The charge of the Printing Pod and the Mini-Pod towards their next delivery.
@@ -479,6 +483,19 @@ namespace OniTrueDarkness
             if (building_controller.PrefabID() == WallToiletConfig.ID)
             {
                 LightWallToilet(__instance.meterController, building_controller, meter_animation);
+                return;
+            }
+
+            // The Research Reactor's temperature gauge is banded, though its animation is not named as
+            // other banded gauges' are. Its other gauge shows its water.
+            if (building_controller.PrefabID() == NuclearReactorConfig.ID)
+            {
+                if (meter_animation == "meter_temperature")
+                {
+                    building_controller.gameObject.AddOrGet<GaugeLights>().Add(
+                        __instance.meterController, "meter_level", BandColour, darkWhenEmpty: true);
+                }
+
                 return;
             }
 

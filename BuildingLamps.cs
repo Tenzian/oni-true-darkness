@@ -193,6 +193,10 @@ namespace OniTrueDarkness
         private static readonly string[] Controlling = { "working_pre", "hat_pre",
             "working_loop_1", "working_loop_2", "working_loop_3", "working_loop_4",
             "working_loop_5", "working_pst", "working_hat_pst" };
+        // Every state of the Research Reactor short of the wreck that a meltdown leaves.
+        private static readonly string[] Intact = { "on", "off", "working_pre", "working_loop",
+            "working_pst", "venting", "venting_issue", "almost_meltdown_pre",
+            "almost_meltdown_loop", "meltdown_pre", "meltdown_loop" };
 
         // The lamp on each of the two doors of Peter Han's Airlock Door. A lamp slides out of
         // sight as its door opens, so it is unlit until that door has closed again, while the
@@ -398,6 +402,22 @@ namespace OniTrueDarkness
                 { SuitFabricatorConfig.ID, new[] {
                     (LightStyle.Green, new[] { "working_loop" }, At(-1.47f, 0.2f)),
                     (LightStyle.Cyan, Powered, At(1.44f, 1.45f)) } },
+                // The green front of the Radiation Lamp.
+                { RadiationLightConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "on" }, At(0.4f, 0.6f)) } },
+                // The two windows of the Uranium Centrifuge, and the status lamps on its side.
+                { UraniumCentrifugeConfig.ID, new[] {
+                    (LightStyle.Green, Working, At(-0.57f, 1.76f, -0.99f, 3.52f)),
+                    (LightStyle.Green, Powered, At(1.45f, 2f)) } },
+                // The four pads about the head of the Manual Radbolt Generator.
+                { ManualHighEnergyParticleSpawnerConfig.ID, new[] {
+                    (LightStyle.Green, Working, At(0f, 2.6f)) } },
+                // The honeycomb of the Radbolt Generator, while it takes in radiation.
+                { HighEnergyParticleSpawnerConfig.ID, new[] {
+                    (LightStyle.Green, Working, At(0f, 0.4f)) } },
+                // The two console screens of the Research Reactor.
+                { NuclearReactorConfig.ID, new[] {
+                    (LightStyle.Teal, Intact, At(0.82f, 1.17f, 2.45f, 3.43f)) } },
             };
 
         // Lamps in front of nearly white art, which more colour alone cannot tint.
@@ -416,6 +436,15 @@ namespace OniTrueDarkness
             "PowerTransformer2MW",
             "PowerTransformer100kW",
             SmallElectrobankDischargerConfig.ID,
+        };
+
+        // Buildings whose glows are very dim. The Radiation Lamp's and the Radbolt Generator's share a
+        // tile with their gauges, which more would leave well lit.
+        private static readonly HashSet<string> VeryDim = new HashSet<string>
+        {
+            ReefGeneratorConfig.ID,
+            RadiationLightConfig.ID,
+            HighEnergyParticleSpawnerConfig.ID,
         };
 
         public static void Postfix(BuildingComplete __instance)
@@ -450,7 +479,7 @@ namespace OniTrueDarkness
                     {
                         light.Halve();
                     }
-                    else if (__instance.PrefabID() == ReefGeneratorConfig.ID)
+                    else if (VeryDim.Contains(__instance.PrefabID().Name))
                     {
                         light.Restyle(lamp => lamp.Lux = LightStyle.VeryDim);
                     }
