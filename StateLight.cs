@@ -71,7 +71,8 @@ namespace OniTrueDarkness
         /// do to white art. The light is as bright as before.
         /// </summary>
         /// <param name="share">
-        /// Less than 1 for one of several lights close together, as what they take adds up.
+        /// Less than 1 for a gentler colour, or for one of several lights close together, as what
+        /// they take adds up.
         /// </param>
         public StateLight TakeAway(float share = 1f)
         {

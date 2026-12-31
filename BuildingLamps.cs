@@ -36,7 +36,7 @@ namespace OniTrueDarkness
                             anim.GetSymbolLocalTransform(sprite, out bool drawn);
                             return drawn ? colour : Color.clear;
                         })
-                        .TakeAway()
+                        .TakeAway(0.7f)
                         .Follow(sprite);
                 }
 
@@ -403,7 +403,6 @@ namespace OniTrueDarkness
         // Lamps in front of nearly white art, which more colour alone cannot tint.
         private static readonly HashSet<(string, Vector2)> Pale = new HashSet<(string, Vector2)>
         {
-            (SpiceGrinderConfig.ID, new Vector2(-0.17f, 2.14f)),
             (GeneticAnalysisStationConfig.ID, new Vector2(2.88f, 0.84f)),
             (SupermaterialRefineryConfig.ID, new Vector2(-1.75f, 2.15f)),
         };

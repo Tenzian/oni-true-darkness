@@ -481,8 +481,8 @@ namespace OniTrueDarkness
                 return;
             }
 
-            // The cargo gauges of the Interplanetary Launcher and Payload Opener are banded. The
-            // Launcher's radbolt gauge slides up from out of sight, so it is given one light.
+            // The cargo gauges of the Interplanetary Launcher and Payload Opener are banded, but the
+            // Launcher's radbolt gauge is of one colour.
             if (building_controller.PrefabID() == RailGunConfig.ID
                 || building_controller.PrefabID() == RailGunPayloadOpenerConfig.ID)
             {
@@ -490,7 +490,7 @@ namespace OniTrueDarkness
                 if (meter_animation == "meter_orb")
                 {
                     cargo.Add(__instance.meterController, "meter_orb_fill",
-                        level => LightStyle.Green, darkWhenEmpty: true, oneLight: true);
+                        level => LightStyle.Green, darkWhenEmpty: true);
                 }
                 else
                 {

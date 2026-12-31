@@ -275,11 +275,17 @@ namespace OniTrueDarkness
                     .Follow(arrow);
             }
 
-            // The lamp is on the line between the dock's two tiles, so it gets a light either side.
+            // The lamp is on the line between the dock's two tiles, so it gets a light either side, as
+            // does the orange of the chamber's floor, below a suit that is waiting.
             foreach (float aside in new[] { -0.25f, 0.25f })
             {
                 StateLight.Add(dock, () => anim.currentAnim != "off", 0f)
                     .Follow("dock_light_bloom", aside);
+                StateLight.Add(dock, () => __instance.GetStoredOutfit() == null
+                        ? Color.clear
+                        : LightStyle.Orange)
+                    .Halve()
+                    .Pin(new Vector2(aside, 2.25f));
             }
         }
     }
@@ -303,7 +309,8 @@ namespace OniTrueDarkness
             {
                 foreach (float above in new[] { -0.25f, 0.25f })
                 {
-                    StateLight.Add(__instance.gameObject, () => anim.currentAnim != "no_suit", 0f)
+                    StateLight.Add(__instance.gameObject, () => anim.currentAnim != "no_suit", 0f,
+                            LightStyle.Lime, LightStyle.Red)
                         .Halve()
                         .TakeAway(0.4f)
                         .Pin(new Vector2(-0.07f + aside, 3.13f + above));
