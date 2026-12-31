@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -17,12 +16,6 @@ namespace OniTrueDarkness
     /// </summary>
     public sealed class StateLight : KMonoBehaviour, IRenderEveryTick
     {
-        /// <summary>
-        /// The falloff rate that marks a point lamp's spreading light. It rounds as 2 does, and no
-        /// light of the game's has it.
-        /// </summary>
-        public const float PointFalloffRate = 2.0625f;
-
         private Func<bool> isOn;
         private Vector2 onPlace;
         private Vector2 offPlace;
@@ -195,7 +188,7 @@ namespace OniTrueDarkness
             Vector2 place = on ? onPlace : offPlace;
             // Some animations do not draw the sprite, which leaves the light at its usual place.
             if (followed != null
-                && GaugeLights.TryGetExtent(anim, followed, anim.GetTransformMatrix(),
+                && Art.TryGetExtent(anim, followed, anim.GetTransformMatrix(),
                     anim.GetCurrentFrameIndex(), out Vector2 min, out Vector2 max))
             {
                 place = (min + max) / 2f - (Vector2)transform.GetPosition();
@@ -224,70 +217,30 @@ namespace OniTrueDarkness
 
             if (lamp == null)
             {
-                lamp = GaugeLights.CreateLight(transform);
+                lamp = LightKit.CreateLight(transform);
             }
 
             float share = on ? taken : takenOff;
             Color shone = share > 0f ? Against(colour, Amount(colour) * share) : colour;
             if (!lamp.enabled)
             {
-                GaugeLights.Configure(lamp, shone, halved, faint);
+                LightKit.Configure(lamp, shone, halved, faint);
                 if (point)
                 {
-                    AsGlow(lamp, rays: share <= 0f);
+                    LightKit.AsGlow(lamp, rays: share <= 0f);
                 }
 
                 restyle?.Invoke(lamp);
             }
 
             lamp.Color = shone;
-            Shine(lamp, place);
+            LightKit.Shine(lamp, place);
             if (point)
             {
                 // The game's rays are grey unless told otherwise.
                 lamp.overlayColour = colour;
                 LightTiles(on, place);
             }
-        }
-
-        /// <summary>
-        /// Makes a light the rays and colour of a point lamp, which give no light. A colour that
-        /// takes away is kept close to the lamp, and has no rays.
-        /// </summary>
-        public static void AsGlow(Light2D light, bool rays)
-        {
-            light.Lux = 0;
-            if (rays)
-            {
-                light.Range = 2f;
-                light.FalloffRate = 2f;
-                light.drawOverlay = true;
-            }
-        }
-
-        /// <summary>Lights the tiles about a point lamp, drawing nothing.</summary>
-        public static void AsSpread(Light2D light, int lux)
-        {
-            GaugeLights.Configure(light, LightStyle.NoGlow);
-            light.Lux = lux;
-            light.Range = 2f;
-            light.FalloffRate = PointFalloffRate;
-        }
-
-        /// <summary>Shines a light at a place, which is from the light's own object.</summary>
-        public static void Shine(Light2D light, Vector2 place)
-        {
-            // Moving the glow is cheap, but a refresh is only needed on reaching another cell.
-            // Light2D follows only the cell changes of its own object, not of one it is a child of.
-            light.Offset = place;
-            if (light.enabled
-                && light.cachedCell == Grid.PosToCell(light.transform.GetPosition() + (Vector3)place))
-            {
-                return;
-            }
-
-            light.enabled = true;
-            light.FullRefresh();
         }
 
         // The light of a point lamp, which stays put while its rays follow the art.
@@ -301,27 +254,24 @@ namespace OniTrueDarkness
                 : LightStyle.VeryDim;
             while (spread.Count < count)
             {
-                spread.Add(GaugeLights.CreateLight(transform));
+                spread.Add(LightKit.CreateLight(transform));
             }
 
             for (int i = 0; i < count; i++)
             {
                 if (!spread[i].enabled)
                 {
-                    AsSpread(spread[i], halved ? lux / 2 : lux);
+                    LightKit.AsSpread(spread[i], halved ? lux / 2 : lux);
                 }
 
-                Shine(spread[i], tiles.Length > 0 ? OnArt(tiles[i]) : Resting(on, place));
+                LightKit.Shine(spread[i], tiles.Length > 0 ? OnArt(tiles[i]) : Resting(on, place));
             }
         }
 
         // Where a point of the object's art is, from the object.
         private Vector2 OnArt(Vector2 art)
         {
-            // The art is in units of 200 to a tile, with down positive.
-            Vector3 drawn = ((Matrix4x4)anim.GetTransformMatrix())
-                .MultiplyPoint(new Vector3(art.x, -art.y) * 200f);
-            return drawn - transform.GetPosition();
+            return anim.InWorld(art) - transform.GetPosition();
         }
 
         // The usual place of a lamp, or for one that only follows its art, where it was first lit.
@@ -359,25 +309,6 @@ namespace OniTrueDarkness
             float scale = (colour.grayscale + taken) / own.grayscale;
             return new Color(
                 own.r * scale - taken, own.g * scale - taken, own.b * scale - taken, colour.a);
-        }
-    }
-
-    #endregion
-
-    #region Falloff of a point lamp
-
-    // The game divides a light's lux by round(falloffRate * max(distance, 1)), which gives a light's
-    // own tile no more than the tiles beside it. A point lamp's own tile is given its full lux.
-    [HarmonyPatch(typeof(LightGridManager.LightGridEmitter), "ComputeFalloff")]
-    public static class LightGridEmitter_ComputeFalloff_Patch
-    {
-        public static void Postfix(
-            int cell, LightGridManager.LightGridEmitter.State ___state, ref int __result)
-        {
-            if (cell == ___state.origin && ___state.falloffRate == StateLight.PointFalloffRate)
-            {
-                __result = 1;
-            }
         }
     }
 

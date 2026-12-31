@@ -62,34 +62,6 @@ namespace OniTrueDarkness
             });
         }
 
-        /// <summary>Makes a disabled light at the base of the given object.</summary>
-        public static Light2D CreateLight(Transform parent)
-        {
-            var child = new GameObject("GaugeLight");
-            // Inactive until the light is disabled, so that it does not register with its defaults.
-            child.SetActive(false);
-            child.transform.SetParent(parent, worldPositionStays: false);
-            var light = child.AddComponent<Light2D>();
-            light.enabled = false;
-            light.autoRespondToOperational = false;
-            child.SetActive(true);
-            return light;
-        }
-
-        /// <param name="halved">Half the brightness.</param>
-        /// <param name="faint">Half the colour strength.</param>
-        public static void Configure(
-            Light2D light, Color colour, bool halved = false, bool faint = false)
-        {
-            light.shape = LightShape.Circle;
-            light.Range = LightStyle.Range;
-            light.Lux = halved ? LightStyle.VeryDim / 2 : LightStyle.VeryDim;
-            light.Color = colour;
-            // The overlay is what draws the rays.
-            light.drawOverlay = false;
-            light.IntensityAnimation = LightStyle.Chosen.GaugeColourStrength * (faint ? 0.5f : 1f);
-        }
-
         /// <summary>Trims slivers from the ends of a span, and counts the tiles it then covers.</summary>
         private static int CountTiles(ref float bottom, ref float top)
         {
@@ -127,44 +99,6 @@ namespace OniTrueDarkness
             }
 
             return (Matrix4x4)gauge.GetTransformMatrix();
-        }
-
-        /// <summary>Finds the area of one symbol's sprites in one frame of an animation.</summary>
-        public static bool TryGetExtent(
-            KBatchedAnimController anim, string name, Matrix4x4 toWorld, int frameIndex,
-            out Vector2 min, out Vector2 max)
-        {
-            min = new Vector2(float.MaxValue, float.MaxValue);
-            max = new Vector2(float.MinValue, float.MinValue);
-            KBatchGroupData data = anim.GetBatch()?.group.data;
-            if (data == null || !data.TryGetFrame(frameIndex, out KAnim.Anim.Frame frame))
-            {
-                return false;
-            }
-
-            var symbol = new KAnimHashedString(name);
-            for (int i = frame.firstElementIdx; i < frame.firstElementIdx + frame.numElements; i++)
-            {
-                KAnim.Anim.FrameElement element = data.GetFrameElement(i);
-                if (element.symbol != symbol)
-                {
-                    continue;
-                }
-
-                var sprite = data.GetSymbol(symbol).GetFrame(element.frame, data);
-                Matrix4x4 matrix = toWorld * (Matrix4x4)element.transform;
-                foreach (float x in new[] { sprite.bboxMin.x, sprite.bboxMax.x })
-                {
-                    foreach (float y in new[] { sprite.bboxMin.y, sprite.bboxMax.y })
-                    {
-                        Vector2 corner = matrix.MultiplyPoint(new Vector3(x, y));
-                        min = Vector2.Min(min, corner);
-                        max = Vector2.Max(max, corner);
-                    }
-                }
-            }
-
-            return min.x <= max.x;
         }
 
         private void Start()
@@ -239,7 +173,7 @@ namespace OniTrueDarkness
             KAnim.Anim anim = gauge.Anim.GetCurrentAnim();
             int lastFrame = anim == null ? 0 : anim.firstFrameIdx + anim.numFrames - 1;
             if (anim != null
-                && TryGetExtent(gauge.Anim, gauge.Symbol, toWorld, lastFrame,
+                && Art.TryGetExtent(gauge.Anim, gauge.Symbol, toWorld, lastFrame,
                     out Vector2 fullMin, out Vector2 fullMax))
             {
                 axis = fullMax.x - fullMin.x > fullMax.y - fullMin.y ? 0 : 1;
@@ -253,7 +187,7 @@ namespace OniTrueDarkness
                 }
 
                 if (!gauge.OneLight && tiles > 1 && fullMax[axis] - fullMin[axis] >= MinSpan
-                    && TryGetExtent(gauge.Anim, gauge.Symbol, toWorld,
+                    && Art.TryGetExtent(gauge.Anim, gauge.Symbol, toWorld,
                         gauge.Anim.GetCurrentFrameIndex(), out Vector2 min, out Vector2 max))
                 {
                     low = min[axis];
@@ -271,7 +205,7 @@ namespace OniTrueDarkness
                     Vector2 firstMax = fullMax;
                     for (int frame = anim.firstFrameIdx; frame <= lastFrame; frame++)
                     {
-                        if (TryGetExtent(gauge.Anim, gauge.Symbol, toWorld, frame,
+                        if (Art.TryGetExtent(gauge.Anim, gauge.Symbol, toWorld, frame,
                             out firstMin, out firstMax))
                         {
                             break;
@@ -298,7 +232,7 @@ namespace OniTrueDarkness
             }
 
             // The rays of a lamp go on the middle of its sprite, wherever the art now draws it.
-            if (gauge.Point && TryGetExtent(gauge.Anim, gauge.Symbol, toWorld,
+            if (gauge.Point && Art.TryGetExtent(gauge.Anim, gauge.Symbol, toWorld,
                     gauge.Anim.GetCurrentFrameIndex(), out Vector2 lampMin, out Vector2 lampMax))
             {
                 positions[0] = (lampMin + lampMax) / 2f;
@@ -306,7 +240,7 @@ namespace OniTrueDarkness
 
             while (gauge.Lights.Count < count)
             {
-                gauge.Lights.Add(CreateLight(transform));
+                gauge.Lights.Add(LightKit.CreateLight(transform));
             }
 
             for (int i = 0; i < gauge.Lights.Count; i++)
@@ -322,10 +256,10 @@ namespace OniTrueDarkness
                 if (!light.enabled)
                 {
                     // Set up on every enable: a lux set only once has been seen to be lost.
-                    Configure(light, colour);
+                    LightKit.Configure(light, colour);
                     if (gauge.Point)
                     {
-                        StateLight.AsGlow(light, rays: true);
+                        LightKit.AsGlow(light, rays: true);
                     }
                 }
 
@@ -356,11 +290,11 @@ namespace OniTrueDarkness
             {
                 if (gauge.Spread == null)
                 {
-                    gauge.Spread = CreateLight(transform);
+                    gauge.Spread = LightKit.CreateLight(transform);
                 }
 
-                StateLight.AsSpread(gauge.Spread, LightStyle.VeryDim);
-                StateLight.Shine(gauge.Spread, positions[0] - gauge.Spread.transform.GetPosition());
+                LightKit.AsSpread(gauge.Spread, LightStyle.VeryDim);
+                LightKit.Shine(gauge.Spread, positions[0] - gauge.Spread.transform.GetPosition());
             }
         }
     }
@@ -475,13 +409,10 @@ namespace OniTrueDarkness
                 if (building_controller.PrefabID() == RefrigeratorConfig.ID)
                 {
                     KBatchedAnimController signal = __instance.meterController;
-                    StateLight.Add(building_controller.gameObject, () =>
-                        {
-                            signal.GetSymbolLocalTransform("light", out bool drawn);
-                            return drawn && signal.GetPositionPercent() > 0f
+                    StateLight.Add(building_controller.gameObject,
+                            () => signal.Draws("light") && signal.GetPositionPercent() > 0f
                                 ? LightStyle.Green
-                                : Color.clear;
-                        })
+                                : Color.clear)
                         .Point(new Vector2(0.14f, 1.75f), new Vector2(0.14f, 2.25f))
                         .Pin(new Vector2(0.14f, 1.95f));
                     return;

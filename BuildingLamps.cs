@@ -4,6 +4,7 @@ using System.Linq;
 using HarmonyLib;
 using TUNING;
 using UnityEngine;
+using static OniTrueDarkness.Art;
 
 namespace OniTrueDarkness
 {
@@ -33,11 +34,8 @@ namespace OniTrueDarkness
                 foreach (var (sprite, colour) in new[] {
                     ("blue_bloom", LightStyle.Blue), ("red_bloom", LightStyle.Red) })
                 {
-                    StateLight.Add(__instance.gameObject, () =>
-                        {
-                            anim.GetSymbolLocalTransform(sprite, out bool drawn);
-                            return drawn ? colour : Color.clear;
-                        })
+                    StateLight.Add(__instance.gameObject,
+                            () => anim.Draws(sprite) ? colour : Color.clear)
                         .TakeAway(0.7f)
                         .Point()
                         .Follow(sprite);
@@ -49,11 +47,8 @@ namespace OniTrueDarkness
             // The Liquid Pump's lamp is on the border between its two rows of tiles.
             if (__instance.PrefabID() == LiquidPumpConfig.ID)
             {
-                StateLight.Add(__instance.gameObject, () =>
-                    {
-                        anim.GetSymbolLocalTransform("lamp_bloom", out bool drawn);
-                        return drawn ? LightStyle.Yellow : Color.clear;
-                    })
+                StateLight.Add(__instance.gameObject,
+                        () => anim.Draws("lamp_bloom") ? LightStyle.Yellow : Color.clear)
                     .Point(new Vector2(-0.4f, 0.75f), new Vector2(-0.4f, 1.25f))
                     .Follow("lamp_bloom");
                 return;
@@ -131,8 +126,7 @@ namespace OniTrueDarkness
             {
                 // The animation for off holds the sign with no picture, which the game still
                 // reports as drawn.
-                anim.GetSymbolLocalTransform("stop_symbol", out bool drawn);
-                return drawn && anim.currentAnim != "off"
+                return anim.Draws("stop_symbol") && anim.currentAnim != "off"
                     && (anim.currentAnim == "off_flow") == stop;
             }
 
@@ -165,8 +159,7 @@ namespace OniTrueDarkness
 
             Color LampColour()
             {
-                anim.GetSymbolLocalTransform("light_bloom", out bool drawn);
-                return drawn ? LightStyle.Yellow : Color.clear;
+                return anim.Draws("light_bloom") ? LightStyle.Yellow : Color.clear;
             }
 
             // The Aquatuner's lamp is midway between its two bottom tiles, so both are lit.
@@ -213,8 +206,7 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             bool IsCharging()
             {
-                anim.GetSymbolLocalTransform("green_light_bloom", out bool drawn);
-                return drawn;
+                return anim.Draws("green_light_bloom");
             }
 
             // Measured from the art. The lamp's light serves the arrows beside it too.
@@ -627,20 +619,6 @@ namespace OniTrueDarkness
                 }
             }
         }
-
-        /// <summary>Where the rays of a lamp go that is drawn across the given tiles.</summary>
-        internal static Vector2 Middle(Vector2[] tiles)
-        {
-            return tiles.Aggregate((sum, tile) => sum + tile) / tiles.Length;
-        }
-
-        /// <summary>Places given as pairs of how far across and up each is.</summary>
-        internal static Vector2[] At(params float[] pairs)
-        {
-            return Enumerable.Range(0, pairs.Length / 2)
-                .Select(i => new Vector2(pairs[2 * i], pairs[2 * i + 1]))
-                .ToArray();
-        }
     }
 
     // The Hydrogen Generator's bulb rides a piston, and glows only on the way down.
@@ -658,14 +636,13 @@ namespace OniTrueDarkness
 
             Color BulbColour()
             {
-                anim.GetSymbolLocalTransform("light_bloom", out bool glowing);
-                return glowing ? LightStyle.Yellow : Color.clear;
+                return anim.Draws("light_bloom") ? LightStyle.Yellow : Color.clear;
             }
 
             // Its light stays in the four tiles that the bulb rides among: it is on the border
             // between two columns, and goes from one row to the next.
             StateLight.Add(__instance.gameObject, BulbColour)
-                .Point(BuildingComplete_OnSpawn_Patch.At(
+                .Point(At(
                     0.72f, 1.5f, 1.22f, 1.5f, 0.72f, 2.5f, 1.22f, 2.5f))
                 .Follow("light_bloom");
         }
@@ -687,8 +664,7 @@ namespace OniTrueDarkness
 
             Color LampColour()
             {
-                anim.GetSymbolLocalTransform("light_bloom", out bool lit);
-                return lit ? LightStyle.Yellow : Color.clear;
+                return anim.Draws("light_bloom") ? LightStyle.Yellow : Color.clear;
             }
 
             StateLight.Add(__instance.gameObject, LampColour).Point().Follow("light_bloom");
@@ -782,9 +758,9 @@ namespace OniTrueDarkness
 
             Color IconColour()
             {
-                anim.GetSymbolLocalTransform("arrow_fx", out bool arrow);
-                anim.GetSymbolLocalTransform("rocket_fx", out bool rocket);
-                return arrow || rocket ? LightStyle.Cyan : Color.clear;
+                return anim.Draws("arrow_fx") || anim.Draws("rocket_fx")
+                    ? LightStyle.Cyan
+                    : Color.clear;
             }
 
             // The screen is two tiles tall.
@@ -826,14 +802,12 @@ namespace OniTrueDarkness
 
             Color LampColour()
             {
-                anim.GetSymbolLocalTransform("green_light_bloom", out bool green);
-                if (green)
+                if (anim.Draws("green_light_bloom"))
                 {
                     return LightStyle.Green;
                 }
 
-                anim.GetSymbolLocalTransform("red_light_bloom", out bool red);
-                return red ? LightStyle.Red : Color.clear;
+                return anim.Draws("red_light_bloom") ? LightStyle.Red : Color.clear;
             }
 
             StateLight.Add(__instance.gameObject, LampColour).Point().Pin(place);
@@ -991,11 +965,7 @@ namespace OniTrueDarkness
             string id = __instance.PrefabID().Name;
             Func<Color> WhileDrawn(string sprite, Color colour)
             {
-                return () =>
-                {
-                    anim.GetSymbolLocalTransform(sprite, out bool drawn);
-                    return drawn ? colour : Color.clear;
-                };
+                return () => anim.Draws(sprite) ? colour : Color.clear;
             }
 
             if (PointLamps.TryGetValue(id, out var lamps))
@@ -1007,7 +977,7 @@ namespace OniTrueDarkness
                     StateLight light = StateLight.Add(__instance.gameObject,
                             () => anim.currentAnim == "off" ? Color.clear : drawn())
                         .Point(tiles);
-                    light.Pin(BuildingComplete_OnSpawn_Patch.Middle(tiles));
+                    light.Pin(Middle(tiles));
                     light.Follow(sprite);
                 }
             }
@@ -1032,11 +1002,6 @@ namespace OniTrueDarkness
                     light.Pin(place);
                 }
             }
-        }
-
-        private static Vector2[] At(params float[] pairs)
-        {
-            return BuildingComplete_OnSpawn_Patch.At(pairs);
         }
     }
 
@@ -1084,8 +1049,7 @@ namespace OniTrueDarkness
 
             Color SparkColour()
             {
-                anim.GetSymbolLocalTransform("spark_individual", out bool sparking);
-                return sparking ? LightStyle.Yellow : Color.clear;
+                return anim.Draws("spark_individual") ? LightStyle.Yellow : Color.clear;
             }
 
             // The flash of the soldering, inside the chamber.
@@ -1125,8 +1089,7 @@ namespace OniTrueDarkness
 
             Color CoilColour()
             {
-                anim.GetSymbolLocalTransform("glow_bloom", out bool glowing);
-                return glowing && !Turbo() ? LightStyle.Orange : Color.clear;
+                return anim.Draws("glow_bloom") && !Turbo() ? LightStyle.Orange : Color.clear;
             }
 
             Color TurboColour()
@@ -1265,9 +1228,9 @@ namespace OniTrueDarkness
             {
                 #region Power
                 { WoodGasGeneratorConfig.ID,
-                    BuildingComplete_OnSpawn_Patch.At(-0.25f, 2.73f, 0.25f, 2.73f) },
+                    At(-0.25f, 2.73f, 0.25f, 2.73f) },
                 { PeatGeneratorConfig.ID,
-                    BuildingComplete_OnSpawn_Patch.At(1.04f, 1.75f, 1.04f, 2.25f) },
+                    At(1.04f, 1.75f, 1.04f, 2.25f) },
                 #endregion
             };
 
@@ -1296,16 +1259,9 @@ namespace OniTrueDarkness
                 lit = new[] { resting };
             }
 
-            Vector3 InWorld(Vector2 art)
-            {
-                // The art is in units of 200 to a tile, with down positive.
-                return ((Matrix4x4)anim.GetTransformMatrix())
-                    .MultiplyPoint(new Vector3(art.x, -art.y) * 200f);
-            }
-
             StateLight.Add(__instance.gameObject, Colour)
                 .Point(lit)
-                .Track(() => InWorld(
+                .Track(() => anim.InWorld(
                     TryGetBulb(anim, anim.GetCurrentFrameIndex(), out Vector2 bulb)
                         ? bulb
                         : resting));

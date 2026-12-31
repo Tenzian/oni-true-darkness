@@ -18,7 +18,7 @@ namespace OniTrueDarkness
         {
             var anim = __instance.GetComponent<KBatchedAnimController>();
             KAnim.Anim rest = anim.GetAnim("inactive");
-            if (rest == null || !GaugeLights.TryGetExtent(anim, __instance.meterTrackerSymbol,
+            if (rest == null || !Art.TryGetExtent(anim, __instance.meterTrackerSymbol,
                 anim.GetTransformMatrix(), rest.firstFrameIdx, out Vector2 min, out Vector2 max))
             {
                 return;
@@ -81,7 +81,7 @@ namespace OniTrueDarkness
 
         public static void Postfix(KBatchedAnimController __instance)
         {
-            if (!IsPlacedObject(__instance)
+            if (!Art.IsPlacedObject(__instance)
                 || !Screens.TryGetValue(__instance.AnimFiles[0].name, out var screen))
             {
                 return;
@@ -105,20 +105,6 @@ namespace OniTrueDarkness
 
                 light.Pin(place);
             }
-        }
-
-        /// <summary>
-        /// Whether this is the art of an object in the world. Meters and the front layers of
-        /// buildings share their art but occupy no cells, and a building that is only planned has
-        /// the art too.
-        /// </summary>
-        internal static bool IsPlacedObject(KBatchedAnimController anim)
-        {
-            return anim.TryGetComponent<OccupyArea>(out _)
-                && !anim.TryGetComponent<BuildingPreview>(out _)
-                && !anim.TryGetComponent<BuildingUnderConstruction>(out _)
-                && anim.AnimFiles != null
-                && anim.AnimFiles.Length > 0;
         }
 
         /// <summary>The places for a screen two tiles each way, on an object two tiles wide.</summary>
@@ -198,7 +184,7 @@ namespace OniTrueDarkness
 
         public static void Postfix(KBatchedAnimController __instance)
         {
-            if (!KBatchedAnimController_OnStart_Patch.IsPlacedObject(__instance)
+            if (!Art.IsPlacedObject(__instance)
                 || !Lamps.TryGetValue(__instance.AnimFiles[0].name, out Lamp[] lamps))
             {
                 return;
@@ -245,11 +231,7 @@ namespace OniTrueDarkness
 
         private static Func<KBatchedAnimController, bool> Drawing(string symbol)
         {
-            return anim =>
-            {
-                anim.GetSymbolLocalTransform(symbol, out bool drawn);
-                return drawn;
-            };
+            return anim => anim.Draws(symbol);
         }
 
         private static bool InUse(KBatchedAnimController anim)
@@ -335,7 +317,7 @@ namespace OniTrueDarkness
             bool PortalOpen()
             {
                 return Showing(Intercepting) || anim.currentAnim == "print_ready_loop"
-                    || (anim.currentAnim == "printing" && GaugeLights.TryGetExtent(
+                    || (anim.currentAnim == "printing" && Art.TryGetExtent(
                         anim, "fxvortexloop_bloom", anim.GetTransformMatrix(),
                         anim.GetCurrentFrameIndex(), out _, out _));
             }

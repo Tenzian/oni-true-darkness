@@ -73,15 +73,9 @@ namespace OniTrueDarkness
         public static void Add(GameObject owner, string lamp, Func<int> signal, Func<int, bool> isBitSet)
         {
             var anim = owner.GetComponent<KBatchedAnimController>();
-            bool IsDrawn(string symbol)
-            {
-                anim.GetSymbolLocalTransform(symbol, out bool drawn);
-                return drawn;
-            }
-
             Color LampColour()
             {
-                if (!IsDrawn(lamp))
+                if (!anim.Draws(lamp))
                 {
                     return Color.clear;
                 }
@@ -92,7 +86,7 @@ namespace OniTrueDarkness
             // The four are too close together for a light each, so they share one.
             Color RowColour()
             {
-                if (!IsDrawn("bit2_bloom"))
+                if (!anim.Draws("bit2_bloom"))
                 {
                     return Color.clear;
                 }
@@ -179,8 +173,7 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             Color TipColour()
             {
-                anim.GetSymbolLocalTransform("light_blink", out bool drawn);
-                return drawn ? LightStyle.Cyan : Color.clear;
+                return anim.Draws("light_blink") ? LightStyle.Cyan : Color.clear;
             }
 
             StateLight.Add(__instance.gameObject, TipColour)
@@ -237,8 +230,7 @@ namespace OniTrueDarkness
 
             Color LampColour()
             {
-                anim.GetSymbolLocalTransform("lamp_bloom", out bool lit);
-                if (!lit)
+                if (!anim.Draws("lamp_bloom"))
                 {
                     return Color.clear;
                 }
