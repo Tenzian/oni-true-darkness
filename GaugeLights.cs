@@ -283,6 +283,10 @@ namespace OniTrueDarkness
                 {
                     positions[i][axis] = Mathf.Lerp(low + Inset, high - Inset, i / (count - 1f));
                 }
+
+                // The game takes the top twentieth of a tile to be the tile above, which put the
+                // light of the upright Radbolt Generator's gauge on its globe.
+                positions[i].y = Mathf.Min(positions[i].y, Mathf.Floor(positions[i].y) + 0.94f);
             }
 
             while (gauge.Lights.Count < count)
