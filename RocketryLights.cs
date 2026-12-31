@@ -40,6 +40,12 @@ namespace OniTrueDarkness
             }
         }
 
+        // A bulb or indicator, as against the screens, glows and gauges that Lamp lights.
+        private static void Bulb(GameObject owner, Func<Color> colour, float across, float up)
+        {
+            StateLight.Add(owner, colour).Point().Pin(new Vector2(across, up));
+        }
+
         /// <summary>
         /// The sprites of one symbol that the current frame draws: which picture of the symbol each
         /// shows, and where its middle is in the units of the art.
@@ -91,7 +97,7 @@ namespace OniTrueDarkness
         {
             Lamp(owner, () => While(IsDrawn(anim, "screen_glow1"), LightStyle.Green), -0.6f, 0.9f);
             Lamp(owner, () => While(IsDrawn(anim, "screen_glow2"), LightStyle.Orange), 0.6f, 0.8f);
-            Lamp(owner, () => While(IsDrawn(anim, "hull_light", 1), LightStyle.Blue), -0.6f, 1.5f);
+            Bulb(owner, () => While(IsDrawn(anim, "hull_light", 1), LightStyle.Blue), -0.6f, 1.5f);
 
             Color AlertColour()
             {
@@ -117,8 +123,10 @@ namespace OniTrueDarkness
         private static void LightEnclosedTelescope(GameObject owner, KBatchedAnimController anim)
         {
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow_green"), LightStyle.Green))
+                .Point()
                 .Follow("glow_green");
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow_red"), LightStyle.Red))
+                .Point()
                 .Follow("glow_red");
         }
 
@@ -129,6 +137,7 @@ namespace OniTrueDarkness
             StateLight.Add(owner, () => Drawn(anim, "light_bloom")
                     .Select(sprite => sprite.Picture == 0 ? LightStyle.Yellow : LightStyle.Red)
                     .FirstOrDefault())
+                .Point()
                 .TakeAway()
                 .Pin(new Vector2(-1.25f, 1.5f));
         }
@@ -141,6 +150,7 @@ namespace OniTrueDarkness
             StateLight.Add(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
                     : IsDrawn(anim, "light", 1) ? LightStyle.Red
                     : While(IsDrawn(anim, "light", 3), LightStyle.Yellow))
+                .Point()
                 .TakeAway()
                 .Pin(new Vector2(-1.11f, 1.57f));
 
@@ -175,14 +185,14 @@ namespace OniTrueDarkness
                     LightStyle.Teal);
             }
 
-            Lamp(owner, () => BlinkColour(false), -0.7f, 0.8f);
-            Lamp(owner, () => BlinkColour(true), 0.8f, 0.6f);
+            Bulb(owner, () => BlinkColour(false), -0.7f, 0.8f);
+            Bulb(owner, () => BlinkColour(true), 0.8f, 0.6f);
         }
 
         // Two buttons in one tile, which share a light so that it is no brighter while both show.
         private static void LightResearchModule(GameObject owner, KBatchedAnimController anim)
         {
-            Lamp(owner, () => IsDrawn(anim, "button_red_fx") ? LightStyle.Red
+            Bulb(owner, () => IsDrawn(anim, "button_red_fx") ? LightStyle.Red
                 : While(IsDrawn(anim, "button_blue_fx"), LightStyle.Blue), 0.75f, 0.65f);
         }
 
@@ -191,6 +201,7 @@ namespace OniTrueDarkness
         private static void LightRoboPilot(GameObject owner, KBatchedAnimController anim)
         {
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow_fx"), LightStyle.Yellow))
+                .Point()
                 .Follow("glow_fx");
         }
 
@@ -202,14 +213,15 @@ namespace OniTrueDarkness
         // The cyan and red diamonds of the Rover's Module.
         private static void LightRoversModule(GameObject owner, KBatchedAnimController anim)
         {
-            Lamp(owner, () => While(IsDrawn(anim, "blink", 0), LightStyle.Cyan), 0.4f, 2.1f);
-            Lamp(owner, () => While(IsDrawn(anim, "blink", 1), LightStyle.Red), 0.4f, 1.5f);
+            Bulb(owner, () => While(IsDrawn(anim, "blink", 0), LightStyle.Cyan), 0.4f, 2.1f);
+            Bulb(owner, () => While(IsDrawn(anim, "blink", 1), LightStyle.Red), 0.4f, 1.5f);
         }
 
         // The lens, which moves from one side to the other as the dish turns.
         private static void LightTelescope(GameObject owner, KBatchedAnimController anim)
         {
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow"), LightStyle.Cyan))
+                .Point()
                 .Follow("glow");
         }
 

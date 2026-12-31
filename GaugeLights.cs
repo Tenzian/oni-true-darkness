@@ -38,6 +38,9 @@ namespace OniTrueDarkness
             public bool OneLight;
             // Whether the gauge gives very dim light, rather than the usual.
             public bool VeryDim;
+            // Whether this is an indicator lamp, to be lit as a point lamp is, and its light.
+            public bool Point;
+            public Light2D Spread;
             public readonly List<Light2D> Lights = new List<Light2D>();
 
             // The frame, position and rotation that the lights were last laid out for.
@@ -51,12 +54,13 @@ namespace OniTrueDarkness
         public void Add(
             KBatchedAnimController gauge, string symbol, Func<float, Color> colourAt,
             bool darkWhenEmpty = false, bool oneColour = false, bool covered = false,
-            bool oneLight = false, bool veryDim = false)
+            bool oneLight = false, bool veryDim = false, bool point = false)
         {
             gauges.Add(new Gauge
             {
                 Anim = gauge, Symbol = symbol, ColourAt = colourAt, DarkWhenEmpty = darkWhenEmpty,
-                OneColour = oneColour, Covered = covered, OneLight = oneLight, VeryDim = veryDim,
+                OneColour = oneColour, Covered = covered, OneLight = oneLight || point,
+                VeryDim = veryDim, Point = point,
             });
         }
 
@@ -179,6 +183,11 @@ namespace OniTrueDarkness
                 if (gauge.Anim == null)
                 {
                     gauge.Lights.ForEach(light => Destroy(light.gameObject));
+                    if (gauge.Spread != null)
+                    {
+                        Destroy(gauge.Spread.gameObject);
+                    }
+
                     gauges.RemoveAt(i);
                     continue;
                 }
@@ -193,6 +202,11 @@ namespace OniTrueDarkness
                 if (!on)
                 {
                     gauge.Lights.ForEach(light => light.enabled = false);
+                    if (gauge.Spread != null)
+                    {
+                        gauge.Spread.enabled = false;
+                    }
+
                     gauge.LaidOut = null;
                     continue;
                 }
@@ -285,6 +299,13 @@ namespace OniTrueDarkness
                 }
             }
 
+            // The rays of a lamp go on the middle of its sprite, wherever the art now draws it.
+            if (gauge.Point && TryGetExtent(gauge.Anim, gauge.Symbol, toWorld,
+                    gauge.Anim.GetCurrentFrameIndex(), out Vector2 lampMin, out Vector2 lampMax))
+            {
+                positions[0] = (lampMin + lampMax) / 2f;
+            }
+
             while (gauge.Lights.Count < count)
             {
                 gauge.Lights.Add(CreateLight(transform));
@@ -304,13 +325,17 @@ namespace OniTrueDarkness
                 {
                     // Set up on every enable: a lux set only once has been seen to be lost.
                     Configure(light, colour);
+                    if (gauge.Point)
+                    {
+                        StateLight.AsGlow(light, rays: true);
+                    }
                 }
 
                 // Lights that share a tile share the lux too, so that the tile is no brighter.
                 int sharing = positions.Count(other =>
                     Mathf.FloorToInt(other[axis]) == Mathf.FloorToInt(positions[i][axis]));
                 int full = gauge.VeryDim ? LightStyle.VeryDim : LightStyle.Lux();
-                int lux = Mathf.Max(1, full / sharing);
+                int lux = gauge.Point ? 0 : Mathf.Max(1, full / sharing);
                 var offset = (Vector2)(positions[i] - light.transform.GetPosition());
                 light.Color = colour;
                 // Moving the glow is cheap but a refresh is not, and the lamp of a working pump
@@ -325,6 +350,18 @@ namespace OniTrueDarkness
                 light.Lux = lux;
                 light.enabled = true;
                 light.FullRefresh();
+            }
+
+            // A lamp's light stays where it was first lit, though its rays may move.
+            if (gauge.Point && (gauge.Spread == null || !gauge.Spread.enabled))
+            {
+                if (gauge.Spread == null)
+                {
+                    gauge.Spread = CreateLight(transform);
+                }
+
+                StateLight.AsSpread(gauge.Spread, LightStyle.VeryDim);
+                StateLight.Shine(gauge.Spread, positions[0] - gauge.Spread.transform.GetPosition());
             }
         }
     }
@@ -417,7 +454,7 @@ namespace OniTrueDarkness
                 foreach (string symbol in IndicatorSymbols)
                 {
                     indicator.Add(__instance.meterController, symbol, level => LightStyle.Green,
-                        darkWhenEmpty: true);
+                        darkWhenEmpty: true, point: true);
                 }
 
                 return;

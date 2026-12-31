@@ -15,8 +15,8 @@ namespace OniTrueDarkness
         {
             var controller = __instance.GetComponent<KBatchedAnimController>();
             var lights = __instance.gameObject.AddOrGet<GaugeLights>();
-            lights.Add(controller, "light_bloom", level => LightStyle.Green);
-            lights.Add(controller, "light_bloom_red", level => LightStyle.Red);
+            lights.Add(controller, "light_bloom", level => LightStyle.Green, point: true);
+            lights.Add(controller, "light_bloom_red", level => LightStyle.Red, point: true);
         }
     }
 
@@ -24,6 +24,10 @@ namespace OniTrueDarkness
     [HarmonyPatch(typeof(Switch), "OnSpawn")]
     public static class Switch_OnSpawn_Patch
     {
+        // What the art of the various sensors calls the indicator. The gas and liquid pressure
+        // sensors have none of these, and their rays stay where the light is.
+        private static readonly string[] Indicators = { "blink_light", "glow_bloom", "light_bloom" };
+
         public static void Postfix(Switch __instance)
         {
             // Power switches and other non-sensors are left alone, as are the Signal Switch and
@@ -47,7 +51,16 @@ namespace OniTrueDarkness
                 return;
             }
 
-            StateLight.Add(__instance.gameObject, () => __instance.IsSwitchedOn, 0.5f);
+            StateLight light = StateLight.Add(
+                    __instance.gameObject, () => __instance.IsSwitchedOn, 0.5f)
+                .Point();
+            var build = __instance.GetComponent<KBatchedAnimController>().AnimFiles[0].GetData().build;
+            string indicator = Indicators.FirstOrDefault(
+                name => build.GetSymbol(new KAnimHashedString(name)) != null);
+            if (indicator != null)
+            {
+                light.Follow(indicator);
+            }
         }
     }
 
@@ -59,7 +72,9 @@ namespace OniTrueDarkness
 
         public static void Postfix(LogicAlarm __instance)
         {
-            StateLight.Add(__instance.gameObject, () => WasOn(__instance), 0.5f);
+            StateLight.Add(__instance.gameObject, () => WasOn(__instance), 0.5f)
+                .Point()
+                .Follow("light_bloom");
         }
     }
 
@@ -98,8 +113,8 @@ namespace OniTrueDarkness
                 return set == 4 ? LightStyle.Green : set == 0 ? LightStyle.Red : LightStyle.Yellow;
             }
 
-            StateLight.Add(owner, LampColour).Follow(lamp);
-            StateLight.Add(owner, RowColour).Follow("bit2_bloom");
+            StateLight.Add(owner, LampColour).Point().Follow(lamp);
+            StateLight.Add(owner, RowColour).Point().Follow("bit2_bloom");
         }
     }
 
@@ -181,7 +196,7 @@ namespace OniTrueDarkness
             }
 
             StateLight.Add(__instance.gameObject, TipColour)
-                .Restyle(RobotLights.SpreadForMoving)
+                .Point(new Vector2(0f, 4.3f))
                 .Follow("light_blink");
         }
     }
@@ -248,7 +263,7 @@ namespace OniTrueDarkness
                 return anim.currentAnim == "suit_in_use" ? LightStyle.Red : LightStyle.Yellow;
             }
 
-            StateLight.Add(__instance.gameObject, LampColour).Pin(new Vector2(0f, 2.67f));
+            StateLight.Add(__instance.gameObject, LampColour).Point().Pin(new Vector2(0f, 2.67f));
         }
     }
 
@@ -274,12 +289,15 @@ namespace OniTrueDarkness
                     .Follow(arrow);
             }
 
-            // The lamp is on the line between the dock's two tiles, so it gets a light either side, as
-            // does the orange of the chamber's floor, below a suit that is waiting.
+            // The lamp is on the line between the dock's two tiles, so both are lit.
+            StateLight.Add(dock, () => anim.currentAnim != "off", 0f)
+                .Point(new Vector2(-0.25f, 3.81f), new Vector2(0.25f, 3.81f))
+                .Follow("dock_light_bloom");
+
+            // The orange of the chamber's floor, below a suit that is waiting, is between the two
+            // tiles as well, and gets a light either side.
             foreach (float aside in new[] { -0.25f, 0.25f })
             {
-                StateLight.Add(dock, () => anim.currentAnim != "off", 0f)
-                    .Follow("dock_light_bloom", aside);
                 StateLight.Add(dock, () => __instance.GetStoredOutfit() == null
                         ? Color.clear
                         : LightStyle.Orange)

@@ -10,9 +10,7 @@ namespace OniTrueDarkness
 
     // An analysed geyser or vent carries a spinner with a green lamp, which becomes a green screen
     // while a Geotuner is tuning it. The art bobs the spinner about as the geyser erupts, and the
-    // light goes with it. On the liquid geysers that takes it in and out of the tile above, which
-    // flashes, so both tiles are then lit,
-    // at the brightest a tile can be and still count as very dim.
+    // rays go with it, while the light stays put.
     [HarmonyPatch(typeof(Studyable), "OnSpawn")]
     public static class Studyable_OnSpawn_Patch
     {
@@ -34,55 +32,9 @@ namespace OniTrueDarkness
             // The box with the lamp or screen is at the bottom of the spinner.
             Vector2 origin = __instance.transform.GetPosition();
             var box = new Vector2((min.x + max.x) / 2f - origin.x, min.y + 0.35f - origin.y);
-            float rise = Rise(anim, __instance.meterTrackerSymbol, (min.y + max.y) / 2f);
-            bool crosses =
-                Mathf.FloorToInt(origin.y + box.y) != Mathf.FloorToInt(origin.y + box.y + rise);
-
-            bool Bobbing()
-            {
-                return crosses && anim.currentAnim != "inactive";
-            }
-
-            StateLight light = StateLight.Add(
-                __instance.gameObject, () => Bobbing() ? Color.clear : Colour());
+            StateLight light = StateLight.Add(__instance.gameObject, Colour).Point();
             light.SetPlaces(box, box);
             light.Follow(__instance.meterTrackerSymbol, above: 0.35f - (max.y - min.y) / 2f);
-
-            if (!crosses)
-            {
-                return;
-            }
-
-            // One at each end of the spinner's travel.
-            foreach (float up in new[] { 0f, rise })
-            {
-                Vector2 place = box + new Vector2(0f, up);
-                StateLight.Add(__instance.gameObject, () => Bobbing() ? Colour() : Color.clear)
-                    .Restyle(lamp => lamp.Lux = LightStyle.VeryDim)
-                    .SetPlaces(place, place);
-            }
-        }
-
-        /// <returns>How far above its resting height an eruption takes the spinner.</returns>
-        private static float Rise(KBatchedAnimController anim, string tracker, float rest)
-        {
-            float rise = 0f;
-            KAnim.Anim erupt = anim.GetAnim("erupt");
-            if (erupt == null)
-            {
-                return rise;
-            }
-
-            for (int i = erupt.firstFrameIdx; i < erupt.firstFrameIdx + erupt.numFrames; i++)
-            {
-                if (GaugeLights.TryGetExtent(anim, tracker, anim.GetTransformMatrix(), i,
-                    out Vector2 min, out Vector2 max))
-                {
-                    rise = Mathf.Max(rise, (min.y + max.y) / 2f - rest);
-                }
-            }
-
-            return rise;
         }
     }
 
@@ -188,6 +140,8 @@ namespace OniTrueDarkness
             // Null for a lamp that is always lit.
             public Func<KBatchedAnimController, bool> Lit;
             public bool Halved;
+            // Whether it is a bulb, rather than a jar, beam or panel.
+            public bool Point;
         }
 
         private static readonly Dictionary<string, Lamp[]> Lamps = new Dictionary<string, Lamp[]>
@@ -195,19 +149,23 @@ namespace OniTrueDarkness
             // The Crashed, Wrecked and Crushed Satellites.
             { "satellite1_kanim", new[]
                 {
-                    At(0.3f, 1.1f, LightStyle.Magenta), At(0.3f, 0.5f, LightStyle.Magenta),
+                    Bulb(0.3f, 1.1f, LightStyle.Magenta, halved: true),
+                    Bulb(0.3f, 0.5f, LightStyle.Magenta, halved: true),
                 } },
             { "satellite2_kanim", new[]
                 {
-                    At(0.6f, 1.9f, LightStyle.Orange), At(-0.2f, 1.45f, LightStyle.Orange),
+                    Bulb(0.6f, 1.9f, LightStyle.Orange, halved: true),
+                    Bulb(-0.2f, 1.45f, LightStyle.Orange, halved: true),
                 } },
             { "satellite3_kanim", new[]
                 {
                     // The prongs, the band of lamps around the middle, and the two on the door.
-                    At(0.9f, 3.6f, LightStyle.White),
-                    At(-2.2f, 1.45f, LightStyle.White), At(-1.45f, 2.2f, LightStyle.White),
-                    At(-0.5f, 2.3f, LightStyle.White), At(0.5f, 2.25f, LightStyle.White),
-                    At(0.65f, 1.35f, LightStyle.White),
+                    Bulb(0.9f, 3.6f, LightStyle.White, halved: true),
+                    Bulb(-2.2f, 1.45f, LightStyle.White, halved: true),
+                    Bulb(-1.45f, 2.2f, LightStyle.White, halved: true),
+                    Bulb(-0.5f, 2.3f, LightStyle.White, halved: true),
+                    Bulb(0.5f, 2.25f, LightStyle.White, halved: true),
+                    Bulb(0.65f, 1.35f, LightStyle.White, halved: true),
                 } },
             { "gravitas_hand_scanner_kanim", new[] { At(0f, 0.55f, LightStyle.Green) } },
             // The Research Portals of the three DLCs that have them.
@@ -216,7 +174,7 @@ namespace OniTrueDarkness
             { "research_unlock_aquatic_kanim", Portal() },
             // The lantern of the Ancient Specimen.
             { "fossil_dig_kanim", new[]
-                { At(-0.15f, 2.5f, LightStyle.Yellow, Drawing("lamp_bloom")) } },
+                { Bulb(-0.15f, 2.5f, LightStyle.Yellow, Drawing("lamp_bloom")) } },
             // The brain jar of the Neural Vacillator, while a dupe is in the chair. The dupe's hat
             // gives plenty of light already, so the jar's is dim.
             { "geneshuffler_kanim", new[]
@@ -244,6 +202,11 @@ namespace OniTrueDarkness
                     light.Halve();
                 }
 
+                if (lamp.Point)
+                {
+                    light.Point();
+                }
+
                 light.Pin(lamp.Place);
             }
         }
@@ -256,6 +219,15 @@ namespace OniTrueDarkness
             {
                 Place = new Vector2(across, up), Colour = colour, Lit = lit, Halved = halved,
             };
+        }
+
+        private static Lamp Bulb(
+            float across, float up, Color colour, Func<KBatchedAnimController, bool> lit = null,
+            bool halved = false)
+        {
+            Lamp lamp = At(across, up, colour, lit, halved);
+            lamp.Point = true;
+            return lamp;
         }
 
         private static Func<KBatchedAnimController, bool> Drawing(string symbol)
@@ -278,9 +250,9 @@ namespace OniTrueDarkness
         {
             return new[]
             {
-                At(-0.6f, 2.65f, LightStyle.Red, Drawing("signal_jammed_fx")),
+                Bulb(-0.6f, 2.65f, LightStyle.Red, Drawing("signal_jammed_fx")),
                 At(0f, 1.9f, LightStyle.Yellow, Drawing("fx_beam")),
-                At(0.75f, 2.7f, LightStyle.Green, Drawing("signal_go_fx")),
+                Bulb(0.75f, 2.7f, LightStyle.Green, Drawing("signal_go_fx")),
             };
         }
     }
@@ -322,19 +294,23 @@ namespace OniTrueDarkness
             }
 
             // Places are in tiles from the origin of the art.
+            void Bulb(Func<Color> colour, float across, float up, params Vector2[] tiles)
+            {
+                StateLight.Add(printer, colour).Point(tiles).Pin(new Vector2(across, up));
+            }
+
             void Light(Func<Color> colour, float across, float up)
             {
                 StateLight.Add(printer, colour).Pin(new Vector2(across, up));
             }
 
-            // The left and right lamps each reach over two tiles, and the top one is within one.
-            Light(LampColour, -1.95f, 1.9f);
-            Light(LampColour, -1.05f, 1.9f);
-            Light(LampColour, -0.07f, 4.07f);
-            Light(LampColour, 1.2f, 1.17f);
-            Light(LampColour, 1.7f, 1.17f);
+            // The left and right lamps are each drawn across two tiles, and the top one is within
+            // one.
+            Bulb(LampColour, -1.5f, 1.9f, new Vector2(-1.95f, 1.9f), new Vector2(-1.05f, 1.9f));
+            Bulb(LampColour, -0.07f, 4.07f);
+            Bulb(LampColour, 1.45f, 1.17f, new Vector2(1.2f, 1.17f), new Vector2(1.7f, 1.17f));
 
-            Light(() => Showing(Intercepting) ? LightStyle.Cyan : Color.clear, 2.35f, 4.65f);
+            Bulb(() => Showing(Intercepting) ? LightStyle.Cyan : Color.clear, 2.35f, 4.65f);
             foreach (float across in new[] { -1.07f, 1.05f })
             {
                 Light(() => Showing(Ready) ? LightStyle.Magenta : Color.clear, across, 4.19f);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TUNING;
 using UnityEngine;
 
@@ -9,6 +10,10 @@ namespace OniTrueDarkness
     /// <summary>
     /// Lights an indicator in one colour or another, following the state of its object. Nothing is
     /// lit on a building that has no power, whatever colour its art is then.
+    /// <para>
+    /// A light is soft, as of a screen, window or fire, and lights its own tile, unless it is made
+    /// a point lamp.
+    /// </para>
     /// </summary>
     public sealed class StateLight : KMonoBehaviour, IRenderEveryTick
     {
@@ -30,6 +35,12 @@ namespace OniTrueDarkness
         private float takenOff;
         private Action<Light2D> restyle;
         private EnergyConsumer power;
+        private bool point;
+        private Vector2[] tiles;
+        private readonly List<Light2D> spread = new List<Light2D>();
+        // Where the light of a point lamp with no usual place was first lit, while on and off.
+        private Vector2? firstOn;
+        private Vector2? firstOff;
 
         /// <summary>Adds an indicator that is green while on and red while off.</summary>
         /// <param name="height">How far the indicator is above the base of the object.</param>
@@ -60,28 +71,20 @@ namespace OniTrueDarkness
         }
 
         /// <summary>
-        /// Adds a lamp with rays. Its light is very dim, stays in one tile and spreads to those
-        /// about it, which get a half and then a quarter as much. Its rays and colour, which give
-        /// no light, follow the lamp as the art moves it.
+        /// For a bulb or indicator lamp. It has rays, and its light is very dim and spreads to the
+        /// tiles about it, which get a half and then a quarter as much. The rays and colour, which
+        /// give no light, stay on the lamp as the art moves it, while the light stays put. A lamp
+        /// that takes colour away has no rays.
         /// </summary>
-        /// <param name="colour">Color.clear leaves it unlit.</param>
-        /// <param name="tile">A point in the tile to light, as for Pin.</param>
-        /// <param name="sprite">The sprite of the lamp.</param>
-        public static void AddRayed(
-            GameObject owner, Func<Color> colour, Vector2 tile, string sprite)
+        /// <param name="litTiles">
+        /// Points in the tiles to light, as for Pin: two for a lamp drawn across two. Without any,
+        /// the light stays at the lamp's usual place, or where it was first lit.
+        /// </param>
+        public StateLight Point(params Vector2[] litTiles)
         {
-            Add(owner, () => colour() == Color.clear ? Color.clear : LightStyle.NoGlow)
-                .Restyle(light => Spread(light, LightStyle.VeryDim))
-                .Pin(tile);
-
-            StateLight rays = Add(owner, colour).Restyle(light =>
-            {
-                Spread(light, 0);
-                light.drawOverlay = true;
-                light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
-            });
-            rays.Pin(tile);
-            rays.Follow(sprite);
+            point = true;
+            tiles = litTiles;
+            return this;
         }
 
         /// <summary>For a light in a cluster, to be given half the brightness.</summary>
@@ -184,12 +187,9 @@ namespace OniTrueDarkness
                 place.x += followedAside;
                 place.y += followedAbove;
             }
-            else if (pinned is Vector2 point)
+            else if (pinned is Vector2 art)
             {
-                // The art is in units of 200 to a tile, with down positive.
-                Vector3 drawn = ((Matrix4x4)anim.GetTransformMatrix())
-                    .MultiplyPoint(new Vector3(point.x, -point.y) * 200f);
-                place = drawn - transform.GetPosition();
+                place = OnArt(art);
             }
             else if (tracked != null)
             {
@@ -203,6 +203,7 @@ namespace OniTrueDarkness
                     lamp.enabled = false;
                 }
 
+                spread.ForEach(light => light.enabled = false);
                 return;
             }
 
@@ -216,28 +217,109 @@ namespace OniTrueDarkness
             if (!lamp.enabled)
             {
                 GaugeLights.Configure(lamp, shone, halved, faint);
+                if (point)
+                {
+                    AsGlow(lamp, rays: share <= 0f);
+                }
+
                 restyle?.Invoke(lamp);
-                lamp.Offset = place;
-                lamp.enabled = true;
-                lamp.FullRefresh();
-                return;
             }
 
             lamp.Color = shone;
-            // Light2D follows only the cell changes of its own object, not of one it is a child of.
-            // Moving the glow is cheap, but a refresh is only needed on reaching another cell.
-            lamp.Offset = place;
-            if (lamp.cachedCell != Grid.PosToCell(lamp.transform.GetPosition() + (Vector3)place))
+            Shine(lamp, place);
+            if (point)
             {
-                lamp.FullRefresh();
+                LightTiles(on, place);
             }
         }
 
-        private static void Spread(Light2D light, int lux)
+        /// <summary>
+        /// Makes a light the rays and colour of a point lamp, which give no light. A colour that
+        /// takes away is kept close to the lamp, and has no rays.
+        /// </summary>
+        public static void AsGlow(Light2D light, bool rays)
         {
+            light.Lux = 0;
+            if (rays)
+            {
+                light.Range = 2f;
+                light.FalloffRate = 2f;
+                light.drawOverlay = true;
+                light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
+            }
+        }
+
+        /// <summary>Lights the tiles about a point lamp, drawing nothing.</summary>
+        public static void AsSpread(Light2D light, int lux)
+        {
+            GaugeLights.Configure(light, LightStyle.NoGlow);
             light.Lux = lux;
             light.Range = 2f;
             light.FalloffRate = 2f;
+        }
+
+        /// <summary>Shines a light at a place, which is from the light's own object.</summary>
+        public static void Shine(Light2D light, Vector2 place)
+        {
+            // Moving the glow is cheap, but a refresh is only needed on reaching another cell.
+            // Light2D follows only the cell changes of its own object, not of one it is a child of.
+            light.Offset = place;
+            if (light.enabled
+                && light.cachedCell == Grid.PosToCell(light.transform.GetPosition() + (Vector3)place))
+            {
+                return;
+            }
+
+            light.enabled = true;
+            light.FullRefresh();
+        }
+
+        // The light of a point lamp, which stays put while its rays follow the art.
+        private void LightTiles(bool on, Vector2 place)
+        {
+            int count = Math.Max(1, tiles.Length);
+            // Each of two tiles gets as much again as half of what the other is given.
+            int lux = count > 1 ? LightStyle.VeryDim * 2 / 3 : LightStyle.VeryDim;
+            while (spread.Count < count)
+            {
+                spread.Add(GaugeLights.CreateLight(transform));
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!spread[i].enabled)
+                {
+                    AsSpread(spread[i], halved ? lux / 2 : lux);
+                }
+
+                Shine(spread[i], tiles.Length > 0 ? OnArt(tiles[i]) : Resting(on, place));
+            }
+        }
+
+        // Where a point of the object's art is, from the object.
+        private Vector2 OnArt(Vector2 art)
+        {
+            // The art is in units of 200 to a tile, with down positive.
+            Vector3 drawn = ((Matrix4x4)anim.GetTransformMatrix())
+                .MultiplyPoint(new Vector3(art.x, -art.y) * 200f);
+            return drawn - transform.GetPosition();
+        }
+
+        // The usual place of a lamp, or for one that only follows its art, where it was first lit.
+        private Vector2 Resting(bool on, Vector2 place)
+        {
+            Vector2 usual = on ? onPlace : offPlace;
+            if (usual != Vector2.zero)
+            {
+                return usual;
+            }
+
+            if (on)
+            {
+                return firstOn ?? (firstOn = place).Value;
+            }
+
+            return firstOff ?? (firstOff = place).Value;
         }
 
         // Red and blue count for so little towards brightness that taking much away adds enough of
