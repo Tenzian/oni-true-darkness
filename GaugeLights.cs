@@ -38,10 +38,9 @@ namespace OniTrueDarkness
             public bool OneLight;
             // Whether the gauge gives very dim light, rather than the usual.
             public bool VeryDim;
-            // Whether this is an indicator lamp, to be lit as a point lamp is, and its lights.
+            // Whether this is an indicator lamp, to be lit as a point lamp is, and its light.
             public bool Point;
             public Light2D Spread;
-            public Light2D Core;
             public readonly List<Light2D> Lights = new List<Light2D>();
 
             // The frame, position and rotation that the lights were last laid out for.
@@ -187,7 +186,6 @@ namespace OniTrueDarkness
                     if (gauge.Spread != null)
                     {
                         Destroy(gauge.Spread.gameObject);
-                        Destroy(gauge.Core.gameObject);
                     }
 
                     gauges.RemoveAt(i);
@@ -207,7 +205,6 @@ namespace OniTrueDarkness
                     if (gauge.Spread != null)
                     {
                         gauge.Spread.enabled = false;
-                        gauge.Core.enabled = false;
                     }
 
                     gauge.LaidOut = null;
@@ -363,14 +360,10 @@ namespace OniTrueDarkness
                 if (gauge.Spread == null)
                 {
                     gauge.Spread = CreateLight(transform);
-                    gauge.Core = CreateLight(transform);
                 }
 
                 StateLight.AsSpread(gauge.Spread, LightStyle.VeryDim);
-                StateLight.AsCore(gauge.Core, LightStyle.VeryDim);
-                Vector2 place = positions[0] - gauge.Spread.transform.GetPosition();
-                StateLight.Shine(gauge.Spread, place);
-                StateLight.Shine(gauge.Core, place);
+                StateLight.Shine(gauge.Spread, positions[0] - gauge.Spread.transform.GetPosition());
             }
         }
     }

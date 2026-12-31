@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -16,6 +17,12 @@ namespace OniTrueDarkness
     /// </summary>
     public sealed class StateLight : KMonoBehaviour, IRenderEveryTick
     {
+        /// <summary>
+        /// The falloff rate that marks a point lamp's spreading light. It rounds as 2 does, and no
+        /// light of the game's has it.
+        /// </summary>
+        public const float PointFalloffRate = 2.0625f;
+
         private Func<bool> isOn;
         private Vector2 onPlace;
         private Vector2 offPlace;
@@ -255,17 +262,7 @@ namespace OniTrueDarkness
             GaugeLights.Configure(light, LightStyle.NoGlow);
             light.Lux = lux;
             light.Range = 2f;
-            light.FalloffRate = 2f;
-        }
-
-        /// <summary>
-        /// Lights the lamp's own tile with the rest of its lux. The game gives a light that spreads
-        /// only half there, as much as it gives the tiles beside.
-        /// </summary>
-        public static void AsCore(Light2D light, int lux)
-        {
-            GaugeLights.Configure(light, LightStyle.NoGlow);
-            light.Lux = lux / 2;
+            light.FalloffRate = PointFalloffRate;
         }
 
         /// <summary>Shines a light at a place, which is from the light's own object.</summary>
@@ -290,28 +287,19 @@ namespace OniTrueDarkness
             int count = Math.Max(1, tiles.Length);
             // Each of two tiles gets as much again as half of what the other is given.
             int lux = count > 1 ? LightStyle.VeryDim * 2 / 3 : LightStyle.VeryDim;
-            // Two lights to a tile: one that spreads, and one for the tile itself.
-            while (spread.Count < count * 2)
+            while (spread.Count < count)
             {
                 spread.Add(GaugeLights.CreateLight(transform));
             }
 
-            for (int i = 0; i < count * 2; i++)
+            for (int i = 0; i < count; i++)
             {
                 if (!spread[i].enabled)
                 {
-                    int full = halved ? lux / 2 : lux;
-                    if (i % 2 == 0)
-                    {
-                        AsSpread(spread[i], full);
-                    }
-                    else
-                    {
-                        AsCore(spread[i], full);
-                    }
+                    AsSpread(spread[i], halved ? lux / 2 : lux);
                 }
 
-                Shine(spread[i], tiles.Length > 0 ? OnArt(tiles[i / 2]) : Resting(on, place));
+                Shine(spread[i], tiles.Length > 0 ? OnArt(tiles[i]) : Resting(on, place));
             }
         }
 
@@ -359,6 +347,25 @@ namespace OniTrueDarkness
             float scale = (colour.grayscale + taken) / own.grayscale;
             return new Color(
                 own.r * scale - taken, own.g * scale - taken, own.b * scale - taken, colour.a);
+        }
+    }
+
+    #endregion
+
+    #region Falloff of a point lamp
+
+    // The game divides a light's lux by round(falloffRate * max(distance, 1)), which gives a light's
+    // own tile no more than the tiles beside it. A point lamp's own tile is given its full lux.
+    [HarmonyPatch(typeof(LightGridManager.LightGridEmitter), "ComputeFalloff")]
+    public static class LightGridEmitter_ComputeFalloff_Patch
+    {
+        public static void Postfix(
+            int cell, LightGridManager.LightGridEmitter.State ___state, ref int __result)
+        {
+            if (cell == ___state.origin && ___state.falloffRate == StateLight.PointFalloffRate)
+            {
+                __result = 1;
+            }
         }
     }
 
