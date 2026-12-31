@@ -41,9 +41,10 @@ namespace OniTrueDarkness
         }
 
         // A bulb or indicator, as against the screens, glows and gauges that Lamp lights.
-        private static void Bulb(GameObject owner, Func<Color> colour, float across, float up)
+        private static void Bulb(
+            GameObject owner, Func<Color> colour, float across, float up, params Vector2[] tiles)
         {
-            StateLight.Add(owner, colour).Point().Pin(new Vector2(across, up));
+            StateLight.Add(owner, colour).Point(tiles).Pin(new Vector2(across, up));
         }
 
         /// <summary>
@@ -122,11 +123,14 @@ namespace OniTrueDarkness
         // The one indicator, which moves to the other side of the dome as it turns.
         private static void LightEnclosedTelescope(GameObject owner, KBatchedAnimController anim)
         {
+            // It is on the border between two rows of tiles. Its light stays on the side where it
+            // rests.
+            var tiles = new[] { new Vector2(1.41f, 3.75f), new Vector2(1.41f, 4.25f) };
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow_green"), LightStyle.Green))
-                .Point()
+                .Point(tiles)
                 .Follow("glow_green");
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow_red"), LightStyle.Red))
-                .Point()
+                .Point(tiles)
                 .Follow("glow_red");
         }
 
@@ -213,8 +217,12 @@ namespace OniTrueDarkness
         // The cyan and red diamonds of the Rover's Module.
         private static void LightRoversModule(GameObject owner, KBatchedAnimController anim)
         {
-            Bulb(owner, () => While(IsDrawn(anim, "blink", 0), LightStyle.Cyan), 0.4f, 2.1f);
-            Bulb(owner, () => While(IsDrawn(anim, "blink", 1), LightStyle.Red), 0.4f, 1.5f);
+            // The cyan one is on a corner, and the red one on the border between two columns.
+            Bulb(owner, () => While(IsDrawn(anim, "blink", 0), LightStyle.Cyan), 0.4f, 2.1f,
+                new Vector2(0.15f, 1.85f), new Vector2(0.65f, 1.85f),
+                new Vector2(0.15f, 2.35f), new Vector2(0.65f, 2.35f));
+            Bulb(owner, () => While(IsDrawn(anim, "blink", 1), LightStyle.Red), 0.4f, 1.5f,
+                new Vector2(0.15f, 1.5f), new Vector2(0.65f, 1.5f));
         }
 
         // The lens, which moves from one side to the other as the dish turns.

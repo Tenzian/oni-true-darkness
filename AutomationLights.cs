@@ -184,7 +184,7 @@ namespace OniTrueDarkness
             }
 
             StateLight.Add(__instance.gameObject, TipColour)
-                .Point(new Vector2(0f, 4.3f))
+                .Point(new Vector2(-0.25f, 4.3f), new Vector2(0.25f, 4.3f))
                 .Follow("light_blink");
         }
     }

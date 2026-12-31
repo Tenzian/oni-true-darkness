@@ -452,6 +452,22 @@ namespace OniTrueDarkness
             // signal with a second gauge, which has no light while the signal is off.
             if (meter_animation.StartsWith("logicmeter"))
             {
+                // The Refrigerator's signal lamp is on the border between its two tiles.
+                if (building_controller.PrefabID() == RefrigeratorConfig.ID)
+                {
+                    KBatchedAnimController signal = __instance.meterController;
+                    StateLight.Add(building_controller.gameObject, () =>
+                        {
+                            signal.GetSymbolLocalTransform("light", out bool drawn);
+                            return drawn && signal.GetPositionPercent() > 0f
+                                ? LightStyle.Green
+                                : Color.clear;
+                        })
+                        .Point(new Vector2(0.14f, 1.75f), new Vector2(0.14f, 2.25f))
+                        .Pin(new Vector2(0.14f, 1.95f));
+                    return;
+                }
+
                 var indicator = building_controller.gameObject.AddOrGet<GaugeLights>();
                 foreach (string symbol in IndicatorSymbols)
                 {

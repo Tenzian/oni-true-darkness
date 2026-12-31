@@ -46,6 +46,19 @@ namespace OniTrueDarkness
                 return;
             }
 
+            // The Liquid Pump's lamp is on the border between its two rows of tiles.
+            if (__instance.PrefabID() == LiquidPumpConfig.ID)
+            {
+                StateLight.Add(__instance.gameObject, () =>
+                    {
+                        anim.GetSymbolLocalTransform("lamp_bloom", out bool drawn);
+                        return drawn ? LightStyle.Yellow : Color.clear;
+                    })
+                    .Point(new Vector2(-0.4f, 0.75f), new Vector2(-0.4f, 1.25f))
+                    .Follow("lamp_bloom");
+                return;
+            }
+
             var lights = __instance.gameObject.AddOrGet<GaugeLights>();
             lights.Add(anim, "lamp_bloom", level => LightStyle.Yellow, point: true);
             lights.Add(anim, "blue_bloom", level => LightStyle.Blue, point: true);
@@ -256,8 +269,8 @@ namespace OniTrueDarkness
         private static readonly Vector2 DehydratorBaseLamps = new Vector2(-0.05f, 0.45f);
 
         // The point lamps of each building, and the animations in which each is lit. A lamp has a
-        // tile, or two if it is drawn across two. Places are in tiles from the origin of the art,
-        // which others need not share.
+        // tile, or two on a border, or four on a corner. Places are in tiles from the origin of the
+        // art, which others need not share.
         private static readonly Dictionary<string, (Color Colour, string[] LitIn, Vector2[] Tiles)[]>
             PointLamps = new Dictionary<string, (Color, string[], Vector2[])[]>
             {
@@ -321,7 +334,7 @@ namespace OniTrueDarkness
                     (LightStyle.Red, new[] { "working_loop" }, At(1.03f, 0.7f)) } },
                 // The spotlight of the Aquatic Shearing Station.
                 { UnderwaterShearingStationConfig.ID, new[] {
-                    (LightStyle.White, new[] { "working_loop" }, At(-0.7f, 1.6f)) } },
+                    (LightStyle.White, new[] { "working_loop" }, At(-0.7f, 2.2f)) } },
                 // The Power Shutoff's dome.
                 { LogicPowerRelayConfig.ID, new[] {
                     (LightStyle.Green, new[] { "on_pre", "on" }, At(0f, 0.66f)) } },
@@ -354,7 +367,8 @@ namespace OniTrueDarkness
                     (LightStyle.Yellow, Powered, At(2.75f, 2.32f)) } },
                 // The status lamps on the side of the Uranium Centrifuge.
                 { UraniumCentrifugeConfig.ID, new[] {
-                    (LightStyle.Green, Powered, At(1.45f, 2f)) } },
+                    (LightStyle.Green, Powered,
+                        At(1.2f, 1.75f, 1.7f, 1.75f, 1.2f, 2.25f, 1.7f, 2.25f)) } },
             };
 
         // The diffuse glows of each building, with a light for each tile that each reaches.
@@ -591,9 +605,11 @@ namespace OniTrueDarkness
                 return glowing ? LightStyle.Yellow : Color.clear;
             }
 
-            // Its light stays in the two tiles that the bulb rides between.
+            // Its light stays in the four tiles that the bulb rides among: it is on the border
+            // between two columns, and goes from one row to the next.
             StateLight.Add(__instance.gameObject, BulbColour)
-                .Point(new Vector2(0.97f, 1.5f), new Vector2(0.97f, 2.5f))
+                .Point(BuildingComplete_OnSpawn_Patch.At(
+                    0.72f, 1.5f, 1.22f, 1.5f, 0.72f, 2.5f, 1.22f, 2.5f))
                 .Follow("light_bloom");
         }
     }
@@ -653,7 +669,10 @@ namespace OniTrueDarkness
             StateLight.Add(station, () => InUse(LightStyle.Yellow)).Pin(new Vector2(-1.05f, 2.65f));
             StateLight.Add(station, () => InUse(LightStyle.Green)).Pin(new Vector2(0.6f, 1.5f));
             // The ready lamp is on the white tank.
-            StateLight.Add(station, ReadyColour).TakeAway().Point().Pin(new Vector2(0.45f, 2.3f));
+            StateLight.Add(station, ReadyColour)
+                .TakeAway()
+                .Point(new Vector2(0.2f, 2.3f), new Vector2(0.7f, 2.3f))
+                .Pin(new Vector2(0.45f, 2.3f));
         }
     }
 
@@ -761,7 +780,7 @@ namespace OniTrueDarkness
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_SpriteLamp_Patch
     {
-        // A point lamp has a tile, or two if it is drawn across two.
+        // A point lamp has a tile, or two on a border, or four on a corner.
         private static readonly Dictionary<string, (string Sprite, Color Colour, Vector2[] Tiles)[]>
             PointLamps = new Dictionary<string, (string, Color, Vector2[])[]>
             {
@@ -783,10 +802,11 @@ namespace OniTrueDarkness
                     ("light_bloom", LightStyle.Yellow, At(-0.65f, 0.9f)) } },
                 // The dome on top of the Conveyor Loader.
                 { SolidConduitInboxConfig.ID, new[] {
-                    ("light_bloom", LightStyle.Yellow, At(0f, 1.9f)) } },
+                    ("light_bloom", LightStyle.Yellow, At(0f, 1.75f, 0f, 2.25f)) } },
                 // The lamp on the Conveyor Filter.
                 { SolidFilterConfig.ID, new[] {
-                    ("light_bloom", LightStyle.Yellow, At(0.4f, 0.85f)) } },
+                    ("light_bloom", LightStyle.Yellow,
+                        At(0.25f, 0.75f, 0.75f, 0.75f, 0.25f, 1.25f, 0.75f, 1.25f)) } },
                 // The Data Miner's lamp.
                 { DataMinerConfig.ID, new[] {
                     ("lamp", LightStyle.Yellow, At(-0.77f, 2.1f)) } },
@@ -955,7 +975,9 @@ namespace OniTrueDarkness
             }
 
             lamp.Pin(new Vector2(0.1f, 2.57f));
-            StateLight.Add(station, () => LightStyle.Yellow).Point().Pin(new Vector2(0.45f, 1.9f));
+            StateLight.Add(station, () => LightStyle.Yellow)
+                .Point(new Vector2(0.2f, 1.9f), new Vector2(0.7f, 1.9f))
+                .Pin(new Vector2(0.45f, 1.9f));
             StateLight.Add(station, () => LightStyle.Orange).Pin(new Vector2(1f, 1.25f));
 
             Color SparkColour()
@@ -1129,11 +1151,22 @@ namespace OniTrueDarkness
     }
 
     // A tuned up generator carries a gadget with a blue lamp, which is hidden otherwise. The lamp
-    // rides the generator's moving parts: its rays go with it, while its light stays put. Tended
-    // farm plants have no gadget, and nor does the art of the Tidal Turbine.
+    // rides the generator's moving parts: its rays go with it, while its light stays put, where the
+    // lamp is at rest. Tended farm plants have no gadget, and nor does the art of the Tidal
+    // Turbine.
     [HarmonyPatch(typeof(Tinkerable), "OnSpawn")]
     public static class Tinkerable_OnSpawn_Patch
     {
+        // The tiles of the bulbs that are on a border between two.
+        private static readonly Dictionary<string, Vector2[]> Astride =
+            new Dictionary<string, Vector2[]>
+            {
+                { WoodGasGeneratorConfig.ID,
+                    BuildingComplete_OnSpawn_Patch.At(-0.25f, 2.73f, 0.25f, 2.73f) },
+                { PeatGeneratorConfig.ID,
+                    BuildingComplete_OnSpawn_Patch.At(1.04f, 1.75f, 1.04f, 2.25f) },
+            };
+
         public static void Postfix(Tinkerable __instance)
         {
             if (__instance.boostSymbolNames == null)
@@ -1143,9 +1176,7 @@ namespace OniTrueDarkness
 
             var anim = __instance.GetComponent<KBatchedAnimController>();
             KAnim.Anim rest = anim.GetAnim("on");
-            if (rest == null || !GaugeLights.TryGetExtent(anim, "blue_light_bloom",
-                anim.GetTransformMatrix(), rest.firstFrameIdx, out Vector2 min, out Vector2 max)
-                || !TryGetBulb(anim, rest.firstFrameIdx, out Vector3 resting))
+            if (rest == null || !TryGetBulb(anim, rest.firstFrameIdx, out Vector2 resting))
             {
                 return;
             }
@@ -1156,24 +1187,35 @@ namespace OniTrueDarkness
                 return effects.HasEffect(__instance.addedEffect) ? LightStyle.Cyan : Color.clear;
             }
 
-            Vector2 place = (min + max) / 2f - (Vector2)__instance.transform.GetPosition();
+            if (!Astride.TryGetValue(__instance.PrefabID().Name, out Vector2[] lit))
+            {
+                lit = new[] { resting };
+            }
+
+            Vector3 InWorld(Vector2 art)
+            {
+                // The art is in units of 200 to a tile, with down positive.
+                return ((Matrix4x4)anim.GetTransformMatrix())
+                    .MultiplyPoint(new Vector3(art.x, -art.y) * 200f);
+            }
+
             StateLight.Add(__instance.gameObject, Colour)
-                .Point()
-                .Track(() => TryGetBulb(anim, anim.GetCurrentFrameIndex(), out Vector3 bulb)
-                    ? bulb
-                    : resting)
-                .SetPlaces(place, place);
+                .Point(lit)
+                .Track(() => InWorld(
+                    TryGetBulb(anim, anim.GetCurrentFrameIndex(), out Vector2 bulb)
+                        ? bulb
+                        : resting));
         }
 
         /// <summary>
-        /// Where the gadget's bulb is in the world. The lamp's bloom is one sprite, of the bulb on
-        /// top of the gadget and a strip along its foot, so the sprite's middle is on neither. Some
-        /// generators carry the gadget on its side or upside down.
+        /// Where the gadget's bulb is, in tiles from the origin of the art. The lamp's bloom is one
+        /// sprite, of the bulb on top of the gadget and a strip along its foot, so the sprite's
+        /// middle is on neither. Some generators carry the gadget on its side or upside down.
         /// </summary>
         private static bool TryGetBulb(
-            KBatchedAnimController anim, int frameIndex, out Vector3 bulb)
+            KBatchedAnimController anim, int frameIndex, out Vector2 bulb)
         {
-            bulb = Vector3.zero;
+            bulb = Vector2.zero;
             KBatchGroupData data = anim.GetBatch()?.group.data;
             if (data == null || !data.TryGetFrame(frameIndex, out KAnim.Anim.Frame frame))
             {
@@ -1193,8 +1235,8 @@ namespace OniTrueDarkness
                 Vector2 point = (sprite.bboxMin + sprite.bboxMax) / 2f;
                 // The art has down as positive.
                 point.y -= (sprite.bboxMax.y - sprite.bboxMin.y) * 0.28f;
-                bulb = ((Matrix4x4)anim.GetTransformMatrix() * (Matrix4x4)element.transform)
-                    .MultiplyPoint(point);
+                Vector3 art = ((Matrix4x4)element.transform).MultiplyPoint(point);
+                bulb = new Vector2(art.x, -art.y) / 200f;
                 return true;
             }
 

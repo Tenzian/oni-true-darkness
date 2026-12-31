@@ -85,17 +85,20 @@ namespace OniTrueDarkness
         /// The rule for the light: a lamp within a tile gives 450 lux there, 225 in the four tiles
         /// beside it, and 112 on the diagonals and two tiles out. A lamp whose art falls on the
         /// border between two tiles is given both: each then has 450, the tiles beside the pair
-        /// 225, and those further out 75. A halved lamp gives half of each.
+        /// 225, and those further out 75. One on a corner is given all four: each then has 450,
+        /// the tiles beside them 200, and those further out 50. A halved lamp gives half of each.
         /// </para>
         /// </summary>
         /// <param name="litTiles">
-        /// Points in the tiles to light, as for Pin: two for a lamp drawn across two. Without any,
-        /// the light stays at the lamp's usual place, or where it was first lit.
+        /// Points in the tiles to light, as for Pin: two for a lamp on a border, or four for one on
+        /// a corner. Without any, the light stays at the lamp's usual place, or where it was first
+        /// lit.
         /// </param>
         public StateLight Point(params Vector2[] litTiles)
         {
             point = true;
             tiles = litTiles;
+            anim = GetComponent<KBatchedAnimController>();
             return this;
         }
 
@@ -291,8 +294,11 @@ namespace OniTrueDarkness
         private void LightTiles(bool on, Vector2 place)
         {
             int count = Math.Max(1, tiles.Length);
-            // Each of two tiles gets as much again as half of what the other is given.
-            int lux = count > 1 ? LightStyle.VeryDim * 2 / 3 : LightStyle.VeryDim;
+            // A tile gets half as much again from a lit tile beside it, and a quarter from one
+            // across a corner, so each of two or four tiles is given less to come to the same.
+            int lux = count == 4 ? LightStyle.VeryDim * 4 / 9
+                : count == 2 ? LightStyle.VeryDim * 2 / 3
+                : LightStyle.VeryDim;
             while (spread.Count < count)
             {
                 spread.Add(GaugeLights.CreateLight(transform));

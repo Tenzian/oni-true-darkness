@@ -32,7 +32,17 @@ namespace OniTrueDarkness
             // The box with the lamp or screen is at the bottom of the spinner.
             Vector2 origin = __instance.transform.GetPosition();
             var box = new Vector2((min.x + max.x) / 2f - origin.x, min.y + 0.35f - origin.y);
-            StateLight light = StateLight.Add(__instance.gameObject, Colour).Point();
+
+            // A gas vent's box is on the border between two tiles, side by side.
+            var tiles = new Vector2[0];
+            float across = origin.x + box.x;
+            if (Mathf.Abs(across - Mathf.Round(across)) < 0.15f)
+            {
+                Vector2 art = box - (Vector2)anim.Offset;
+                tiles = new[] { art + new Vector2(-0.25f, 0f), art + new Vector2(0.25f, 0f) };
+            }
+
+            StateLight light = StateLight.Add(__instance.gameObject, Colour).Point(tiles);
             light.SetPlaces(box, box);
             light.Follow(__instance.meterTrackerSymbol, above: 0.35f - (max.y - min.y) / 2f);
         }
@@ -140,8 +150,10 @@ namespace OniTrueDarkness
             // Null for a lamp that is always lit.
             public Func<KBatchedAnimController, bool> Lit;
             public bool Halved;
-            // Whether it is a bulb, rather than a jar, beam or panel.
+            // Whether it is a bulb, rather than a jar, beam or panel, and the tiles of a bulb that
+            // is on a border.
             public bool Point;
+            public Vector2[] Tiles = new Vector2[0];
         }
 
         private static readonly Dictionary<string, Lamp[]> Lamps = new Dictionary<string, Lamp[]>
@@ -204,7 +216,7 @@ namespace OniTrueDarkness
 
                 if (lamp.Point)
                 {
-                    light.Point();
+                    light.Point(lamp.Tiles);
                 }
 
                 light.Pin(lamp.Place);
@@ -223,10 +235,11 @@ namespace OniTrueDarkness
 
         private static Lamp Bulb(
             float across, float up, Color colour, Func<KBatchedAnimController, bool> lit = null,
-            bool halved = false)
+            bool halved = false, Vector2[] tiles = null)
         {
             Lamp lamp = At(across, up, colour, lit, halved);
             lamp.Point = true;
+            lamp.Tiles = tiles ?? lamp.Tiles;
             return lamp;
         }
 
@@ -250,7 +263,8 @@ namespace OniTrueDarkness
         {
             return new[]
             {
-                Bulb(-0.6f, 2.65f, LightStyle.Red, Drawing("signal_jammed_fx")),
+                Bulb(-0.6f, 2.65f, LightStyle.Red, Drawing("signal_jammed_fx"),
+                    tiles: new[] { new Vector2(-0.85f, 2.65f), new Vector2(-0.35f, 2.65f) }),
                 At(0f, 1.9f, LightStyle.Yellow, Drawing("fx_beam")),
                 Bulb(0.75f, 2.7f, LightStyle.Green, Drawing("signal_go_fx")),
             };
