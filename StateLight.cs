@@ -59,6 +59,31 @@ namespace OniTrueDarkness
             return state;
         }
 
+        /// <summary>
+        /// Adds a lamp with rays. Its light is very dim, stays in one tile and spreads to those
+        /// about it, which get a half and then a quarter as much. Its rays and colour, which give
+        /// no light, follow the lamp as the art moves it.
+        /// </summary>
+        /// <param name="colour">Color.clear leaves it unlit.</param>
+        /// <param name="tile">A point in the tile to light, as for Pin.</param>
+        /// <param name="sprite">The sprite of the lamp.</param>
+        public static void AddRayed(
+            GameObject owner, Func<Color> colour, Vector2 tile, string sprite)
+        {
+            Add(owner, () => colour() == Color.clear ? Color.clear : LightStyle.NoGlow)
+                .Restyle(light => Spread(light, LightStyle.VeryDim))
+                .Pin(tile);
+
+            StateLight rays = Add(owner, colour).Restyle(light =>
+            {
+                Spread(light, 0);
+                light.drawOverlay = true;
+                light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
+            });
+            rays.Pin(tile);
+            rays.Follow(sprite);
+        }
+
         /// <summary>For a light in a cluster, to be given half the brightness.</summary>
         /// <param name="strengthToo">Halves the colour strength as well.</param>
         public StateLight Halve(bool strengthToo = false)
@@ -90,21 +115,6 @@ namespace OniTrueDarkness
         {
             restyle = change;
             return this;
-        }
-
-        /// <summary>
-        /// For a lamp: rays mark where it is, so its glow can spread over the tiles about it, which
-        /// get a half and then a quarter of its own light.
-        /// </summary>
-        public StateLight Rays()
-        {
-            return Restyle(light =>
-            {
-                light.Range = 2f;
-                light.FalloffRate = 2f;
-                light.drawOverlay = true;
-                light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
-            });
         }
 
         /// <summary>For an object with separate lamps for on and off.</summary>
@@ -221,6 +231,13 @@ namespace OniTrueDarkness
             {
                 lamp.FullRefresh();
             }
+        }
+
+        private static void Spread(Light2D light, int lux)
+        {
+            light.Lux = lux;
+            light.Range = 2f;
+            light.FalloffRate = 2f;
         }
 
         // Red and blue count for so little towards brightness that taking much away adds enough of

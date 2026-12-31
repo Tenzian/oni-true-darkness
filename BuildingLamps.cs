@@ -215,18 +215,6 @@ namespace OniTrueDarkness
         // and colour strength, or it hides them.
         private static readonly Vector2 DehydratorBaseLamps = new Vector2(-0.05f, 0.45f);
 
-        // The Gleaner's lamp is drawn across two tiles. This is the upper one, which with the spread
-        // of the lamp below it gets as much light as that does.
-        private static readonly Vector2 GleanerLampTop = new Vector2(-0.5f, 3.1f);
-
-        // Buildings whose lamps have rays.
-        internal static readonly HashSet<string> Rayed = new HashSet<string>
-        {
-            DataMinerConfig.ID,
-            MilkFatSeparatorConfig.ID,
-            SolidFilterConfig.ID,
-        };
-
         // What each building lights, in which animations, and with a light for each tile that it
         // reaches. Places are in tiles from the origin of the art, which others need not share.
         private static readonly Dictionary<string, (Color Colour, string[] LitIn, Vector2[] Places)[]>
@@ -261,10 +249,6 @@ namespace OniTrueDarkness
                     (LightStyle.Yellow, Powered, At(0.98f, 2.8f)) } },
                 { DiamondPressConfig.ID, new[] {
                     (LightStyle.Green, Powered, At(0f, 2.5f)) } },
-                // The Gleaner's lamp, which calls for it to be emptied.
-                { MilkFatSeparatorConfig.ID, new[] {
-                    (LightStyle.Green, new[] { "ready", "working_pre", "working_loop" },
-                        new[] { new Vector2(-0.5f, 2.9f), GleanerLampTop }) } },
                 // The Emulsifier's lamp.
                 { ChemicalRefineryConfig.ID, new[] {
                     (LightStyle.Yellow, new[] { "on", "working_pre", "working_loop" },
@@ -387,9 +371,6 @@ namespace OniTrueDarkness
                     (LightStyle.Orange,
                         new[] { "boiling_pre", "boiling_loop", "boiling_pst" },
                         At(0.15f, 0.3f)) } },
-                // The Data Miner's lamp.
-                { DataMinerConfig.ID, new[] {
-                    (LightStyle.Yellow, Powered, At(-0.77f, 1.95f)) } },
                 // The Power Control Station's lamp, green while it can be used and red while not.
                 // It is between two tiles.
                 { PowerControlStationConfig.ID, new[] {
@@ -486,14 +467,6 @@ namespace OniTrueDarkness
                     {
                         light.Halve(strengthToo: true);
                     }
-                    else if (place == GleanerLampTop)
-                    {
-                        light.Halve();
-                    }
-                    else if (Rayed.Contains(__instance.PrefabID().Name))
-                    {
-                        light.Rays();
-                    }
                     else if (Halved.Contains(__instance.PrefabID().Name))
                     {
                         light.Halve();
@@ -512,6 +485,51 @@ namespace OniTrueDarkness
             return Enumerable.Range(0, pairs.Length / 2)
                 .Select(i => new Vector2(pairs[2 * i], pairs[2 * i + 1]))
                 .ToArray();
+        }
+    }
+
+    // Lamps with rays, on trial: the Data Miner's, the Conveyor Filter's, and the Gleaner's, which
+    // calls for it to be emptied. Each is lit while the art draws it on a building that is not off.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_RayedLamp_Patch
+    {
+        // Each lamp's sprite and colour, and a point in the tile that it lights.
+        private static readonly Dictionary<string, (string Sprite, Color Colour, Vector2 Tile)>
+            Lamps = new Dictionary<string, (string, Color, Vector2)>
+            {
+                { DataMinerConfig.ID, ("lamp", LightStyle.Yellow, new Vector2(-0.77f, 2.1f)) },
+                { MilkFatSeparatorConfig.ID,
+                    ("glow", LightStyle.Green, new Vector2(-0.5f, 2.9f)) },
+                { SolidFilterConfig.ID,
+                    ("light_bloom", LightStyle.Yellow, new Vector2(0.4f, 0.85f)) },
+            };
+
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (!Lamps.TryGetValue(__instance.PrefabID().Name, out var lamp))
+            {
+                return;
+            }
+
+            var anim = __instance.GetComponent<KBatchedAnimController>();
+
+            Color LampColour()
+            {
+                anim.GetSymbolLocalTransform(lamp.Sprite, out bool drawn);
+                return drawn && anim.currentAnim != "off" ? lamp.Colour : Color.clear;
+            }
+
+            StateLight.AddRayed(__instance.gameObject, LampColour, lamp.Tile, lamp.Sprite);
+
+            // The Gleaner's lamp is drawn across two tiles. The upper one has half from the spread
+            // of the lamp below it, and is given the other half here.
+            if (__instance.PrefabID() == MilkFatSeparatorConfig.ID)
+            {
+                StateLight.Add(__instance.gameObject,
+                        () => LampColour() == Color.clear ? Color.clear : LightStyle.NoGlow)
+                    .Restyle(light => light.Lux = LightStyle.VeryDim / 2)
+                    .Pin(new Vector2(-0.5f, 3.1f));
+            }
         }
     }
 
@@ -742,9 +760,6 @@ namespace OniTrueDarkness
                 // The dome on top of the Conveyor Loader.
                 { SolidConduitInboxConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow, At(0f, 1.9f)) } },
-                // The lamp on the Conveyor Filter.
-                { SolidFilterConfig.ID, new[] {
-                    ("light_bloom", LightStyle.Yellow, At(0.4f, 0.85f)) } },
                 // The panel on the base of the Auto-Miner.
                 { AutoMinerConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow, At(-0.73f, 0.46f)) } },
@@ -811,11 +826,6 @@ namespace OniTrueDarkness
                     if (__instance.PrefabID() == LogicInterasteroidSenderConfig.ID)
                     {
                         light.TakeAway();
-                    }
-
-                    if (BuildingComplete_OnSpawn_Patch.Rayed.Contains(__instance.PrefabID().Name))
-                    {
-                        light.Rays();
                     }
 
                     light.Pin(place);
