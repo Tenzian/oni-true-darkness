@@ -133,6 +133,9 @@ namespace OniTrueDarkness
             // that is on a border.
             public bool Point;
             public Vector2[] Tiles = new Vector2[0];
+            // For a lamp that the art moves, the sprite its rays go with, and how far the lamp is
+            // to the right of and above the middle of that sprite.
+            public (string Symbol, float Aside, float Above)? Follows;
         }
 
         private static readonly Dictionary<string, Lamp[]> Lamps = new Dictionary<string, Lamp[]>
@@ -176,6 +179,17 @@ namespace OniTrueDarkness
                     At(-1.5f, 1.3f, LightStyle.Pink, InUse, halved: true),
                     At(-0.5f, 1.3f, LightStyle.Pink, InUse, halved: true),
                 } },
+            // The Geothermal Heat Pump's beacon and pressure gauge, dark until it is repaired. The
+            // gauge has its colours painted, and the thermometer is a red liquid one.
+            { "gravitas_geoplant_kanim", new[]
+                {
+                    Beacon(),
+                    At(-0.8f, 0.5f, LightStyle.NoGlow, SwitchedOn),
+                    At(0f, 0.5f, LightStyle.NoGlow, SwitchedOn),
+                    At(0.85f, 0.5f, LightStyle.NoGlow, SwitchedOn),
+                } },
+            // The painted gauge of a Geo Vent, once the vent is unblocked.
+            { "gravitas_geospout_kanim", new[] { At(0.94f, 2.46f, LightStyle.NoGlow, Unblocked) } },
         };
 
         public static void Postfix(KBatchedAnimController __instance)
@@ -202,6 +216,10 @@ namespace OniTrueDarkness
                 }
 
                 light.Pin(lamp.Place);
+                if (lamp.Follows is (string symbol, float aside, float above))
+                {
+                    light.Follow(symbol, aside, above);
+                }
             }
         }
 
@@ -225,6 +243,15 @@ namespace OniTrueDarkness
             return lamp;
         }
 
+        // On the top of the Geothermal Heat Pump's dome, which rides up and down as it works.
+        private static Lamp Beacon()
+        {
+            var tile = new Vector2(0f, 8.1f);
+            Lamp lamp = Bulb(tile.x, tile.y, LightStyle.Violet, SwitchedOn, new[] { tile });
+            lamp.Follows = ("top", 0.51f, 1.95f);
+            return lamp;
+        }
+
         private static Func<KBatchedAnimController, bool> Drawing(string symbol)
         {
             return anim => anim.Draws(symbol);
@@ -234,6 +261,16 @@ namespace OniTrueDarkness
         {
             return anim.currentAnim == "working_pre" || anim.currentAnim == "working_loop"
                 || anim.currentAnim == "working_pst";
+        }
+
+        private static bool SwitchedOn(KBatchedAnimController anim)
+        {
+            return anim.currentAnim != "off";
+        }
+
+        private static bool Unblocked(KBatchedAnimController anim)
+        {
+            return SwitchedOn(anim) && anim.currentAnim != "pooped";
         }
 
         // Red with a yellow beam while it waits, and green while it is being studied.

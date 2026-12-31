@@ -436,6 +436,19 @@ namespace OniTrueDarkness
                     Diffuse("screen_light", LightStyle.Green, At(1.05f, 2.6f, 1.05f, 3.5f)) } },
                 #endregion
 
+                #region Not in a build menu
+                // The two crystals of the Anti Entropy Thermo-Nullifier, which the game pulses a
+                // glow around while it runs.
+                { MassiveHeatSinkConfig.ID, new[] {
+                    Diffuse(LightStyle.Magenta, Working,
+                        At(-1.54f, 1.65f, -1.54f, 2.2f, 1.48f, 1.65f, 1.48f, 2.2f)) } },
+                // The crystal of the Temporal Tear Opener, which glows once it can take radbolts.
+                { TemporalTearOpenerConfig.ID, new[] {
+                    Diffuse(LightStyle.Magenta,
+                        new[] { "inert", "working_pre", "working_loop", "working_pst" },
+                        At(-0.7f, 1.7f, 0f, 1.7f, 0.7f, 1.7f)) } },
+                #endregion
+
                 #region Airlock Door mod
                 // Peter Han's Airlock Door and its insulated version.
                 { "PAirlockDoor", AirlockLamps },
