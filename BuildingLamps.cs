@@ -65,14 +65,54 @@ namespace OniTrueDarkness
         }
     }
 
-    // The Conveyor Shutoff shows an arrow while it is on, which turns into a red stop sign while it
-    // holds something back. Its two domes light up too, and are left to the art: lights on them as
-    // well are too bright.
+    // The Conveyor Shutoff's art has an animation with a red stop sign that the game never plays:
+    // one held shut by automation looks as dark as one with no power. This plays it for the former.
+    // As the game treats a shutoff with no automation wire as held shut, that shows the sign too.
+    public sealed class ShutoffSign : KMonoBehaviour, IRenderEveryTick
+    {
+        private KBatchedAnimController anim;
+        private BuildingEnabledButton button;
+        private Operational operational;
+        private EnergyConsumer power;
+
+        protected override void OnSpawn()
+        {
+            base.OnSpawn();
+            anim = GetComponent<KBatchedAnimController>();
+            button = GetComponent<BuildingEnabledButton>();
+            operational = GetComponent<Operational>();
+            power = GetComponent<EnergyConsumer>();
+        }
+
+        // Watched rather than set on an event, as the game plays the one animation for off for
+        // every reason, and nothing says when only the reason changes.
+        public void RenderEveryTick(float dt)
+        {
+            if (anim.currentAnim != "off" && anim.currentAnim != "off_flow")
+            {
+                return;
+            }
+
+            bool held = power.IsPowered && (button == null || button.IsEnabled)
+                && !operational.GetFlag(LogicOperationalController.LogicOperationalFlag);
+            string wanted = held ? "off_flow" : "off";
+            if (anim.currentAnim != wanted)
+            {
+                // Played once, it shudders and then stays on its last frame.
+                anim.Play(wanted);
+            }
+        }
+    }
+
+    // The Conveyor Shutoff shows a green arrow while it is on, and a red stop sign while it is held
+    // shut. Its two domes light up with the arrow, and are left to the art: lights on them as well
+    // are too bright.
     [HarmonyPatch(typeof(SolidLogicValve), "OnSpawn")]
     public static class SolidLogicValve_OnSpawn_Patch
     {
         public static void Postfix(SolidLogicValve __instance)
         {
+            __instance.gameObject.AddOrGet<ShutoffSign>();
             var anim = __instance.GetComponent<KBatchedAnimController>();
             bool IsSignShown(bool stop)
             {
