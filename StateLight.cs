@@ -70,10 +70,10 @@ namespace OniTrueDarkness
         }
 
         /// <summary>
-        /// For a bulb or indicator lamp. It has rays of its own colour, and its light is very dim and spreads to the
-        /// tiles about it, which get a half and then a quarter as much. The rays and colour, which
-        /// give no light, stay on the lamp as the art moves it, while the light stays put. A lamp
-        /// that takes colour away has no rays.
+        /// For a bulb or indicator lamp. It has rays of its own colour, and its light is very dim
+        /// and spreads to the tiles about it, which get a half and then a quarter as much. The rays
+        /// and colour, which give no light, stay on the lamp as the art moves it, while the light
+        /// stays put. A lamp that takes colour away has no rays.
         /// </summary>
         /// <param name="litTiles">
         /// Points in the tiles to light, as for Pin: two for a lamp drawn across two. Without any,
@@ -258,6 +258,16 @@ namespace OniTrueDarkness
             light.FalloffRate = 2f;
         }
 
+        /// <summary>
+        /// Lights the lamp's own tile with the rest of its lux. The game gives a light that spreads
+        /// only half there, as much as it gives the tiles beside.
+        /// </summary>
+        public static void AsCore(Light2D light, int lux)
+        {
+            GaugeLights.Configure(light, LightStyle.NoGlow);
+            light.Lux = lux / 2;
+        }
+
         /// <summary>Shines a light at a place, which is from the light's own object.</summary>
         public static void Shine(Light2D light, Vector2 place)
         {
@@ -280,19 +290,28 @@ namespace OniTrueDarkness
             int count = Math.Max(1, tiles.Length);
             // Each of two tiles gets as much again as half of what the other is given.
             int lux = count > 1 ? LightStyle.VeryDim * 2 / 3 : LightStyle.VeryDim;
-            while (spread.Count < count)
+            // Two lights to a tile: one that spreads, and one for the tile itself.
+            while (spread.Count < count * 2)
             {
                 spread.Add(GaugeLights.CreateLight(transform));
             }
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count * 2; i++)
             {
                 if (!spread[i].enabled)
                 {
-                    AsSpread(spread[i], halved ? lux / 2 : lux);
+                    int full = halved ? lux / 2 : lux;
+                    if (i % 2 == 0)
+                    {
+                        AsSpread(spread[i], full);
+                    }
+                    else
+                    {
+                        AsCore(spread[i], full);
+                    }
                 }
 
-                Shine(spread[i], tiles.Length > 0 ? OnArt(tiles[i]) : Resting(on, place));
+                Shine(spread[i], tiles.Length > 0 ? OnArt(tiles[i / 2]) : Resting(on, place));
             }
         }
 
