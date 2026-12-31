@@ -76,8 +76,10 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             bool IsSignShown(bool stop)
             {
+                // The animation for off holds the sign with no picture, which the game still
+                // reports as drawn.
                 anim.GetSymbolLocalTransform("stop_symbol", out bool drawn);
-                return drawn && (anim.currentAnim == "off_flow") == stop;
+                return drawn && anim.currentAnim != "off" && (anim.currentAnim == "off_flow") == stop;
             }
 
             // The sign is midway between the two tiles, so both are lit.
