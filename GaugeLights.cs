@@ -376,9 +376,9 @@ namespace OniTrueDarkness
                 { (MorbRoverMakerConfig.ID, "meter_germs"), ("meter_germs_fill", LightStyle.Green) },
                 { (MorbRoverMakerConfig.ID, "meter_robot"), ("meter_robot_fill", LightStyle.Blue) },
                 // The two halves of the ring on the Jet Suit Dock.
-                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.Orange) },
+                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.NoGlow) },
                 { (JetSuitLockerConfig.ID, "meter_oxygen"),
-                    ("meter_oxygen_bloom", LightStyle.Cyan) },
+                    ("meter_oxygen_bloom", LightStyle.NoGlow) },
                 // The Printerceptor's count of interceptions.
                 { (HijackedHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Magenta) },
                 // The store of brackwax on the Transit Tube Access.
