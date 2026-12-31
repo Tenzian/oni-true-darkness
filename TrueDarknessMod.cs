@@ -39,8 +39,6 @@ namespace OniTrueDarkness
     /// </summary>
     internal static class Darkness
     {
-        private static TrueDarknessSettings settings = new TrueDarknessSettings();
-
         private static bool darkening;
         private static float fadeInStep;
         private static float fadeOutStep;
@@ -80,6 +78,7 @@ namespace OniTrueDarkness
             bool capturing = GameUtil.IsCapturingTimeLapse();
 
             InterfaceTool tool = PlayerController.Instance != null ? PlayerController.Instance.ActiveTool : null;
+            TrueDarknessSettings settings = LightStyle.Chosen;
             minimum = !capturing && tool != null && !(tool is SelectTool) ? settings.ToolMinimum / 100f : 0f;
 
             fadeInStep = capturing ? 1f : FadeStep(settings.FadeInSeconds);
@@ -98,15 +97,11 @@ namespace OniTrueDarkness
             field.SetValue(null, Delegate.CreateDelegate(field.FieldType, AccessTools.Method(typeof(Darkness), nameof(WriteFog))));
         }
 
-        public static void LoadSettings()
-        {
-            settings = POptions.ReadSettings<TrueDarknessSettings>() ?? new TrueDarknessSettings();
-        }
-
         private static float BandBrightness(int cell)
         {
             int lux = (int)(Grid.ExposedToSunlight[cell] / 255f * sunlight) + Grid.LightCount[cell];
             int sleepLimit = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT;
+            TrueDarknessSettings settings = LightStyle.Chosen;
             if (lux <= 0)
             {
                 return settings.PitchBlack / 100f;
@@ -129,7 +124,7 @@ namespace OniTrueDarkness
             {
                 return brightness;
             }
-            float share = settings.Walls / 100f;
+            float share = LightStyle.Chosen.Walls / 100f;
             for (int dy = -1; dy <= 1; dy++)
             {
                 for (int dx = -1; dx <= 1; dx++)
@@ -195,7 +190,6 @@ namespace OniTrueDarkness
     {
         internal static void Postfix(Game __instance)
         {
-            Darkness.LoadSettings();
             // Before any building spawns, as their lights are set up from these.
             LightStyle.Load();
             __instance.gameObject.AddOrGet<MagmaGlow>();

@@ -1,4 +1,3 @@
-using PeterHan.PLib.Options;
 using TUNING;
 using UnityEngine;
 
@@ -23,7 +22,6 @@ namespace OniTrueDarkness
         private Light2D light;
         private MinionResume resume;
         private StaminaMonitor.Instance stamina;
-        private TrueDarknessSettings settings;
 
         protected override void OnSpawn()
         {
@@ -36,9 +34,6 @@ namespace OniTrueDarkness
             {
                 return;
             }
-            // ReadSettings gives null until the options file has been written once.
-            settings = POptions.ReadSettings<TrueDarknessSettings>() ?? new TrueDarknessSettings();
-
             light = gameObject.AddOrGet<Light2D>();
             // Disabled first so the light does not register with the default range and lux.
             light.enabled = false;
@@ -92,10 +87,10 @@ namespace OniTrueDarkness
         private void ConfigureLight()
         {
             light.shape = LightShape.Circle;
-            light.Range = settings.HatRange;
+            light.Range = LightStyle.Chosen.HatRange;
             light.Lux = LightStyle.Lux();
             light.Color = LIGHT2D.LIGHT_ORANGE;
-            light.IntensityAnimation = settings.HatColourStrength;
+            light.IntensityAnimation = LightStyle.Chosen.HatColourStrength;
             light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
             light.drawOverlay = true;
         }
