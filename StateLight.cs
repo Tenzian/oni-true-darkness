@@ -211,7 +211,9 @@ namespace OniTrueDarkness
         // them to flood the black lines about the lamp.
         private static float Amount(Color colour)
         {
-            return colour == LightStyle.Red || colour == LightStyle.Blue ? 1.5f : 2.5f;
+            return colour == LightStyle.Red || colour == LightStyle.DimRed || colour == LightStyle.Blue
+                ? 1.5f
+                : 2.5f;
         }
 
         // The game adds its lights together, so a colour below zero takes that colour away. The

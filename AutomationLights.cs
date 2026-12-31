@@ -263,16 +263,29 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             GameObject dock = __instance.gameObject;
 
-            // The arrows and the ring are given lux with no glow, as any glow washes their colours
-            // out. An empty dock's arrows get none, as the lamp drops down beside them.
-            foreach (string arrow in new[] { "petrol_no_bloom", "oxygen_no_bloom" })
+            // The arrows are red while the docked suit has too little to be used. They are drawn red
+            // on an empty dock too, but are left dark then, as the lamp drops down beside them.
+            Color ArrowColour(bool enough, Color colour)
             {
-                StateLight.Add(dock, () => __instance.GetStoredOutfit() == null
-                        ? Color.clear
-                        : LightStyle.NoGlow)
-                    .Restyle(light => light.Lux = LightStyle.VeryDim)
-                    .Follow(arrow);
+                if (__instance.GetStoredOutfit() == null)
+                {
+                    return Color.clear;
+                }
+
+                return enough ? colour : LightStyle.Red;
             }
+
+            // Half the colour strength, but very dim rather than half the usual lux.
+            StateLight.Add(dock, () => ArrowColour(
+                    __instance.IsFuelTankAboveMinimumLevel(), LightStyle.Yellow))
+                .Halve(strengthToo: true)
+                .Restyle(light => light.Lux = LightStyle.VeryDim)
+                .Follow("petrol_no_bloom");
+            StateLight.Add(dock, () => ArrowColour(
+                    __instance.IsOxygenTankAboveMinimumLevel(), LightStyle.Cyan))
+                .Halve(strengthToo: true)
+                .Restyle(light => light.Lux = LightStyle.VeryDim)
+                .Follow("oxygen_no_bloom");
 
             // The lamp is on the line between the dock's two tiles, so it gets a light either side, as
             // does the orange of the chamber's floor, below a suit that is waiting.
@@ -309,9 +322,9 @@ namespace OniTrueDarkness
                 foreach (float above in new[] { -0.25f, 0.25f })
                 {
                     StateLight.Add(__instance.gameObject, () => anim.currentAnim != "no_suit", 0f,
-                            LightStyle.Lime, LightStyle.Red)
+                            LightStyle.Lime, LightStyle.DimRed)
                         .Halve()
-                        .TakeAway(0.4f, offShare: 0.2f)
+                        .TakeAway(0.4f, offShare: 0.1f)
                         .Pin(new Vector2(-0.07f + aside, 3.13f + above));
                 }
             }
