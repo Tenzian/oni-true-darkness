@@ -136,34 +136,37 @@ namespace OniTrueDarkness
             // Null for a lamp that is always lit.
             public Func<KBatchedAnimController, bool> Lit;
             public bool Halved;
-            // Whether it is a bulb, rather than a jar, beam or panel, and the tiles of a bulb that
-            // is on a border.
+            // Whether it is a point lamp, with rays and a light that spreads, and the tiles of one
+            // that is on a border.
             public bool Point;
             public Vector2[] Tiles = new Vector2[0];
         }
 
         private static readonly Dictionary<string, Lamp[]> Lamps = new Dictionary<string, Lamp[]>
         {
-            // The Crashed, Wrecked and Crushed Satellites.
+            // The Crashed, Wrecked and Crushed Satellites. The Crashed one's central lamp is on the
+            // border between two tiles, one above the other.
             { "satellite1_kanim", new[]
                 {
-                    Bulb(0.3f, 1.1f, LightStyle.Magenta, halved: true),
-                    Bulb(0.3f, 0.5f, LightStyle.Magenta, halved: true),
+                    Bulb(0.3f, 1f, LightStyle.Magenta,
+                        tiles: new[] { new Vector2(0.3f, 0.5f), new Vector2(0.3f, 1.5f) }),
                 } },
+            // The dish, and the lamps about the collar below it.
             { "satellite2_kanim", new[]
                 {
-                    Bulb(0.6f, 1.9f, LightStyle.Orange, halved: true),
-                    Bulb(-0.2f, 1.45f, LightStyle.Orange, halved: true),
+                    Bulb(0.6f, 1.9f, LightStyle.Orange),
+                    At(-0.2f, 1.45f, LightStyle.Orange),
                 } },
             { "satellite3_kanim", new[]
                 {
-                    // The prongs, the band of lamps around the middle, and the two on the door.
-                    Bulb(0.9f, 3.6f, LightStyle.White, halved: true),
-                    Bulb(-2.2f, 1.45f, LightStyle.White, halved: true),
-                    Bulb(-1.45f, 2.2f, LightStyle.White, halved: true),
-                    Bulb(-0.5f, 2.3f, LightStyle.White, halved: true),
-                    Bulb(0.5f, 2.25f, LightStyle.White, halved: true),
-                    Bulb(0.65f, 1.35f, LightStyle.White, halved: true),
+                    // The middle one of the three prongs.
+                    Bulb(0.95f, 3.65f, LightStyle.White),
+                    // The band of lamps around the middle, and the two on the door.
+                    At(-2.2f, 1.45f, LightStyle.White),
+                    At(-1.45f, 2.2f, LightStyle.White),
+                    At(-0.5f, 2.3f, LightStyle.White),
+                    At(0.5f, 2.25f, LightStyle.White),
+                    At(0.65f, 1.35f, LightStyle.White),
                 } },
             { "gravitas_hand_scanner_kanim", new[] { At(0f, 0.55f, LightStyle.Green) } },
             // The Research Portals of the three DLCs that have them.
@@ -221,9 +224,9 @@ namespace OniTrueDarkness
 
         private static Lamp Bulb(
             float across, float up, Color colour, Func<KBatchedAnimController, bool> lit = null,
-            bool halved = false, Vector2[] tiles = null)
+            Vector2[] tiles = null)
         {
-            Lamp lamp = At(across, up, colour, lit, halved);
+            Lamp lamp = At(across, up, colour, lit);
             lamp.Point = true;
             lamp.Tiles = tiles ?? lamp.Tiles;
             return lamp;
