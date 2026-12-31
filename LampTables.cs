@@ -286,11 +286,11 @@ namespace OniTrueDarkness
                 { SpiceGrinderConfig.ID, new Lamp[] {
                     (LightStyle.Teal, Running, At(-0.17f, 2.14f)) } },
                 // The small green and orange lamps on the Dehydrator's base, which share one light,
-                // of no colour as any colour turns both pale, and the glow over the food in its
-                // window.
+                // and the food in its window, which the art gives a glow of its own. Neither light
+                // has a colour, as any colour turns that art pale.
                 { FoodDehydratorConfig.ID, new Lamp[] {
                     (LightStyle.NoGlow, Running, At(-0.05f, 0.45f)),
-                    (LightStyle.Yellow, new[] { "working_loop" },
+                    (LightStyle.NoGlow, new[] { "working_loop" },
                         At(-0.9f, 1.6f, -0.9f, 2.3f)) } },
                 #endregion
 
