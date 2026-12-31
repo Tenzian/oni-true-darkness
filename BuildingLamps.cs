@@ -707,7 +707,7 @@ namespace OniTrueDarkness
                 return up ? LightStyle.Cyan : Color.clear;
             }
 
-            StateLight.Add(__instance.gameObject, ReadyColour).Follow("button");
+            StateLight.Add(__instance.gameObject, ReadyColour).Point().Follow("button");
         }
     }
 
