@@ -115,7 +115,7 @@ namespace OniTrueDarkness
                     .FirstOrDefault())
                 .Point()
                 .TakeAway()
-                .Pin(new Vector2(-1.25f, 1.5f));
+                .Follow("light_bloom");
         }
 
         // One lamp, which the art draws green while ready, red as it cools or cannot work, yellow
