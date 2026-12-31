@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TUNING;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -71,7 +70,7 @@ namespace OniTrueDarkness
         }
 
         /// <summary>
-        /// For a bulb or indicator lamp. It has rays, and its light is very dim and spreads to the
+        /// For a bulb or indicator lamp. It has rays of its own colour, and its light is very dim and spreads to the
         /// tiles about it, which get a half and then a quarter as much. The rays and colour, which
         /// give no light, stay on the lamp as the art moves it, while the light stays put. A lamp
         /// that takes colour away has no rays.
@@ -229,6 +228,8 @@ namespace OniTrueDarkness
             Shine(lamp, place);
             if (point)
             {
+                // The game's rays are grey unless told otherwise.
+                lamp.overlayColour = colour;
                 LightTiles(on, place);
             }
         }
@@ -245,7 +246,6 @@ namespace OniTrueDarkness
                 light.Range = 2f;
                 light.FalloffRate = 2f;
                 light.drawOverlay = true;
-                light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
             }
         }
 

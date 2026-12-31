@@ -338,6 +338,8 @@ namespace OniTrueDarkness
                 int lux = gauge.Point ? 0 : Mathf.Max(1, full / sharing);
                 var offset = (Vector2)(positions[i] - light.transform.GetPosition());
                 light.Color = colour;
+                // Only a lamp has rays, which are its own colour.
+                light.overlayColour = colour;
                 // Moving the glow is cheap but a refresh is not, and the lamp of a working pump
                 // wobbles with every frame of its animation.
                 light.Offset = offset;
