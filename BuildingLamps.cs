@@ -643,9 +643,6 @@ namespace OniTrueDarkness
         }
     }
 
-    // Lamps that the art draws green while the building is at work, or can be used, and red while
-    // not. The Breathing Station takes no power, so its lamp is red for want of oxygen; the
-    // dischargers are green while they discharge.
     // The Hydrogen Generator's bulb rides a piston, and glows only on the way down.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_HydrogenBulb_Patch
@@ -798,6 +795,9 @@ namespace OniTrueDarkness
         }
     }
 
+    // Lamps that the art draws green while the building is at work, or can be used, and red while
+    // not. The Breathing Station takes no power, so its lamp is red for want of oxygen; the
+    // dischargers are green while they discharge.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_GreenRedLamp_Patch
     {

@@ -97,12 +97,12 @@ namespace OniTrueDarkness
 
         #region Robots
 
-        [Option("Robot light range (cells)", "How far the light of a robot, or of the Space Scanner's antenna or the Auto-Miner's gun, reaches, in cells. A wider one hides that the game lights whole tiles, which shows as the light hopping after whatever moves. Applies the next time a colony is loaded.", "Robots", Format = "F0")]
+        [Option("Robot light range (cells)", "How far the light of a robot, or of the Auto-Miner's gun, reaches, in cells. A wider one hides that the game lights whole tiles, which shows as the light hopping after whatever moves. Applies the next time a colony is loaded.", "Robots", Format = "F0")]
         [Limit(1, 8)]
         [JsonProperty]
         public int RobotRange { get; set; }
 
-        [Option("Robot colour strength", "How strongly the coloured glow of robots, the Space Scanner's antenna and the Auto-Miner's gun is drawn, where 1 is as the game draws a light. Does not change the lux. Applies the next time a colony is loaded.", "Robots", Format = "F1")]
+        [Option("Robot colour strength", "How strongly the coloured glow of robots and the Auto-Miner's gun is drawn, where 1 is as the game draws a light. Does not change the lux. Applies the next time a colony is loaded.", "Robots", Format = "F1")]
         [Limit(0, 8)]
         [JsonProperty]
         public float RobotColourStrength { get; set; }
