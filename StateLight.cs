@@ -35,6 +35,7 @@ namespace OniTrueDarkness
         private Action<Light2D> restyle;
         private EnergyConsumer power;
         private bool point;
+        private int brightness = LightStyle.VeryDim;
         private Vector2[] tiles;
         private readonly List<Light2D> spread = new List<Light2D>();
         // Where the light of a point lamp with no usual place was first lit, while on and off.
@@ -91,6 +92,16 @@ namespace OniTrueDarkness
             point = true;
             tiles = litTiles;
             anim = GetComponent<KBatchedAnimController>();
+            return this;
+        }
+
+        /// <summary>
+        /// For a point lamp that is more than an indicator, to be given more lux than the usual in
+        /// its own tiles, and as much more in those about them.
+        /// </summary>
+        public StateLight Brighten(int lux)
+        {
+            brightness = lux;
             return this;
         }
 
@@ -277,9 +288,9 @@ namespace OniTrueDarkness
             int count = Math.Max(1, tiles.Length);
             // A tile gets half as much again from a lit tile beside it, and a quarter from one
             // across a corner, so each of two or four tiles is given less to come to the same.
-            int lux = count == 4 ? LightStyle.VeryDim * 4 / 9
-                : count == 2 ? LightStyle.VeryDim * 2 / 3
-                : LightStyle.VeryDim;
+            int lux = count == 4 ? brightness * 4 / 9
+                : count == 2 ? brightness * 2 / 3
+                : brightness;
             while (spread.Count < count)
             {
                 spread.Add(LightKit.CreateLight(transform));

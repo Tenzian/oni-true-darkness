@@ -16,6 +16,8 @@ namespace OniTrueDarkness
         Halved,
         // The other colours are taken away, as adding more cannot tint nearly white art.
         TakesColour,
+        // Twice the brightness of a point lamp, for impressive Gravitas technology.
+        Doubled,
     }
 
     // One lamp or glow of the table, as made by its Point and Diffuse. But marks one that differs
@@ -50,6 +52,10 @@ namespace OniTrueDarkness
             else if (Look == Look.TakesColour)
             {
                 light.TakeAway();
+            }
+            else if (Look == Look.Doubled)
+            {
+                light.Brighten(2 * LightStyle.VeryDim);
             }
         }
     }
@@ -441,8 +447,10 @@ namespace OniTrueDarkness
                 // The two crystals of the Anti Entropy Thermo-Nullifier, which the game pulses a
                 // glow around while it runs. They bob, and each is drawn across two tiles.
                 { MassiveHeatSinkConfig.ID, new[] {
-                    Point("crystal1", LightStyle.Magenta, Working, At(-1.54f, 1.5f, -1.54f, 2.4f)),
-                    Point("crystal2", LightStyle.Magenta, Working, At(1.48f, 1.5f, 1.48f, 2.4f)) } },
+                    Point("crystal1", LightStyle.Magenta, Working, At(-1.54f, 1.5f, -1.54f, 2.4f))
+                        .But(Look.Doubled),
+                    Point("crystal2", LightStyle.Magenta, Working, At(1.48f, 1.5f, 1.48f, 2.4f))
+                        .But(Look.Doubled) } },
                 // The crystal of the Temporal Tear Opener, which glows once it can take radbolts.
                 { TemporalTearOpenerConfig.ID, new[] {
                     Diffuse(LightStyle.Magenta,
