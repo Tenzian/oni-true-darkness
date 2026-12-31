@@ -48,7 +48,12 @@ namespace OniTrueDarkness
                 return;
             }
 
-            StateLight.Add(__instance.gameObject, () => __instance.IsSwitchedOn, 0.5f);
+            // The Thermo Sensor's dial is pale enough for a coloured glow to turn it white, and its
+            // art has the green or red already.
+            bool plain = __instance.PrefabID() == LogicTemperatureSensorConfig.ID;
+            StateLight.Add(__instance.gameObject, () => __instance.IsSwitchedOn, 0.5f,
+                plain ? LightStyle.NoGlow : LightStyle.Green,
+                plain ? LightStyle.NoGlow : LightStyle.Red);
         }
     }
 
