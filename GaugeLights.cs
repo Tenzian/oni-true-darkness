@@ -355,9 +355,6 @@ namespace OniTrueDarkness
             { "meter_fill", LightStyle.Green },
             { "meter_green", LightStyle.Green },
             { "meter_level", LightStyle.Green },
-            // Radbolt battery of the "Improved Radbolt Handling" mod.
-            { "meter_level_fill", LightStyle.Green },
-            { "meter_level_fill_flipped", LightStyle.Green },
             // Among others, Peter Han's Airlock Door.
             { "meter_light", LightStyle.Green },
             { "meter_red", LightStyle.Green },
@@ -381,9 +378,7 @@ namespace OniTrueDarkness
                     ("meter_oxygen_bloom", LightStyle.NoGlow) },
                 // The Printerceptor's count of interceptions.
                 { (HijackedHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Magenta) },
-                // The radbolts stored in the Radbolt Chamber, and how near the Radbolt Generator is to
-                // its next one.
-                { (HEPBatteryConfig.ID, "meter"), ("meter_level", LightStyle.Cyan) },
+                // How near the Radbolt Generator is to its next radbolt.
                 { (HighEnergyParticleSpawnerConfig.ID, "meter"), ("meter", LightStyle.Yellow) },
                 // The store of brackwax on the Transit Tube Access.
                 { (TravelTubeEntranceConfig.ID, "wax_meter"), ("wax_meter_fill", LightStyle.Teal) },
@@ -499,6 +494,19 @@ namespace OniTrueDarkness
                 return;
             }
 
+            // The Radbolt Chamber's ring fills up both sides at once, and the "Improved Radbolt
+            // Handling" mod redraws it, so its tiles are lit by its level rather than by its sprites.
+            if (building_controller.PrefabID() == HEPBatteryConfig.ID)
+            {
+                // That mod adds a second gauge, which points the way the Chamber fires.
+                if (meter_animation == "meter")
+                {
+                    LightRadboltRing(__instance.meterController, building_controller.gameObject);
+                }
+
+                return;
+            }
+
             // The cargo gauges of the Interplanetary Launcher and Payload Opener are banded, but the
             // Launcher's radbolt gauge is of one colour.
             if (building_controller.PrefabID() == RailGunConfig.ID
@@ -578,6 +586,24 @@ namespace OniTrueDarkness
             return level < 0.4f ? LightStyle.Green
                 : level < 0.72f ? LightStyle.Yellow
                 : LightStyle.Red;
+        }
+
+        private static void LightRadboltRing(KBatchedAnimController ring, GameObject chamber)
+        {
+            // Each tile about the ring, and the level at which the fill reaches it from the bottom.
+            foreach (var (across, up, above) in new[]
+            {
+                (0f, 0.6f, 0f),
+                (-0.65f, 0.75f, 0.2f), (0.65f, 0.75f, 0.2f),
+                (-0.9f, 1.45f, 0.35f), (0.9f, 1.45f, 0.35f),
+                (-0.65f, 2.25f, 0.7f), (0.65f, 2.25f, 0.7f),
+                (0f, 2.35f, 0.85f),
+            })
+            {
+                StateLight.Add(chamber, () => ring.GetPositionPercent() > above
+                    ? LightStyle.Cyan
+                    : Color.clear).Pin(new Vector2(across, up));
+            }
         }
 
         // The Sugar Engine's three tanks of striped fuel are wider than they are tall, so a gauge's
