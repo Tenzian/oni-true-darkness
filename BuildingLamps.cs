@@ -289,14 +289,6 @@ namespace OniTrueDarkness
                 { ChemicalRefineryConfig.ID, new[] {
                     (LightStyle.Yellow, new[] { "on", "working_pre", "working_loop" },
                         At(-1.74f, 2.62f)) } },
-                // The Mechanized Airlock's lamp. It slides out of sight as the door opens.
-                { PressureDoorConfig.ID, new[] {
-                    (LightStyle.Green, new[] { "closed" }, At(0f, 1.49f)),
-                    (LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst" },
-                        At(0f, 1.49f)) } },
-                // Peter Han's Airlock Door and its insulated version.
-                { "PAirlockDoor", AirlockLamps },
-                { "PAirlockDoorInsulated", AirlockLamps },
                 // The lamp on the console of the Transit Tube Access.
                 { TravelTubeEntranceConfig.ID, new[] {
                     (LightStyle.Yellow,
@@ -375,6 +367,16 @@ namespace OniTrueDarkness
         private static readonly Dictionary<string, (Color Colour, string[] LitIn, Vector2[] Places)[]>
             DiffuseLamps = new Dictionary<string, (Color, string[], Vector2[])[]>
             {
+                // The lamps of airlock doors are diffuse, as a closed door is solid: from there a
+                // point lamp's light would miss the tiles touching it, but not those beyond them.
+                // The Mechanized Airlock's lamp. It slides out of sight as the door opens.
+                { PressureDoorConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "closed" }, At(0f, 1.49f)),
+                    (LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst" },
+                        At(0f, 1.49f)) } },
+                // Peter Han's Airlock Door and its insulated version.
+                { "PAirlockDoor", AirlockLamps },
+                { "PAirlockDoorInsulated", AirlockLamps },
                 // The oven door.
                 { GlassForgeConfig.ID, new[] {
                     (LightStyle.Orange, Working, At(1.2f, 1.6f, 1.8f, 1.6f)) } },

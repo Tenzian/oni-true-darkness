@@ -364,7 +364,7 @@ namespace OniTrueDarkness
 
     #endregion
 
-    #region The game's light about a point lamp
+    #region Falloff of a point lamp
 
     // The game divides a light's lux by round(falloffRate * max(distance, 1)), which gives a light's
     // own tile no more than the tiles beside it. A point lamp's own tile is given its full lux.
@@ -377,34 +377,6 @@ namespace OniTrueDarkness
             if (cell == ___state.origin && ___state.falloffRate == StateLight.PointFalloffRate)
             {
                 __result = 1;
-            }
-        }
-    }
-
-    // The game lights a tile only if the one before it, towards the light, is not solid. From a
-    // solid tile, such as a closed door's, that misses the four tiles touching the light but not
-    // those beyond them. A point lamp's light is given the four.
-    [HarmonyPatch(typeof(LightGridManager.LightGridEmitter), "UpdateLitCells")]
-    public static class LightGridEmitter_UpdateLitCells_Patch
-    {
-        public static void Postfix(
-            LightGridManager.LightGridEmitter.State ___state, List<int> ___litCells)
-        {
-            int origin = ___state.origin;
-            if (___state.falloffRate != StateLight.PointFalloffRate
-                || !Grid.IsValidCell(origin) || !Grid.Solid[origin])
-            {
-                return;
-            }
-
-            foreach (int cell in new[] {
-                Grid.CellAbove(origin), Grid.CellBelow(origin),
-                Grid.CellLeft(origin), Grid.CellRight(origin) })
-            {
-                if (Grid.IsValidCell(cell) && !___litCells.Contains(cell))
-                {
-                    ___litCells.Add(cell);
-                }
             }
         }
     }
