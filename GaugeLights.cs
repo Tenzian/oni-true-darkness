@@ -36,8 +36,6 @@ namespace OniTrueDarkness
             public bool Covered;
             // Whether the gauge only ever has one light, however far it reaches.
             public bool OneLight;
-            // Whether the gauge is one of a cluster, each lit at half brightness.
-            public bool Halved;
             public readonly List<Light2D> Lights = new List<Light2D>();
 
             // The frame, position and rotation that the lights were last laid out for.
@@ -51,12 +49,12 @@ namespace OniTrueDarkness
         public void Add(
             KBatchedAnimController gauge, string symbol, Func<float, Color> colourAt,
             bool darkWhenEmpty = false, bool oneColour = false, bool covered = false,
-            bool oneLight = false, bool halved = false)
+            bool oneLight = false)
         {
             gauges.Add(new Gauge
             {
                 Anim = gauge, Symbol = symbol, ColourAt = colourAt, DarkWhenEmpty = darkWhenEmpty,
-                OneColour = oneColour, Covered = covered, OneLight = oneLight, Halved = halved,
+                OneColour = oneColour, Covered = covered, OneLight = oneLight,
             });
         }
 
@@ -309,7 +307,7 @@ namespace OniTrueDarkness
                 // Lights that share a tile share the lux too, so that the tile is no brighter.
                 int sharing = positions.Count(other =>
                     Mathf.FloorToInt(other[axis]) == Mathf.FloorToInt(positions[i][axis]));
-                int lux = Mathf.Max(1, LightStyle.Lux(gauge.Halved) / sharing);
+                int lux = Mathf.Max(1, LightStyle.Lux() / sharing);
                 var offset = (Vector2)(positions[i] - light.transform.GetPosition());
                 light.Color = colour;
                 // Moving the glow is cheap but a refresh is not, and the lamp of a working pump
@@ -375,9 +373,9 @@ namespace OniTrueDarkness
                 { (MorbRoverMakerConfig.ID, "meter_germs"), ("meter_germs_fill", LightStyle.Green) },
                 { (MorbRoverMakerConfig.ID, "meter_robot"), ("meter_robot_fill", LightStyle.Blue) },
                 // The two halves of the ring on the Jet Suit Dock.
-                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.SoftWhite) },
+                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.NoGlow) },
                 { (JetSuitLockerConfig.ID, "meter_oxygen"),
-                    ("meter_oxygen_bloom", LightStyle.SoftWhite) },
+                    ("meter_oxygen_bloom", LightStyle.NoGlow) },
                 // The Printerceptor's count of interceptions.
                 { (HijackedHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Magenta) },
                 // The store of brackwax on the Transit Tube Access.
@@ -438,12 +436,12 @@ namespace OniTrueDarkness
             if (NamedGauges.TryGetValue(
                     (building_controller.PrefabID(), meter_animation), out var named))
             {
-                // The Jet Suit Dock's ring halves get one dim light each. A full ring pokes into the
-                // tiles above, and more light there washes out the art.
+                // The Jet Suit Dock's ring halves get one light each. A full ring pokes into the
+                // tiles above, which have the arrows' lights.
                 bool onSuitDock = building_controller.PrefabID() == JetSuitLockerConfig.ID;
                 building_controller.gameObject.AddOrGet<GaugeLights>().Add(
                     __instance.meterController, named.Symbol, level => named.Colour,
-                    darkWhenEmpty: true, oneLight: onSuitDock, halved: onSuitDock);
+                    darkWhenEmpty: true, oneLight: onSuitDock);
                 return;
             }
 

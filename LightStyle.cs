@@ -48,12 +48,13 @@ namespace OniTrueDarkness
         // For a green lamp that looks too green when the other colours are taken away.
         public static readonly Color Lime = new Color(0.5f, 0.8f, 0.2f, 1f);
         public static readonly Color Magenta = new Color(0.9f, 0.2f, 0.8f, 1f);
+        // Gives lux, which lifts the darkness, but draws nothing over the art. Color.clear would
+        // mean no light at all.
+        public static readonly Color NoGlow = new Color(0f, 0f, 0f, 1f);
         public static readonly Color Orange = new Color(0.9f, 0.5f, 0.15f, 1f);
         public static readonly Color Pink = new Color(0.9f, 0.2f, 0.45f, 1f);
         public static readonly Color Red = new Color(0.9f, 0.2f, 0.2f, 1f);
         public static readonly Color ScreenBlue = new Color(0.1f, 0.2f, 1f, 1f);
-        // For art that has its own colours, where coloured lights would mix towards white.
-        public static readonly Color SoftWhite = new Color(0.6f, 0.6f, 0.6f, 1f);
         public static readonly Color Teal = new Color(0.2f, 0.8f, 0.55f, 1f);
         public static readonly Color White = new Color(0.9f, 0.9f, 0.9f, 1f);
         public static readonly Color Yellow = new Color(0.9f, 0.8f, 0.2f, 1f);

@@ -263,15 +263,13 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             GameObject dock = __instance.gameObject;
 
-            // The arrows and the ring are lit white: their colours are close enough together that
-            // lights of those colours would mix. An empty dock's arrows are left dark, as the lamp
-            // drops down beside them.
+            // The arrows and the ring are given lux with no glow, as any glow washes their colours
+            // out. An empty dock's arrows get none, as the lamp drops down beside them.
             foreach (string arrow in new[] { "petrol_no_bloom", "oxygen_no_bloom" })
             {
                 StateLight.Add(dock, () => __instance.GetStoredOutfit() == null
                         ? Color.clear
-                        : LightStyle.SoftWhite)
-                    .Halve(strengthToo: true)
+                        : LightStyle.NoGlow)
                     .Follow(arrow);
             }
 
