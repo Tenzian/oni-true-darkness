@@ -101,8 +101,8 @@ namespace OniTrueDarkness
                 return set == 4 ? LightStyle.Green : set == 0 ? LightStyle.Red : LightStyle.Yellow;
             }
 
-            StateLight.Add(owner, LampColour).Point().Follow(lamp);
-            StateLight.Add(owner, RowColour).Point().Follow("bit2_bloom");
+            StateLight.Add(owner, LampColour).Follow(lamp);
+            StateLight.Add(owner, RowColour).Follow("bit2_bloom");
         }
     }
 

@@ -65,37 +65,30 @@ namespace OniTrueDarkness
         }
     }
 
-    // The Conveyor Shutoff's two domes light while it is on, as does an arrow, which turns into a
-    // red stop sign while it holds something back.
+    // The Conveyor Shutoff shows an arrow while it is on, which turns into a red stop sign while it
+    // holds something back. Its two domes light up too, and are left to the art: lights on them as
+    // well are too bright.
     [HarmonyPatch(typeof(SolidLogicValve), "OnSpawn")]
     public static class SolidLogicValve_OnSpawn_Patch
     {
         public static void Postfix(SolidLogicValve __instance)
         {
             var anim = __instance.GetComponent<KBatchedAnimController>();
-            Color DomeColour()
-            {
-                anim.GetSymbolLocalTransform("light_bloom", out bool drawn);
-                return drawn ? LightStyle.Green : Color.clear;
-            }
-
-            // The domes are one above the other, and drawn with the one sprite.
-            foreach (var dome in new[] { new Vector2(-0.18f, 1.76f), new Vector2(-0.17f, 0.22f) })
-            {
-                StateLight.Add(__instance.gameObject, DomeColour).Point().Pin(dome);
-            }
-
             bool IsSignShown(bool stop)
             {
                 anim.GetSymbolLocalTransform("stop_symbol", out bool drawn);
                 return drawn && (anim.currentAnim == "off_flow") == stop;
             }
 
+            // The sign is midway between the two tiles, so both are lit.
+            var tiles = new[] { new Vector2(-0.25f, 0.5f), new Vector2(-0.25f, 1.5f) };
             StateLight.Add(__instance.gameObject, () => IsSignShown(false), 0f,
                 LightStyle.Green, Color.clear)
+                .Point(tiles)
                 .Follow("stop_symbol");
             StateLight.Add(__instance.gameObject, () => IsSignShown(true), 0f,
                 LightStyle.Red, Color.clear)
+                .Point(tiles)
                 .Follow("stop_symbol");
         }
     }
@@ -1093,9 +1086,8 @@ namespace OniTrueDarkness
     }
 
     // A tuned up generator carries a gadget with a blue lamp, which is hidden otherwise. The lamp
-    // rides the generator's moving parts, so its light is kept where it is while the generator
-    // idles, except on the Hydrogen Generator, where it goes with the lamp. Tended farm plants have
-    // no gadget, and nor does the art of the Tidal Turbine.
+    // rides the generator's moving parts: its rays go with it, while its light stays put. Tended
+    // farm plants have no gadget, and nor does the art of the Tidal Turbine.
     [HarmonyPatch(typeof(Tinkerable), "OnSpawn")]
     public static class Tinkerable_OnSpawn_Patch
     {
@@ -1109,7 +1101,8 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             KAnim.Anim rest = anim.GetAnim("on");
             if (rest == null || !GaugeLights.TryGetExtent(anim, "blue_light_bloom",
-                anim.GetTransformMatrix(), rest.firstFrameIdx, out Vector2 min, out Vector2 max))
+                anim.GetTransformMatrix(), rest.firstFrameIdx, out Vector2 min, out Vector2 max)
+                || !TryGetBulb(anim, rest.firstFrameIdx, out Vector3 resting))
             {
                 return;
             }
@@ -1121,12 +1114,48 @@ namespace OniTrueDarkness
             }
 
             Vector2 place = (min + max) / 2f - (Vector2)__instance.transform.GetPosition();
-            StateLight light = StateLight.Add(__instance.gameObject, Colour).Point();
-            light.SetPlaces(place, place);
-            if (__instance.PrefabID() == HydrogenGeneratorConfig.ID)
+            StateLight.Add(__instance.gameObject, Colour)
+                .Point()
+                .Track(() => TryGetBulb(anim, anim.GetCurrentFrameIndex(), out Vector3 bulb)
+                    ? bulb
+                    : resting)
+                .SetPlaces(place, place);
+        }
+
+        /// <summary>
+        /// Where the gadget's bulb is in the world. The lamp's bloom is one sprite, of the bulb on
+        /// top of the gadget and a strip along its foot, so the sprite's middle is on neither. Some
+        /// generators carry the gadget on its side or upside down.
+        /// </summary>
+        private static bool TryGetBulb(
+            KBatchedAnimController anim, int frameIndex, out Vector3 bulb)
+        {
+            bulb = Vector3.zero;
+            KBatchGroupData data = anim.GetBatch()?.group.data;
+            if (data == null || !data.TryGetFrame(frameIndex, out KAnim.Anim.Frame frame))
             {
-                light.Follow("blue_light_bloom");
+                return false;
             }
+
+            var symbol = new KAnimHashedString("blue_light_bloom");
+            for (int i = frame.firstElementIdx; i < frame.firstElementIdx + frame.numElements; i++)
+            {
+                KAnim.Anim.FrameElement element = data.GetFrameElement(i);
+                if (element.symbol != symbol)
+                {
+                    continue;
+                }
+
+                var sprite = data.GetSymbol(symbol).GetFrame(element.frame, data);
+                Vector2 point = (sprite.bboxMin + sprite.bboxMax) / 2f;
+                // The art has down as positive.
+                point.y -= (sprite.bboxMax.y - sprite.bboxMin.y) * 0.28f;
+                bulb = ((Matrix4x4)anim.GetTransformMatrix() * (Matrix4x4)element.transform)
+                    .MultiplyPoint(point);
+                return true;
+            }
+
+            return false;
         }
     }
 

@@ -153,8 +153,8 @@ namespace OniTrueDarkness
         }
 
         /// <summary>
-        /// Keeps the light on a point of something that moves apart from the object's art, such as
-        /// a tool.
+        /// Keeps the light on a point that neither Follow nor Pin can give, such as the tip of a
+        /// tool or a part of a sprite.
         /// </summary>
         /// <param name="point">Gives the point, in the world.</param>
         public StateLight Track(Func<Vector3> point)
