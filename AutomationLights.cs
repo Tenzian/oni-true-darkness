@@ -20,14 +20,11 @@ namespace OniTrueDarkness
         }
     }
 
-    // Automation sensors are Switches, and most have a red and green indicator.
+    // Automation sensors are Switches, and most have a red and green screen, which is a diffuse
+    // glow.
     [HarmonyPatch(typeof(Switch), "OnSpawn")]
     public static class Switch_OnSpawn_Patch
     {
-        // What the art of the various sensors calls the indicator. The gas and liquid pressure
-        // sensors have none of these, and their rays stay where the light is.
-        private static readonly string[] Indicators = { "blink_light", "glow_bloom", "light_bloom" };
-
         public static void Postfix(Switch __instance)
         {
             // Power switches and other non-sensors are left alone, as are the Signal Switch and
@@ -51,16 +48,7 @@ namespace OniTrueDarkness
                 return;
             }
 
-            StateLight light = StateLight.Add(
-                    __instance.gameObject, () => __instance.IsSwitchedOn, 0.5f)
-                .Point();
-            var build = __instance.GetComponent<KBatchedAnimController>().AnimFiles[0].GetData().build;
-            string indicator = Indicators.FirstOrDefault(
-                name => build.GetSymbol(new KAnimHashedString(name)) != null);
-            if (indicator != null)
-            {
-                light.Follow(indicator);
-            }
+            StateLight.Add(__instance.gameObject, () => __instance.IsSwitchedOn, 0.5f);
         }
     }
 
