@@ -16,7 +16,7 @@ namespace OniTrueDarkness
 
         /// <summary>
         /// Makes a light the rays and colour of a point lamp, which give no light. A colour that
-        /// takes away is kept close to the lamp, and has no rays.
+        /// takes away is kept close to the lamp, so its rays are on a light of their own.
         /// </summary>
         public static void AsGlow(Light2D light, bool rays)
         {

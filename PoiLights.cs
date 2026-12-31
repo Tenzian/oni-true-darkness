@@ -96,14 +96,7 @@ namespace OniTrueDarkness
 
             foreach (Vector2 place in screen.Places)
             {
-                StateLight light = StateLight.Add(__instance.gameObject, ScreenColour);
-                // Four lights together are too bright at full strength.
-                if (screen.Places.Length == 4)
-                {
-                    light.Halve();
-                }
-
-                light.Pin(place);
+                StateLight.Add(__instance.gameObject, ScreenColour).Pin(place);
             }
         }
 

@@ -22,6 +22,7 @@ namespace OniTrueDarkness
         private Func<Color> onColour;
         private Color offColour;
         private Light2D lamp;
+        private Light2D ownRays;
         private KBatchedAnimController anim;
         private string followed;
         private float followedAside;
@@ -72,8 +73,7 @@ namespace OniTrueDarkness
         /// <summary>
         /// For a bulb or indicator lamp. It has rays of its own colour, and its light is very dim
         /// and spreads to the tiles about it. The rays and colour, which give no light, stay on the
-        /// lamp as the art moves it, while the light stays put. A lamp that takes colour away has
-        /// no rays.
+        /// lamp as the art moves it, while the light stays put.
         /// <para>
         /// The rule for the light: a lamp within a tile gives 450 lux there, 225 in the four tiles
         /// beside it, and 112 on the diagonals and two tiles out. A lamp whose art falls on the
@@ -211,6 +211,11 @@ namespace OniTrueDarkness
                     lamp.enabled = false;
                 }
 
+                if (ownRays != null)
+                {
+                    ownRays.enabled = false;
+                }
+
                 spread.ForEach(light => light.enabled = false);
                 return;
             }
@@ -237,10 +242,36 @@ namespace OniTrueDarkness
             LightKit.Shine(lamp, place);
             if (point)
             {
-                // The game's rays are grey unless told otherwise.
-                lamp.overlayColour = colour;
+                if (share > 0f)
+                {
+                    ShineOwnRays(colour, place);
+                }
+                else
+                {
+                    // The game's rays are grey unless told otherwise.
+                    lamp.overlayColour = colour;
+                }
+
                 LightTiles(on, place);
             }
+        }
+
+        // The rays of a lamp that takes colour away, which reach further than what it takes.
+        private void ShineOwnRays(Color colour, Vector2 place)
+        {
+            if (ownRays == null)
+            {
+                ownRays = LightKit.CreateLight(transform);
+            }
+
+            if (!ownRays.enabled)
+            {
+                LightKit.Configure(ownRays, LightStyle.NoGlow);
+                LightKit.AsGlow(ownRays, rays: true);
+            }
+
+            ownRays.overlayColour = colour;
+            LightKit.Shine(ownRays, place);
         }
 
         // The light of a point lamp, which stays put while its rays follow the art.

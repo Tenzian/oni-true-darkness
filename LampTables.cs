@@ -266,11 +266,9 @@ namespace OniTrueDarkness
                         .But(Look.Halved) } },
                 // The two round lightning signs of the transformers, lit while they hold power.
                 { PowerTransformerConfig.ID, new Lamp[] {
-                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f))
-                        .But(Look.Halved) } },
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
                 { PowerTransformerSmallConfig.ID, new Lamp[] {
-                    (LightStyle.Yellow, Working, At(-0.53f, 1.46f, 0.68f, 0.45f))
-                        .But(Look.Halved) } },
+                    (LightStyle.Yellow, Working, At(-0.53f, 1.46f, 0.68f, 0.45f)) } },
                 #endregion
 
                 #region Food
@@ -290,9 +288,9 @@ namespace OniTrueDarkness
                 { SpiceGrinderConfig.ID, new Lamp[] {
                     (LightStyle.Teal, Running, At(-0.17f, 2.14f)) } },
                 // The small green and orange lamps on the Dehydrator's base, which share one light,
-                // faded or it hides them, and the glow over the food in its window.
+                // and the glow over the food in its window.
                 { FoodDehydratorConfig.ID, new Lamp[] {
-                    (LightStyle.Yellow, Running, At(-0.05f, 0.45f)).But(Look.Faded),
+                    (LightStyle.Yellow, Running, At(-0.05f, 0.45f)),
                     (LightStyle.Yellow, new[] { "working_loop" },
                         At(-0.9f, 1.6f, -0.9f, 2.3f)) } },
                 #endregion
@@ -397,11 +395,9 @@ namespace OniTrueDarkness
                 #region Giga-watt Wire mod
                 // Giga-watt Wire's two transformers, which wear the art of the large one.
                 { "PowerTransformer2MW", new Lamp[] {
-                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f))
-                        .But(Look.Halved) } },
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
                 { "PowerTransformer100kW", new Lamp[] {
-                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f))
-                        .But(Look.Halved) } },
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
                 #endregion
             };
 
