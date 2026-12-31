@@ -87,8 +87,9 @@ namespace OniTrueDarkness
 
     #region Falloff of a point lamp
 
-    // The game divides a light's lux by round(falloffRate * max(distance, 1)), which gives a light's
-    // own tile no more than the tiles beside it. A point lamp's own tile is given its full lux.
+    // The game divides a light's lux by round(falloffRate * max(distance, 1)), which gives a
+    // light's own tile no more than the tiles beside it. A point lamp's own tile is given its full
+    // lux.
     [HarmonyPatch(typeof(LightGridManager.LightGridEmitter), "ComputeFalloff")]
     public static class LightGridEmitter_ComputeFalloff_Patch
     {
