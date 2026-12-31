@@ -42,7 +42,7 @@ namespace OniTrueDarkness
                 }
 
                 StateLight.Add(robot, () => IsOn() && IsCharged(), 0.5f)
-                    .Restyle(SpreadForMoving)
+                    .Restyle(AsRobot)
                     .Follow("meter_target");
             }
             // Other robots are left dark while off or defunct, and Sweepy while its eyes are shut
@@ -53,9 +53,16 @@ namespace OniTrueDarkness
                 StateLight.Add(robot,
                     () => IsOn() && !robot.HasTag(GameTags.Dead) && anim.currentAnim != "sleep_idle",
                     0.5f, kind.Colour, Color.clear)
-                    .Restyle(SpreadForMoving)
+                    .Restyle(AsRobot)
                     .Follow(kind.Sprite);
             }
+        }
+
+        /// <summary>A robot's light, which moves, and gives as much lux as a hat does.</summary>
+        private static void AsRobot(Light2D light)
+        {
+            SpreadForMoving(light);
+            light.Lux = LightStyle.Lux();
         }
 
         /// <summary>Whether this is a robot lit here, whose switch needs no light of its own.</summary>

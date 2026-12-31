@@ -274,7 +274,6 @@ namespace OniTrueDarkness
                 StateLight.Add(dock, () => __instance.GetStoredOutfit() == null
                         ? Color.clear
                         : LightStyle.NoGlow)
-                    .Restyle(light => light.Lux = LightStyle.VeryDim)
                     .Follow(arrow);
             }
 

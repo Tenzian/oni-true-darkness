@@ -513,13 +513,6 @@ namespace OniTrueDarkness
             SmallElectrobankDischargerConfig.ID,
         };
 
-        // Buildings whose glows are very dim. The Radiation Lamp's shares a tile with its gauge,
-        // which more would leave well lit.
-        private static readonly HashSet<string> VeryDim = new HashSet<string>
-        {
-            RadiationLightConfig.ID,
-        };
-
         public static void Postfix(BuildingComplete __instance)
         {
             var anim = __instance.GetComponent<KBatchedAnimController>();
@@ -561,10 +554,6 @@ namespace OniTrueDarkness
                     else if (Halved.Contains(id))
                     {
                         light.Halve();
-                    }
-                    else if (VeryDim.Contains(id))
-                    {
-                        light.Restyle(lamp => lamp.Lux = LightStyle.VeryDim);
                     }
                 }
             }

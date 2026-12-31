@@ -30,9 +30,7 @@ namespace OniTrueDarkness
 
         private static void Add(GameObject owner, KBatchedAnimController beam, Color colour)
         {
-            // Very dim, so that the glow and a hat together do not make a tile well lit.
             StateLight.Add(owner, () => beam.gameObject.activeInHierarchy ? colour : Color.clear)
-                .Restyle(lamp => lamp.Lux = LightStyle.VeryDim)
                 .Track(() => beam.transform.GetPosition());
         }
     }

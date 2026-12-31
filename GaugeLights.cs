@@ -36,8 +36,6 @@ namespace OniTrueDarkness
             public bool Covered;
             // Whether the gauge only ever has one light, however far it reaches.
             public bool OneLight;
-            // Whether the gauge gives very dim light, rather than the usual.
-            public bool VeryDim;
             // Whether this is an indicator lamp, to be lit as a point lamp is, and its light.
             public bool Point;
             public Light2D Spread;
@@ -54,13 +52,13 @@ namespace OniTrueDarkness
         public void Add(
             KBatchedAnimController gauge, string symbol, Func<float, Color> colourAt,
             bool darkWhenEmpty = false, bool oneColour = false, bool covered = false,
-            bool oneLight = false, bool veryDim = false, bool point = false)
+            bool oneLight = false, bool point = false)
         {
             gauges.Add(new Gauge
             {
                 Anim = gauge, Symbol = symbol, ColourAt = colourAt, DarkWhenEmpty = darkWhenEmpty,
                 OneColour = oneColour, Covered = covered, OneLight = oneLight || point,
-                VeryDim = veryDim, Point = point,
+                Point = point,
             });
         }
 
@@ -85,7 +83,7 @@ namespace OniTrueDarkness
         {
             light.shape = LightShape.Circle;
             light.Range = LightStyle.Range;
-            light.Lux = LightStyle.Lux(halved);
+            light.Lux = halved ? LightStyle.VeryDim / 2 : LightStyle.VeryDim;
             light.Color = colour;
             // The overlay is what draws the rays.
             light.drawOverlay = false;
@@ -334,8 +332,7 @@ namespace OniTrueDarkness
                 // Lights that share a tile share the lux too, so that the tile is no brighter.
                 int sharing = positions.Count(other =>
                     Mathf.FloorToInt(other[axis]) == Mathf.FloorToInt(positions[i][axis]));
-                int full = gauge.VeryDim ? LightStyle.VeryDim : LightStyle.Lux();
-                int lux = gauge.Point ? 0 : Mathf.Max(1, full / sharing);
+                int lux = gauge.Point ? 0 : Mathf.Max(1, LightStyle.VeryDim / sharing);
                 var offset = (Vector2)(positions[i] - light.transform.GetPosition());
                 light.Color = colour;
                 // Only a lamp has rays, which are its own colour.
@@ -496,7 +493,7 @@ namespace OniTrueDarkness
                 bool onSuitDock = building_controller.PrefabID() == JetSuitLockerConfig.ID;
                 building_controller.gameObject.AddOrGet<GaugeLights>().Add(
                     __instance.meterController, named.Symbol, level => named.Colour,
-                    darkWhenEmpty: true, oneLight: onSuitDock, veryDim: onSuitDock);
+                    darkWhenEmpty: true, oneLight: onSuitDock);
                 return;
             }
 

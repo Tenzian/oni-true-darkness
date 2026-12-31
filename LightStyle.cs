@@ -14,19 +14,17 @@ namespace OniTrueDarkness
         public const float Range = 0.75f;
 
         /// <summary>
-        /// The lux of a hat, a gauge or a magma cell: the least at which a tile is not very dim.
+        /// The lux of a hat, a robot or a magma cell: the least at which a tile is not very dim.
         /// Fixed, so that the choice is how dark each level of light looks, not how much is given.
         /// </summary>
-        /// <param name="halved">For lights clustered four to a group, which add to one another.</param>
-        public static int Lux(bool halved = false)
+        public static int Lux()
         {
-            int dim = DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT;
-            return halved ? dim / 2 : dim;
+            return DUPLICANTSTATS.STANDARD.Light.LOW_LIGHT;
         }
 
         /// <summary>
-        /// Very dim, as the light of the game's Wood Heater is: for a light that is not to make a
-        /// tile dim.
+        /// The lux of a gauge, a diffuse light or a point lamp: very dim, as the light of the game's
+        /// Wood Heater is, so that one of them and a hat together do not make a tile well lit.
         /// </summary>
         public const int VeryDim = 450;
 
