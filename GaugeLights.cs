@@ -283,10 +283,6 @@ namespace OniTrueDarkness
                 {
                     positions[i][axis] = Mathf.Lerp(low + Inset, high - Inset, i / (count - 1f));
                 }
-
-                // The game takes the top twentieth of a tile to be the tile above, which put the
-                // light of the upright Radbolt Generator's gauge on its globe.
-                positions[i].y = Mathf.Min(positions[i].y, Mathf.Floor(positions[i].y) + 0.94f);
             }
 
             while (gauge.Lights.Count < count)
@@ -382,8 +378,6 @@ namespace OniTrueDarkness
                     ("meter_oxygen_bloom", LightStyle.NoGlow) },
                 // The Printerceptor's count of interceptions.
                 { (HijackedHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Magenta) },
-                // How near the Radbolt Generator is to its next radbolt.
-                { (HighEnergyParticleSpawnerConfig.ID, "meter"), ("meter", LightStyle.Yellow) },
                 // The store of brackwax on the Transit Tube Access.
                 { (TravelTubeEntranceConfig.ID, "wax_meter"), ("wax_meter_fill", LightStyle.Teal) },
                 // The charge of the Printing Pod and the Mini-Pod towards their next delivery.

@@ -33,6 +33,25 @@ namespace OniTrueDarkness
         }
     }
 
+    // The Radbolt Generator's gauge, of how near its next radbolt is, is lit on the globe that the
+    // radbolt gathers in: just above the gauge, and on the globe however the building is turned.
+    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
+    public static class BuildingComplete_OnSpawn_Generator_Patch
+    {
+        public static void Postfix(BuildingComplete __instance)
+        {
+            if (__instance.PrefabID() != HighEnergyParticleSpawnerConfig.ID)
+            {
+                return;
+            }
+
+            var store = __instance.GetComponent<HighEnergyParticleStorage>();
+            StateLight.Add(__instance.gameObject,
+                    () => store.Particles > 0f ? LightStyle.Yellow : Color.clear)
+                .Pin(new Vector2(0f, 1.15f));
+        }
+    }
+
     // A radbolt in flight is a ball of light, though the game gives it none.
     [HarmonyPatch(typeof(HighEnergyParticle), "OnSpawn")]
     public static class HighEnergyParticle_OnSpawn_Patch

@@ -1,4 +1,5 @@
 using System;
+using TUNING;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -89,6 +90,21 @@ namespace OniTrueDarkness
         {
             restyle = change;
             return this;
+        }
+
+        /// <summary>
+        /// For a lamp: rays mark where it is, so its glow can spread over the tiles about it, which
+        /// get a half and then a quarter of its own light.
+        /// </summary>
+        public StateLight Rays()
+        {
+            return Restyle(light =>
+            {
+                light.Range = 2f;
+                light.FalloffRate = 2f;
+                light.drawOverlay = true;
+                light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
+            });
         }
 
         /// <summary>For an object with separate lamps for on and off.</summary>

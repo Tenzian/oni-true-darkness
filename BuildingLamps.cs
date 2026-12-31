@@ -215,6 +215,18 @@ namespace OniTrueDarkness
         // and colour strength, or it hides them.
         private static readonly Vector2 DehydratorBaseLamps = new Vector2(-0.05f, 0.45f);
 
+        // The Gleaner's lamp is drawn across two tiles. This is the upper one, which with the spread
+        // of the lamp below it gets as much light as that does.
+        private static readonly Vector2 GleanerLampTop = new Vector2(-0.5f, 3.1f);
+
+        // Buildings whose lamps have rays.
+        internal static readonly HashSet<string> Rayed = new HashSet<string>
+        {
+            DataMinerConfig.ID,
+            MilkFatSeparatorConfig.ID,
+            SolidFilterConfig.ID,
+        };
+
         // What each building lights, in which animations, and with a light for each tile that it
         // reaches. Places are in tiles from the origin of the art, which others need not share.
         private static readonly Dictionary<string, (Color Colour, string[] LitIn, Vector2[] Places)[]>
@@ -252,7 +264,7 @@ namespace OniTrueDarkness
                 // The Gleaner's lamp, which calls for it to be emptied.
                 { MilkFatSeparatorConfig.ID, new[] {
                     (LightStyle.Green, new[] { "ready", "working_pre", "working_loop" },
-                        At(-0.5f, 2.98f)) } },
+                        new[] { new Vector2(-0.5f, 2.9f), GleanerLampTop }) } },
                 // The Emulsifier's lamp.
                 { ChemicalRefineryConfig.ID, new[] {
                     (LightStyle.Yellow, new[] { "on", "working_pre", "working_loop" },
@@ -438,13 +450,12 @@ namespace OniTrueDarkness
             SmallElectrobankDischargerConfig.ID,
         };
 
-        // Buildings whose glows are very dim. The Radiation Lamp's and the Radbolt Generator's share a
-        // tile with their gauges, which more would leave well lit.
+        // Buildings whose glows are very dim. The Radiation Lamp's shares a tile with its gauge,
+        // which more would leave well lit.
         private static readonly HashSet<string> VeryDim = new HashSet<string>
         {
             ReefGeneratorConfig.ID,
             RadiationLightConfig.ID,
-            HighEnergyParticleSpawnerConfig.ID,
         };
 
         public static void Postfix(BuildingComplete __instance)
@@ -474,6 +485,14 @@ namespace OniTrueDarkness
                     if (place == DehydratorBaseLamps)
                     {
                         light.Halve(strengthToo: true);
+                    }
+                    else if (place == GleanerLampTop)
+                    {
+                        light.Halve();
+                    }
+                    else if (Rayed.Contains(__instance.PrefabID().Name))
+                    {
+                        light.Rays();
                     }
                     else if (Halved.Contains(__instance.PrefabID().Name))
                     {
@@ -725,7 +744,7 @@ namespace OniTrueDarkness
                     ("light_bloom", LightStyle.Yellow, At(0f, 1.9f)) } },
                 // The lamp on the Conveyor Filter.
                 { SolidFilterConfig.ID, new[] {
-                    ("light_bloom", LightStyle.Yellow, At(0.5f, 0.95f)) } },
+                    ("light_bloom", LightStyle.Yellow, At(0.4f, 0.85f)) } },
                 // The panel on the base of the Auto-Miner.
                 { AutoMinerConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow, At(-0.73f, 0.46f)) } },
@@ -792,6 +811,11 @@ namespace OniTrueDarkness
                     if (__instance.PrefabID() == LogicInterasteroidSenderConfig.ID)
                     {
                         light.TakeAway();
+                    }
+
+                    if (BuildingComplete_OnSpawn_Patch.Rayed.Contains(__instance.PrefabID().Name))
+                    {
+                        light.Rays();
                     }
 
                     light.Pin(place);
