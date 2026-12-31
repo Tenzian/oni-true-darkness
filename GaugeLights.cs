@@ -336,10 +336,10 @@ namespace OniTrueDarkness
             NamedGauges = new Dictionary<(Tag, string), (string, Color)>
             {
                 #region Base
-                // The ring in the corner of the Storage Tile.
-                { (StorageTileConfig.ID, "meter"), ("meter", LightStyle.Green) },
                 // The charge of the Mini-Pod towards its next delivery.
                 { (ExobaseHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Yellow) },
+                // The ring in the corner of the Storage Tile.
+                { (StorageTileConfig.ID, "meter"), ("meter", LightStyle.Green) },
                 // The store of brackwax on the Transit Tube Access.
                 { (TravelTubeEntranceConfig.ID, "wax_meter"), ("wax_meter_fill", LightStyle.Teal) },
                 #endregion
@@ -350,30 +350,32 @@ namespace OniTrueDarkness
                 #endregion
 
                 #region Operations
-                // The radbolts held by the Materials Study Terminal.
-                { (NuclearResearchCenterConfig.ID, "meter"), ("meter", LightStyle.Orange) },
                 // How well the Data Miner's temperature suits it, which its art draws white.
                 { (DataMinerConfig.ID, "meter"), ("meter_fill", LightStyle.White) },
-                // The oxygen of the Oxygen Mask Dock, and of the Lead Suit Dock, whose battery
-                // charge the game calls its petrol.
-                { (OxygenMaskLockerConfig.ID, "meter"), ("meter", LightStyle.Green) },
+                // The two halves of the ring on the Jet Suit Dock.
+                { (JetSuitLockerConfig.ID, "meter_oxygen"),
+                    ("meter_oxygen_bloom", LightStyle.NoGlow) },
+                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.NoGlow) },
+                // The oxygen and battery charge of the Lead Suit Dock. The game calls the charge
+                // its petrol.
                 { (LeadSuitLockerConfig.ID, "meter_oxygen"),
                     ("meter_target_top", LightStyle.Cyan) },
                 { (LeadSuitLockerConfig.ID, "meter_petrol"),
                     ("meter_target_side", LightStyle.Green) },
-                // The two halves of the ring on the Jet Suit Dock.
-                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.NoGlow) },
-                { (JetSuitLockerConfig.ID, "meter_oxygen"),
-                    ("meter_oxygen_bloom", LightStyle.NoGlow) },
+                // The radbolts held by the Materials Study Terminal.
+                { (NuclearResearchCenterConfig.ID, "meter"), ("meter", LightStyle.Orange) },
+                // The oxygen of the Oxygen Mask Dock.
+                { (OxygenMaskLockerConfig.ID, "meter"), ("meter", LightStyle.Green) },
                 #endregion
 
                 #region Utilities
-                // The back pressure of the Oil Well, and the Marine Drill's progress.
+                // The back pressure of the Oil Well.
                 { (OilWellCapConfig.ID, "meter"), ("meter_fill", LightStyle.Red) },
-                { (UnderwaterVentDrillConfig.ID, "meter"),
-                    ("meter_light", LightStyle.BlueWhite) },
                 // The chlorine left in the Ore Scrubber.
                 { (OreScrubberConfig.ID, "meter_clean"), ("meter_clean_fill", LightStyle.Green) },
+                // The Marine Drill's progress.
+                { (UnderwaterVentDrillConfig.ID, "meter"),
+                    ("meter_light", LightStyle.BlueWhite) },
                 #endregion
 
                 #region Rocketry

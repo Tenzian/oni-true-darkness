@@ -556,10 +556,10 @@ namespace OniTrueDarkness
             new Dictionary<string, Vector2[]>
             {
                 #region Power
-                { WoodGasGeneratorConfig.ID,
-                    At(-0.25f, 2.73f, 0.25f, 2.73f) },
                 { PeatGeneratorConfig.ID,
                     At(1.04f, 1.75f, 1.04f, 2.25f) },
+                { WoodGasGeneratorConfig.ID,
+                    At(-0.25f, 2.73f, 0.25f, 2.73f) },
                 #endregion
             };
 

@@ -7,7 +7,7 @@ namespace OniTrueDarkness
 {
     #region Buildings as they spawn
 
-    // The one patch on the game's buildings as they spawn, which lights each from the lamp tables,
+    // The one patch on the game's buildings as they spawn, which lights each from the lamp table,
     // and by the method for it if it has one.
     [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
     public static class BuildingComplete_OnSpawn_Patch
@@ -22,10 +22,10 @@ namespace OniTrueDarkness
 
                 #region Power
                 { HydrogenGeneratorConfig.ID, BuildingLamps.LightHydrogenGenerator },
-                { SmallElectrobankDischargerConfig.ID,
-                    BuildingLamps.GreenRedLamp(new Vector2(-0.25f, 0.1f)) },
                 { LargeElectrobankDischargerConfig.ID,
                     BuildingLamps.GreenRedLamp(new Vector2(0.1f, 0.75f)) },
+                { SmallElectrobankDischargerConfig.ID,
+                    BuildingLamps.GreenRedLamp(new Vector2(-0.25f, 0.1f)) },
                 #endregion
 
                 #region Ventilation
@@ -33,20 +33,20 @@ namespace OniTrueDarkness
                 #endregion
 
                 #region Medicine
-                { OilChangerConfig.ID, BuildingLamps.LightLubricationStation },
                 { AdvancedDoctorStationConfig.ID, BuildingLamps.LightDiseaseClinic },
+                { OilChangerConfig.ID, BuildingLamps.LightLubricationStation },
                 #endregion
 
                 #region Operations
-                { ResetSkillsStationConfig.ID, BuildingLamps.LightSkillScrubber },
-                { RemoteWorkerDockConfig.ID, BuildingLamps.LightRemoteDock },
                 { AdvancedCraftingTableConfig.ID, BuildingLamps.LightSolderingStation },
+                { RemoteWorkerDockConfig.ID, BuildingLamps.LightRemoteDock },
+                { ResetSkillsStationConfig.ID, BuildingLamps.LightSkillScrubber },
                 #endregion
 
                 #region Utilities
-                { UnderwaterVentDrillConfig.ID, BuildingLamps.LightMarineDrill },
-                { LiquidHeaterConfig.ID, BuildingLamps.LightTepidizer },
                 { IceMachineConfig.ID, BuildingLamps.LightIceMaker },
+                { LiquidHeaterConfig.ID, BuildingLamps.LightTepidizer },
+                { UnderwaterVentDrillConfig.ID, BuildingLamps.LightMarineDrill },
                 #endregion
 
                 #region Automation
@@ -56,27 +56,27 @@ namespace OniTrueDarkness
                 #region Rocketry
                 { ClusterTelescopeConfig.ID, RocketryLights.LightTelescope },
                 { ClusterTelescopeEnclosedConfig.ID, RocketryLights.LightEnclosedTelescope },
+                { LaunchPadConfig.ID, RocketryLights.LightRocketPlatform },
+                { MissileLauncherConfig.ID, RocketryLights.LightMeteorBlaster },
                 { MissionControlConfig.ID, RocketryLights.LightMissionControl },
                 { MissionControlClusterConfig.ID, RocketryLights.LightMissionControl },
-                { LaunchPadConfig.ID, RocketryLights.LightRocketPlatform },
+                { RailGunConfig.ID, RocketryLights.LightInterplanetaryLauncher },
                 { RoboPilotCommandModuleConfig.ID, RocketryLights.LightRoboPilot },
                 { RocketControlStationConfig.ID, RocketryLights.LightControlStation },
-                { RailGunConfig.ID, RocketryLights.LightInterplanetaryLauncher },
-                { MissileLauncherConfig.ID, RocketryLights.LightMeteorBlaster },
                 #endregion
 
                 #region Rocket modules
-                { RoboPilotModuleConfig.ID, RocketryLights.LightRoboPilot },
                 { OrbitalCargoModuleConfig.ID, RocketryLights.LightOrbitalCargoModule },
-                { ScoutModuleConfig.ID, RocketryLights.LightRoversModule },
                 { ResearchClusterModuleConfig.ID, RocketryLights.LightResearchModule },
+                { RoboPilotModuleConfig.ID, RocketryLights.LightRoboPilot },
+                { ScoutModuleConfig.ID, RocketryLights.LightRoversModule },
                 #endregion
 
                 #region Radiation
-                { HighEnergyParticleSpawnerConfig.ID, RadiationLights.LightGenerator },
+                { HEPBridgeTileConfig.ID, RadiationLights.Redirector(new Vector2(0.48f, 0.51f)) },
                 { HighEnergyParticleRedirectorConfig.ID,
                     RadiationLights.Redirector(new Vector2(0f, 0.57f)) },
-                { HEPBridgeTileConfig.ID, RadiationLights.Redirector(new Vector2(0.48f, 0.51f)) },
+                { HighEnergyParticleSpawnerConfig.ID, RadiationLights.LightGenerator },
                 #endregion
 
                 #region Insulated Radbolt Joint Plate mod
@@ -92,8 +92,7 @@ namespace OniTrueDarkness
             var anim = __instance.GetComponent<KBatchedAnimController>();
             string id = __instance.PrefabID().Name;
 
-            AnimationLamps.Add(owner, anim, id);
-            SpriteLamps.Add(owner, anim, id);
+            LampTable.Add(owner, anim, id);
             if (OneOffs.TryGetValue(id, out var light))
             {
                 light(owner, anim);
