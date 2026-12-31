@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using UnityEngine;
 
 namespace OniTrueDarkness
@@ -11,40 +10,8 @@ namespace OniTrueDarkness
     // The lamps of rocket modules, and of the buildings that serve them, that need more to go by
     // than a sprite being drawn: some change only which picture of the sprite is shown, and some
     // move. Places are in tiles from the origin of the art.
-    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
-    public static class BuildingComplete_OnSpawn_Rocketry_Patch
+    public static class RocketryLights
     {
-        private static readonly Dictionary<string, Action<GameObject, KBatchedAnimController>>
-            Buildings = new Dictionary<string, Action<GameObject, KBatchedAnimController>>
-            {
-                #region Rocketry
-                { ClusterTelescopeConfig.ID, LightTelescope },
-                { ClusterTelescopeEnclosedConfig.ID, LightEnclosedTelescope },
-                { MissionControlConfig.ID, LightMissionControl },
-                { MissionControlClusterConfig.ID, LightMissionControl },
-                { LaunchPadConfig.ID, LightRocketPlatform },
-                { RoboPilotCommandModuleConfig.ID, LightRoboPilot },
-                { RocketControlStationConfig.ID, LightControlStation },
-                { RailGunConfig.ID, LightInterplanetaryLauncher },
-                { MissileLauncherConfig.ID, LightMeteorBlaster },
-                #endregion
-
-                #region Rocket modules
-                { RoboPilotModuleConfig.ID, LightRoboPilot },
-                { OrbitalCargoModuleConfig.ID, LightOrbitalCargoModule },
-                { ScoutModuleConfig.ID, LightRoversModule },
-                { ResearchClusterModuleConfig.ID, LightResearchModule },
-                #endregion
-            };
-
-        public static void Postfix(BuildingComplete __instance)
-        {
-            if (Buildings.TryGetValue(__instance.PrefabID().Name, out var light))
-            {
-                light(__instance.gameObject, __instance.GetComponent<KBatchedAnimController>());
-            }
-        }
-
         // A bulb or indicator, as against the screens, glows and gauges that Lamp lights.
         private static void Bulb(
             GameObject owner, Func<Color> colour, float across, float up, params Vector2[] tiles)
@@ -99,7 +66,7 @@ namespace OniTrueDarkness
 
         // The screens of the Rocket Control Station while it is flown from, and the glow that fills
         // it while it calls for a pilot or flies itself.
-        private static void LightControlStation(GameObject owner, KBatchedAnimController anim)
+        public static void LightControlStation(GameObject owner, KBatchedAnimController anim)
         {
             Lamp(owner, () => While(IsDrawn(anim, "screen_glow1"), LightStyle.Green), -0.6f, 0.9f);
             Lamp(owner, () => While(IsDrawn(anim, "screen_glow2"), LightStyle.Orange), 0.6f, 0.8f);
@@ -126,7 +93,7 @@ namespace OniTrueDarkness
         }
 
         // The one indicator, which moves to the other side of the dome as it turns.
-        private static void LightEnclosedTelescope(GameObject owner, KBatchedAnimController anim)
+        public static void LightEnclosedTelescope(GameObject owner, KBatchedAnimController anim)
         {
             // It is on the border between two rows of tiles. Its light stays on the side where it
             // rests.
@@ -140,7 +107,7 @@ namespace OniTrueDarkness
         }
 
         // Its lamp is yellow when on, and a red one below it shows that it is cooling down.
-        private static void LightInterplanetaryLauncher(
+        public static void LightInterplanetaryLauncher(
             GameObject owner, KBatchedAnimController anim)
         {
             StateLight.Add(owner, () => Drawn(anim, "light_bloom")
@@ -154,7 +121,7 @@ namespace OniTrueDarkness
         // One lamp, which the art draws green while ready, red as it cools or cannot work, yellow
         // as it fires, and grey while out of ammunition. The next column of tiles holds the gauges
         // of both kinds of ammunition: the striped one, and the right half of the five rockets.
-        private static void LightMeteorBlaster(GameObject owner, KBatchedAnimController anim)
+        public static void LightMeteorBlaster(GameObject owner, KBatchedAnimController anim)
         {
             StateLight.Add(owner, () => IsDrawn(anim, "light", 0) ? LightStyle.Green
                     : IsDrawn(anim, "light", 1) ? LightStyle.Red
@@ -177,7 +144,7 @@ namespace OniTrueDarkness
             }
         }
 
-        private static void LightMissionControl(GameObject owner, KBatchedAnimController anim)
+        public static void LightMissionControl(GameObject owner, KBatchedAnimController anim)
         {
             Lamp(owner, () => While(IsDrawn(anim, "screen_left", 1), LightStyle.Green),
                 -1.04f, 2.1f);
@@ -186,7 +153,7 @@ namespace OniTrueDarkness
         }
 
         // Two lamps that take turns to blink, drawn with the one symbol.
-        private static void LightOrbitalCargoModule(GameObject owner, KBatchedAnimController anim)
+        public static void LightOrbitalCargoModule(GameObject owner, KBatchedAnimController anim)
         {
             Color BlinkColour(bool right)
             {
@@ -199,7 +166,7 @@ namespace OniTrueDarkness
         }
 
         // Two buttons in one tile, which share a light so that it is no brighter while both show.
-        private static void LightResearchModule(GameObject owner, KBatchedAnimController anim)
+        public static void LightResearchModule(GameObject owner, KBatchedAnimController anim)
         {
             Bulb(owner, () => IsDrawn(anim, "button_red_fx") ? LightStyle.Red
                 : While(IsDrawn(anim, "button_blue_fx"), LightStyle.Blue), 0.75f, 0.65f);
@@ -207,20 +174,20 @@ namespace OniTrueDarkness
 
         // A lamp that runs around the rim as the rocket is readied and launched. The databank gauge
         // is lit with the other gauges.
-        private static void LightRoboPilot(GameObject owner, KBatchedAnimController anim)
+        public static void LightRoboPilot(GameObject owner, KBatchedAnimController anim)
         {
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow_fx"), LightStyle.Yellow))
                 .Point()
                 .Follow("glow_fx");
         }
 
-        private static void LightRocketPlatform(GameObject owner, KBatchedAnimController anim)
+        public static void LightRocketPlatform(GameObject owner, KBatchedAnimController anim)
         {
             Lamp(owner, () => While(IsDrawn(anim, "screen", 1), LightStyle.Cyan), 0f, 1.67f);
         }
 
         // The cyan and red diamonds of the Rover's Module.
-        private static void LightRoversModule(GameObject owner, KBatchedAnimController anim)
+        public static void LightRoversModule(GameObject owner, KBatchedAnimController anim)
         {
             // The cyan one is on a corner, and the red one on the border between two columns.
             Bulb(owner, () => While(IsDrawn(anim, "blink", 0), LightStyle.Cyan), 0.4f, 2.1f,
@@ -231,7 +198,7 @@ namespace OniTrueDarkness
         }
 
         // The lens, which moves from one side to the other as the dish turns.
-        private static void LightTelescope(GameObject owner, KBatchedAnimController anim)
+        public static void LightTelescope(GameObject owner, KBatchedAnimController anim)
         {
             StateLight.Add(owner, () => While(IsDrawn(anim, "glow"), LightStyle.Cyan))
                 .Point()

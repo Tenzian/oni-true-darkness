@@ -160,23 +160,16 @@ namespace OniTrueDarkness
 
     // The lamp on the tip of the Space Scanner's antenna, which the dish carries as it turns. The
     // art blinks it, and the light is steady.
-    [HarmonyPatch(typeof(BuildingComplete), "OnSpawn")]
-    public static class BuildingComplete_OnSpawn_Scanner_Patch
+    public static class ScannerLights
     {
-        public static void Postfix(BuildingComplete __instance)
+        public static void Add(GameObject owner, KBatchedAnimController anim)
         {
-            if (__instance.Def.PrefabID != CometDetectorConfig.ID)
-            {
-                return;
-            }
-
-            var anim = __instance.GetComponent<KBatchedAnimController>();
             Color TipColour()
             {
                 return anim.Draws("light_blink") ? LightStyle.Cyan : Color.clear;
             }
 
-            StateLight.Add(__instance.gameObject, TipColour)
+            StateLight.Add(owner, TipColour)
                 .Point(new Vector2(-0.25f, 4.3f), new Vector2(0.25f, 4.3f))
                 .Follow("light_blink");
         }
