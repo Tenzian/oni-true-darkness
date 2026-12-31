@@ -251,7 +251,8 @@ namespace OniTrueDarkness
                 return anim.currentAnim == "suit_in_use" ? LightStyle.Red : LightStyle.Yellow;
             }
 
-            StateLight.Add(__instance.gameObject, LampColour).Point().Pin(new Vector2(0f, 2.67f));
+            // Diffuse, as docks stand in rows, where point lamps add up to too much.
+            StateLight.Add(__instance.gameObject, LampColour).Pin(new Vector2(0f, 2.67f));
         }
     }
 
