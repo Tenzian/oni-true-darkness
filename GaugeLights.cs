@@ -401,24 +401,25 @@ namespace OniTrueDarkness
         private static readonly Dictionary<(Tag Building, string Meter), (string Symbol, Color Colour)>
             NamedGauges = new Dictionary<(Tag, string), (string, Color)>
             {
+                #region Base
                 // The ring in the corner of the Storage Tile.
                 { (StorageTileConfig.ID, "meter"), ("meter", LightStyle.Green) },
-                // The milk in the Aquatic Critter Fountain, which the game tints white.
-                { (UnderwaterMilkFeederConfig.ID, "meter"), ("meter_fill", LightStyle.BlueWhite) },
-                // The germ level and the robot's progress on the Biobot Builder.
-                { (MorbRoverMakerConfig.ID, "meter_germs"), ("meter_germs_fill", LightStyle.Green) },
-                { (MorbRoverMakerConfig.ID, "meter_robot"), ("meter_robot_fill", LightStyle.Blue) },
-                // The two halves of the ring on the Jet Suit Dock.
-                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.NoGlow) },
-                { (JetSuitLockerConfig.ID, "meter_oxygen"),
-                    ("meter_oxygen_bloom", LightStyle.NoGlow) },
-                // The Printerceptor's count of interceptions.
-                { (HijackedHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Magenta) },
+                // The charge of the Mini-Pod towards its next delivery.
+                { (ExobaseHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Yellow) },
                 // The store of brackwax on the Transit Tube Access.
                 { (TravelTubeEntranceConfig.ID, "wax_meter"), ("wax_meter_fill", LightStyle.Teal) },
-                // The charge of the Printing Pod and the Mini-Pod towards their next delivery.
-                { (HeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Yellow) },
-                { (ExobaseHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Yellow) },
+                #endregion
+
+                #region Farming
+                // The milk in the Aquatic Critter Fountain, which the game tints white.
+                { (UnderwaterMilkFeederConfig.ID, "meter"), ("meter_fill", LightStyle.BlueWhite) },
+                #endregion
+
+                #region Operations
+                // The radbolts held by the Materials Study Terminal.
+                { (NuclearResearchCenterConfig.ID, "meter"), ("meter", LightStyle.Orange) },
+                // How well the Data Miner's temperature suits it, which its art draws white.
+                { (DataMinerConfig.ID, "meter"), ("meter_fill", LightStyle.White) },
                 // The oxygen of the Oxygen Mask Dock, and of the Lead Suit Dock, whose battery
                 // charge the game calls its petrol.
                 { (OxygenMaskLockerConfig.ID, "meter"), ("meter", LightStyle.Green) },
@@ -426,19 +427,40 @@ namespace OniTrueDarkness
                     ("meter_target_top", LightStyle.Cyan) },
                 { (LeadSuitLockerConfig.ID, "meter_petrol"),
                     ("meter_target_side", LightStyle.Green) },
-                // The radbolts held by the Materials Study Terminal.
-                { (NuclearResearchCenterConfig.ID, "meter"), ("meter", LightStyle.Orange) },
-                // How well the Data Miner's temperature suits it, which its art draws white.
-                { (DataMinerConfig.ID, "meter"), ("meter_fill", LightStyle.White) },
-                // The chlorine left in the Ore Scrubber.
-                { (OreScrubberConfig.ID, "meter_clean"), ("meter_clean_fill", LightStyle.Green) },
+                // The two halves of the ring on the Jet Suit Dock.
+                { (JetSuitLockerConfig.ID, "meter_petrol"), ("meter_petrol_bloom", LightStyle.NoGlow) },
+                { (JetSuitLockerConfig.ID, "meter_oxygen"),
+                    ("meter_oxygen_bloom", LightStyle.NoGlow) },
+                #endregion
+
+                #region Utilities
                 // The back pressure of the Oil Well, and the Marine Drill's progress.
                 { (OilWellCapConfig.ID, "meter"), ("meter_fill", LightStyle.Red) },
                 { (UnderwaterVentDrillConfig.ID, "meter"),
                     ("meter_light", LightStyle.BlueWhite) },
-                // The databanks of the two Robo-Pilot Modules.
-                { (RoboPilotModuleConfig.ID, "meter"), ("meter", LightStyle.Green) },
+                // The chlorine left in the Ore Scrubber.
+                { (OreScrubberConfig.ID, "meter_clean"), ("meter_clean_fill", LightStyle.Green) },
+                #endregion
+
+                #region Rocketry
+                // The databanks of the Robo-Pilot Capsule.
                 { (RoboPilotCommandModuleConfig.ID, "meter"), ("meter", LightStyle.Green) },
+                #endregion
+
+                #region Rocket modules
+                // The databanks of the Robo-Pilot Module.
+                { (RoboPilotModuleConfig.ID, "meter"), ("meter", LightStyle.Green) },
+                #endregion
+
+                #region Not in a build menu
+                // The charge of the Printing Pod towards its next delivery.
+                { (HeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Yellow) },
+                // The Printerceptor's count of interceptions.
+                { (HijackedHeadquartersConfig.ID, "meter"), ("meter_fill", LightStyle.Magenta) },
+                // The germ level and the robot's progress on the Biobot Builder.
+                { (MorbRoverMakerConfig.ID, "meter_germs"), ("meter_germs_fill", LightStyle.Green) },
+                { (MorbRoverMakerConfig.ID, "meter_robot"), ("meter_robot_fill", LightStyle.Blue) },
+                #endregion
             };
 
         public static void Postfix(

@@ -274,32 +274,36 @@ namespace OniTrueDarkness
         private static readonly Dictionary<string, (Color Colour, string[] LitIn, Vector2[] Tiles)[]>
             PointLamps = new Dictionary<string, (Color, string[], Vector2[])[]>
             {
-                // The Molecular Forge's panel lamp.
-                { SupermaterialRefineryConfig.ID, new[] {
-                    (LightStyle.Green, Powered, At(-1.75f, 2.15f)) } },
-                // The Water Sieve's bulb.
-                { WaterPurifierConfig.ID, new[] {
-                    (LightStyle.Yellow, Running, At(1.75f, 1.55f)) } },
-                // The Vulcanizer's dome.
-                { RubberMakerConfig.ID, new[] {
-                    (LightStyle.Yellow, Powered, At(0.98f, 2.8f)) } },
-                { DiamondPressConfig.ID, new[] {
-                    (LightStyle.Green, Powered, At(0f, 2.5f)) } },
-                // The Emulsifier's lamp.
-                { ChemicalRefineryConfig.ID, new[] {
-                    (LightStyle.Yellow, new[] { "on", "working_pre", "working_loop" },
-                        At(-1.74f, 2.62f)) } },
+                #region Base
                 // The lamp on the console of the Transit Tube Access.
                 { TravelTubeEntranceConfig.ID, new[] {
                     (LightStyle.Yellow,
                         new[] { "on", "working_pre", "working_loop", "working_pst", "wax" },
                         At(1.28f, 1.6f)) } },
-                // The Bleach Stone Hopper's lamp.
-                { ChlorinatorConfig.ID, new[] {
-                    (LightStyle.Red, new[] { "working_loop" }, At(1.25f, 1.43f)) } },
+                #endregion
+
+                #region Oxygen
                 // The Sublimation Station's pair of lamps.
                 { SublimationStationConfig.ID, new[] {
                     (LightStyle.Yellow, Powered, At(0.86f, 0.13f)) } },
+                #endregion
+
+                #region Power
+                // The Wood Burner's lamp.
+                { WoodGasGeneratorConfig.ID, new[] {
+                    (LightStyle.Yellow, new[] { "working_loop" }, At(0.4f, 1.53f)) } },
+                // The orange and pink lamps on the end of the Tidal Turbine, across two tiles,
+                // lit while the tide is flowing out and giving it power.
+                { ReefGeneratorConfig.ID, new[] {
+                    (Color.Lerp(LightStyle.Orange, LightStyle.Magenta, 0.5f),
+                        new[] { "exhale_pre", "exhale_loop", "exhale_pst" },
+                        At(1f, 2.4f, 1.6f, 2.4f)) } },
+                // The Power Shutoff's dome.
+                { LogicPowerRelayConfig.ID, new[] {
+                    (LightStyle.Green, new[] { "on_pre", "on" }, At(0f, 0.66f)) } },
+                #endregion
+
+                #region Food
                 // The Microbe Musher's bulb.
                 { MicrobeMusherConfig.ID, new[] {
                     (LightStyle.Yellow, new[] { "working_loop" }, At(0.9f, 2.68f)) } },
@@ -309,6 +313,9 @@ namespace OniTrueDarkness
                 // The Dehydrator's lamp.
                 { FoodDehydratorConfig.ID, new[] {
                     (LightStyle.Yellow, Running, At(1f, 1.66f)) } },
+                #endregion
+
+                #region Farming
                 // The Farm Station's two lamps.
                 { FarmStationConfig.ID, new[] {
                     (LightStyle.Red, new[] { "off", "on" }, At(0.28f, 0.5f)),
@@ -327,29 +334,45 @@ namespace OniTrueDarkness
                 // The spotlight of the Aquatic Shearing Station.
                 { UnderwaterShearingStationConfig.ID, new[] {
                     (LightStyle.White, new[] { "working_loop" }, At(-0.7f, 2.2f)) } },
-                // The Power Shutoff's dome.
-                { LogicPowerRelayConfig.ID, new[] {
-                    (LightStyle.Green, new[] { "on_pre", "on" }, At(0f, 0.66f)) } },
-                // The Wood Burner's lamp.
-                { WoodGasGeneratorConfig.ID, new[] {
-                    (LightStyle.Yellow, new[] { "working_loop" }, At(0.4f, 1.53f)) } },
-                // The orange and pink lamps on the end of the Tidal Turbine, across two tiles,
-                // lit while the tide is flowing out and giving it power.
-                { ReefGeneratorConfig.ID, new[] {
-                    (Color.Lerp(LightStyle.Orange, LightStyle.Magenta, 0.5f),
-                        new[] { "exhale_pre", "exhale_loop", "exhale_pst" },
-                        At(1f, 2.4f, 1.6f, 2.4f)) } },
+                #endregion
+
+                #region Refinement
+                // The Water Sieve's bulb.
+                { WaterPurifierConfig.ID, new[] {
+                    (LightStyle.Yellow, Running, At(1.75f, 1.55f)) } },
+                // The Vulcanizer's dome.
+                { RubberMakerConfig.ID, new[] {
+                    (LightStyle.Yellow, Powered, At(0.98f, 2.8f)) } },
+                // The Bleach Stone Hopper's lamp.
+                { ChlorinatorConfig.ID, new[] {
+                    (LightStyle.Red, new[] { "working_loop" }, At(1.25f, 1.43f)) } },
+                // The Emulsifier's lamp.
+                { ChemicalRefineryConfig.ID, new[] {
+                    (LightStyle.Yellow, new[] { "on", "working_pre", "working_loop" },
+                        At(-1.74f, 2.62f)) } },
+                // The Molecular Forge's panel lamp.
+                { SupermaterialRefineryConfig.ID, new[] {
+                    (LightStyle.Green, Powered, At(-1.75f, 2.15f)) } },
+                // The Diamond Press's lamp.
+                { DiamondPressConfig.ID, new[] {
+                    (LightStyle.Green, Powered, At(0f, 2.5f)) } },
+                #endregion
+
+                #region Furniture
                 // The lamp in the roof of the Sauna's pod.
                 { SaunaConfig.ID, new[] {
                     (LightStyle.Yellow, Powered, At(-0.3f, 2.5f)) } },
+                #endregion
+
+                #region Operations
+                // The lens of the Materials Study Terminal.
+                { NuclearResearchCenterConfig.ID, new[] {
+                    (LightStyle.Green, Powered, At(-2f, 1.5f)) } },
                 // The Power Control Station's lamp, green while it can be used and red while not.
                 // It is between two tiles.
                 { PowerControlStationConfig.ID, new[] {
                     (LightStyle.Green, Powered, At(-0.25f, 0.78f, 0.25f, 0.78f)),
                     (LightStyle.Red, new[] { "off" }, At(-0.25f, 0.78f, 0.25f, 0.78f)) } },
-                // The lens of the Materials Study Terminal.
-                { NuclearResearchCenterConfig.ID, new[] {
-                    (LightStyle.Green, Powered, At(-2f, 1.5f)) } },
                 // The Artifact Analysis Station's lamp.
                 { ArtifactAnalysisStationConfig.ID, new[] {
                     (LightStyle.Green, new[] { "working_loop" }, At(1.75f, 0.75f)) } },
@@ -357,16 +380,21 @@ namespace OniTrueDarkness
                 { MissileFabricatorConfig.ID, new[] {
                     (LightStyle.Blue, Powered, At(2.05f, 0.85f)),
                     (LightStyle.Yellow, Powered, At(2.75f, 2.32f)) } },
+                #endregion
+
+                #region Radiation
                 // The status lamps on the side of the Uranium Centrifuge.
                 { UraniumCentrifugeConfig.ID, new[] {
                     (LightStyle.Green, Powered,
                         At(1.2f, 1.75f, 1.7f, 1.75f, 1.2f, 2.25f, 1.7f, 2.25f)) } },
+                #endregion
             };
 
         // The diffuse glows of each building, with a light for each tile that each reaches.
         private static readonly Dictionary<string, (Color Colour, string[] LitIn, Vector2[] Places)[]>
             DiffuseLamps = new Dictionary<string, (Color, string[], Vector2[])[]>
             {
+                #region Base
                 // The lamps of airlock doors are diffuse, as a closed door is solid: from there a
                 // point lamp's light would miss the tiles touching it, but not those beyond them.
                 // The Mechanized Airlock's lamp. It slides out of sight as the door opens.
@@ -374,29 +402,29 @@ namespace OniTrueDarkness
                     (LightStyle.Green, new[] { "closed" }, At(0f, 1.49f)),
                     (LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst" },
                         At(0f, 1.49f)) } },
-                // Peter Han's Airlock Door and its insulated version.
-                { "PAirlockDoor", AirlockLamps },
-                { "PAirlockDoorInsulated", AirlockLamps },
-                // The oven door.
-                { GlassForgeConfig.ID, new[] {
-                    (LightStyle.Orange, Working, At(1.2f, 1.6f, 1.8f, 1.6f)) } },
-                // The chamber and embers.
-                { KilnConfig.ID, new[] {
-                    (LightStyle.Orange, Working, At(-0.5f, 0.8f, 0.5f, 0.8f)) } },
-                // The burner.
-                { OilRefineryConfig.ID, new[] {
-                    (LightStyle.Orange, Running, At(-1.3f, 1.4f, -0.6f, 1.4f)) } },
-                // The burner, and the bar on top of the tank.
-                { EthanolDistilleryConfig.ID, new[] {
-                    (LightStyle.Orange, Running, At(0.85f, 0.55f, 1.6f, 0.55f)),
-                    (LightStyle.Green, Running, At(-1.5f, 2.55f)) } },
-                // The porthole.
-                { OxyliteRefineryConfig.ID, new[] {
-                    (LightStyle.Cyan, Running, At(-0.75f, 0.9f, -0.25f, 0.9f)) } },
-                // The Molecular Forge's rods and core.
-                { SupermaterialRefineryConfig.ID, new[] {
-                    (LightStyle.Cyan, Running, At(-0.6f, 0.85f, 0.45f, 0.85f)),
-                    (LightStyle.Green, Running, At(-0.5f, 3.4f, 0.5f, 3.4f)) } },
+                #endregion
+
+                #region Power
+                // The Wood Burner's fire door.
+                { WoodGasGeneratorConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(-0.53f, 1.08f)) } },
+                // The Peat Burner's fire door.
+                { PeatGeneratorConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(-0.85f, 0.45f)) } },
+                // The plasma chambers of the dischargers, which arc while they discharge: the
+                // sphere of the Large one and the cylinder of the Compact one.
+                { LargeElectrobankDischargerConfig.ID, new[] {
+                    (LightStyle.BlueWhite, Working, At(-0.73f, 1.8f)) } },
+                { SmallElectrobankDischargerConfig.ID, new[] {
+                    (LightStyle.BlueWhite, new[] { "working_loop" }, At(-0.39f, 0.78f)) } },
+                // The two round lightning signs of the transformers, lit while they hold power.
+                { PowerTransformerConfig.ID, new[] {
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
+                { PowerTransformerSmallConfig.ID, new[] {
+                    (LightStyle.Yellow, Working, At(-0.53f, 1.46f, 0.68f, 0.45f)) } },
+                #endregion
+
+                #region Food
                 // The strip of heat along the Electric Grill.
                 { CookingStationConfig.ID, new[] {
                     (LightStyle.Orange, new[] { "working_loop" },
@@ -409,15 +437,18 @@ namespace OniTrueDarkness
                 { GourmetCookingStationConfig.ID, new[] {
                     (LightStyle.Orange, Running, At(-0.45f, 0.7f)),
                     (LightStyle.Yellow, Working, At(1.12f, 0.94f)) } },
+                // The screen on the Spice Grinder's mill.
+                { SpiceGrinderConfig.ID, new[] {
+                    (LightStyle.Teal, Running, At(-0.17f, 2.14f)) } },
                 // The small green and orange lamps on the Dehydrator's base, which share one dim
                 // light, and the glow over the food in its window.
                 { FoodDehydratorConfig.ID, new[] {
                     (LightStyle.Yellow, Running, new[] { DehydratorBaseLamps }),
                     (LightStyle.Yellow, new[] { "working_loop" },
                         At(-0.9f, 1.6f, -0.9f, 2.3f)) } },
-                // The screen on the Spice Grinder's mill.
-                { SpiceGrinderConfig.ID, new[] {
-                    (LightStyle.Teal, Running, At(-0.17f, 2.14f)) } },
+                #endregion
+
+                #region Farming
                 // The bubbles in the Farm Station's screen.
                 { FarmStationConfig.ID, new[] {
                     (LightStyle.Green, new[] { "working_loop" }, At(0.55f, 1.55f)) } },
@@ -431,44 +462,39 @@ namespace OniTrueDarkness
                 // The beam of the Aquatic Shearing Station's spotlight.
                 { UnderwaterShearingStationConfig.ID, new[] {
                     (LightStyle.White, new[] { "working_loop" }, At(-0.7f, 0.6f)) } },
-                // The two round lightning signs of the transformers, lit while they hold power.
-                { PowerTransformerConfig.ID, new[] {
-                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
-                { PowerTransformerSmallConfig.ID, new[] {
-                    (LightStyle.Yellow, Working, At(-0.53f, 1.46f, 0.68f, 0.45f)) } },
-                // Giga-watt Wire's two transformers, which wear the art of the large one.
-                { "PowerTransformer2MW", new[] {
-                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
-                { "PowerTransformer100kW", new[] {
-                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
-                // The plasma chambers of the dischargers, which arc while they discharge: the
-                // sphere of the Large one and the cylinder of the Compact one.
-                { LargeElectrobankDischargerConfig.ID, new[] {
-                    (LightStyle.BlueWhite, Working, At(-0.73f, 1.8f)) } },
-                { SmallElectrobankDischargerConfig.ID, new[] {
-                    (LightStyle.BlueWhite, new[] { "working_loop" }, At(-0.39f, 0.78f)) } },
-                // The Wood Burner's fire door.
-                { WoodGasGeneratorConfig.ID, new[] {
-                    (LightStyle.Orange, Running, At(-0.53f, 1.08f)) } },
-                // The Peat Burner's fire door.
-                { PeatGeneratorConfig.ID, new[] {
-                    (LightStyle.Orange, Running, At(-0.85f, 0.45f)) } },
+                #endregion
+
+                #region Refinement
+                // The burner, and the bar on top of the tank.
+                { EthanolDistilleryConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(0.85f, 0.55f, 1.6f, 0.55f)),
+                    (LightStyle.Green, Running, At(-1.5f, 2.55f)) } },
+                // The chamber and embers.
+                { KilnConfig.ID, new[] {
+                    (LightStyle.Orange, Working, At(-0.5f, 0.8f, 0.5f, 0.8f)) } },
+                // The oven door.
+                { GlassForgeConfig.ID, new[] {
+                    (LightStyle.Orange, Working, At(1.2f, 1.6f, 1.8f, 1.6f)) } },
+                // The burner.
+                { OilRefineryConfig.ID, new[] {
+                    (LightStyle.Orange, Running, At(-1.3f, 1.4f, -0.6f, 1.4f)) } },
+                // The porthole.
+                { OxyliteRefineryConfig.ID, new[] {
+                    (LightStyle.Cyan, Running, At(-0.75f, 0.9f, -0.25f, 0.9f)) } },
+                // The Molecular Forge's rods and core.
+                { SupermaterialRefineryConfig.ID, new[] {
+                    (LightStyle.Cyan, Running, At(-0.6f, 0.85f, 0.45f, 0.85f)),
+                    (LightStyle.Green, Running, At(-0.5f, 3.4f, 0.5f, 3.4f)) } },
+                #endregion
+
+                #region Furniture
                 // The violet glows at the base and top of the Vertical Wind Tunnel.
                 { VerticalWindTunnelConfig.ID, new[] {
                     (LightStyle.Magenta, Powered,
                         At(-1f, 0.5f, 0f, 0.5f, 1f, 0.5f, -1f, 5.3f, 0f, 5.3f, 1f, 5.3f)) } },
-                // The arrows of the Oxygen Mask and Lead Suit Checkpoints, which light as a
-                // Duplicant passes.
-                { OxygenMaskMarkerConfig.ID, new[] {
-                    (Color.Lerp(LightStyle.Green, LightStyle.Yellow, 0.5f), Working,
-                        At(0f, 1.85f)) } },
-                { LeadSuitMarkerConfig.ID, new[] {
-                    (LightStyle.Green, Working, At(-0.25f, 3.05f, 0.25f, 3.05f)) } },
-                // The wood fire under the Ice Liquefier, alight while it boils.
-                { IceKettleConfig.ID, new[] {
-                    (LightStyle.Orange,
-                        new[] { "boiling_pre", "boiling_loop", "boiling_pst" },
-                        At(0.15f, 0.3f)) } },
+                #endregion
+
+                #region Operations
                 // The screen and overhead light of the Remote Controller.
                 { RemoteWorkTerminalConfig.ID, new[] {
                     (LightStyle.Magenta, Controlling,
@@ -478,39 +504,82 @@ namespace OniTrueDarkness
                 { SuitFabricatorConfig.ID, new[] {
                     (LightStyle.Green, new[] { "working_loop" }, At(-1.47f, 0.2f)),
                     (LightStyle.Cyan, Powered, At(1.44f, 1.45f)) } },
+                // The arrows of the Oxygen Mask and Lead Suit Checkpoints, which light as a
+                // Duplicant passes.
+                { OxygenMaskMarkerConfig.ID, new[] {
+                    (Color.Lerp(LightStyle.Green, LightStyle.Yellow, 0.5f), Working,
+                        At(0f, 1.85f)) } },
+                { LeadSuitMarkerConfig.ID, new[] {
+                    (LightStyle.Green, Working, At(-0.25f, 3.05f, 0.25f, 3.05f)) } },
+                #endregion
+
+                #region Utilities
+                // The wood fire under the Ice Liquefier, alight while it boils.
+                { IceKettleConfig.ID, new[] {
+                    (LightStyle.Orange,
+                        new[] { "boiling_pre", "boiling_loop", "boiling_pst" },
+                        At(0.15f, 0.3f)) } },
+                #endregion
+
+                #region Radiation
                 // The green front of the Radiation Lamp.
                 { RadiationLightConfig.ID, new[] {
                     (LightStyle.Green, new[] { "on" }, At(0.4f, 0.6f)) } },
-                // The two windows of the Uranium Centrifuge.
-                { UraniumCentrifugeConfig.ID, new[] {
-                    (LightStyle.Green, Working, At(-0.57f, 1.76f, -0.99f, 3.52f)) } },
                 // The four pads about the head of the Manual Radbolt Generator.
                 { ManualHighEnergyParticleSpawnerConfig.ID, new[] {
                     (LightStyle.Green, Working, At(0f, 2.6f)) } },
-                // The honeycomb of the Radbolt Generator, while it takes in radiation.
-                { HighEnergyParticleSpawnerConfig.ID, new[] {
-                    (LightStyle.Green, Working, At(0f, 0.4f)) } },
                 // The two console screens of the Research Reactor.
                 { NuclearReactorConfig.ID, new[] {
                     (LightStyle.Teal, Intact, At(0.82f, 1.17f, 2.45f, 3.43f)) } },
+                // The two windows of the Uranium Centrifuge.
+                { UraniumCentrifugeConfig.ID, new[] {
+                    (LightStyle.Green, Working, At(-0.57f, 1.76f, -0.99f, 3.52f)) } },
+                // The honeycomb of the Radbolt Generator, while it takes in radiation.
+                { HighEnergyParticleSpawnerConfig.ID, new[] {
+                    (LightStyle.Green, Working, At(0f, 0.4f)) } },
+                #endregion
+
+                #region Airlock Door mod
+                // Peter Han's Airlock Door and its insulated version.
+                { "PAirlockDoor", AirlockLamps },
+                { "PAirlockDoorInsulated", AirlockLamps },
+                #endregion
+
+                #region Giga-watt Wire mod
+                // Giga-watt Wire's two transformers, which wear the art of the large one.
+                { "PowerTransformer2MW", new[] {
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
+                { "PowerTransformer100kW", new[] {
+                    (LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
+                #endregion
             };
 
         // Lamps in front of nearly white art, which more colour alone cannot tint.
         private static readonly HashSet<(string, Vector2)> Pale = new HashSet<(string, Vector2)>
         {
+            #region Farming
             (GeneticAnalysisStationConfig.ID, new Vector2(2.88f, 0.84f)),
+            #endregion
+
+            #region Refinement
             (SupermaterialRefineryConfig.ID, new Vector2(-1.75f, 2.15f)),
+            #endregion
         };
 
         // Buildings whose glows are given half the brightness. The Compact Discharger's shares its
         // one tile with the lights of its gauge and lamp.
         private static readonly HashSet<string> Halved = new HashSet<string>
         {
-            PowerTransformerConfig.ID,
+            #region Power
+            SmallElectrobankDischargerConfig.ID,
             PowerTransformerSmallConfig.ID,
+            PowerTransformerConfig.ID,
+            #endregion
+
+            #region Giga-watt Wire mod
             "PowerTransformer2MW",
             "PowerTransformer100kW",
-            SmallElectrobankDischargerConfig.ID,
+            #endregion
         };
 
         public static void Postfix(BuildingComplete __instance)
@@ -736,9 +805,14 @@ namespace OniTrueDarkness
         private static readonly Dictionary<string, Vector2> Places =
             new Dictionary<string, Vector2>
             {
+                #region Oxygen
                 { UnderwaterBreathingStationConfig.ID, new Vector2(0.6f, 0.61f) },
+                #endregion
+
+                #region Power
                 { SmallElectrobankDischargerConfig.ID, new Vector2(-0.25f, 0.1f) },
                 { LargeElectrobankDischargerConfig.ID, new Vector2(0.1f, 0.75f) },
+                #endregion
             };
 
         public static void Postfix(BuildingComplete __instance)
@@ -775,6 +849,13 @@ namespace OniTrueDarkness
         private static readonly Dictionary<string, (string Sprite, Color Colour, Vector2[] Tiles)[]>
             PointLamps = new Dictionary<string, (string, Color, Vector2[])[]>
             {
+                #region Refinement
+                // The Gleaner's lamp, which calls for it to be emptied.
+                { MilkFatSeparatorConfig.ID, new[] {
+                    ("glow", LightStyle.Green, At(-0.5f, 2.9f, -0.5f, 3.1f)) } },
+                #endregion
+
+                #region Furniture
                 // The Jukebot's five party lights, from left to right, which take turns.
                 { PhonoboxConfig.ID, new[] {
                     ("light_purple", LightStyle.Magenta, At(-2f, 1.5f)),
@@ -785,9 +866,24 @@ namespace OniTrueDarkness
                 // The lamp of the Space Cadet Centrifuge, which glows while it spins.
                 { AstronautTrainingCenterConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow, At(2.29f, 0.43f)) } },
+                #endregion
+
+                #region Operations
+                // The lamp on top of the Virtual Planetarium.
+                { DLC1CosmicResearchCenterConfig.ID, new[] {
+                    ("glowglow_fg", LightStyle.Cyan, At(-0.5f, 3.85f, 0.5f, 3.85f)) } },
+                // The Data Miner's lamp.
+                { DataMinerConfig.ID, new[] {
+                    ("lamp", LightStyle.Yellow, At(-0.77f, 2.1f)) } },
+                #endregion
+
+                #region Utilities
                 // The lamp while Sweepy sleeps in its dock.
                 { SweepBotStationConfig.ID, new[] {
                     ("green light", LightStyle.Green, At(0.78f, 0.65f)) } },
+                #endregion
+
+                #region Shipping
                 // The lamp on the Auto-Sweeper's antenna.
                 { SolidTransferArmConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow, At(-0.65f, 0.9f)) } },
@@ -798,53 +894,35 @@ namespace OniTrueDarkness
                 { SolidFilterConfig.ID, new[] {
                     ("light_bloom", LightStyle.Yellow,
                         At(0.25f, 0.75f, 0.75f, 0.75f, 0.25f, 1.25f, 0.75f, 1.25f)) } },
-                // The Data Miner's lamp.
-                { DataMinerConfig.ID, new[] {
-                    ("lamp", LightStyle.Yellow, At(-0.77f, 2.1f)) } },
-                // The Gleaner's lamp, which calls for it to be emptied.
-                { MilkFatSeparatorConfig.ID, new[] {
-                    ("glow", LightStyle.Green, At(-0.5f, 2.9f, -0.5f, 3.1f)) } },
-                // The lamp on top of the Virtual Planetarium.
-                { DLC1CosmicResearchCenterConfig.ID, new[] {
-                    ("glowglow_fg", LightStyle.Cyan, At(-0.5f, 3.85f, 0.5f, 3.85f)) } },
+                #endregion
+
+                #region Rocketry
                 // The Targeting Beacon's bulb, which blinks while it works.
                 { LandingBeaconConfig.ID, new[] {
                     ("light", LightStyle.Green, At(0f, 2.3f)) } },
+                #endregion
+
+                #region Rocket modules
                 // The beacon on the tip of the Solo Spacefarer Nosecone, which flashes while the
                 // rocket is ready to launch.
                 { HabitatModuleSmallConfig.ID, new[] {
                     ("light_glow", LightStyle.Red, At(0.12f, 2.64f)) } },
+                #endregion
             };
 
         // A diffuse glow has a light for each tile that it reaches.
         private static readonly Dictionary<string, (string Sprite, Color Colour, Vector2[] Places)[]>
             DiffuseLamps = new Dictionary<string, (string, Color, Vector2[])[]>
             {
+                #region Furniture
                 // The Arcade Cabinet's screen, and the sign above it.
                 { ArcadeMachineConfig.ID, new[] {
                     ("arcade_monitor_bloom", LightStyle.ScreenBlue,
                         At(-1f, 1.5f, 0f, 1.5f, 1f, 1.5f)),
                     ("arcade_fancy_light_bloom", LightStyle.Yellow, At(0f, 2.3f)) } },
-                // The Space Heater's coil.
-                { SpaceHeaterConfig.ID, new[] {
-                    ("halo_bloom", LightStyle.DeepOrange, At(-0.5f, 1.3f, 0.5f, 1.3f)) } },
-                // The glow as Sweepy empties into its dock.
-                { SweepBotStationConfig.ID, new[] {
-                    ("glow", LightStyle.Green, At(-0.5f, 0.5f, 0.5f, 0.5f)) } },
-                // The red panel on the Space Scanner, which flashes while it detects something.
-                { CometDetectorConfig.ID, new[] {
-                    ("meteor_flashing", LightStyle.Red, At(0.3f, 0.35f)) } },
-                // The rings and lamps of the Automation Broadcaster and Receiver, one tile each.
-                { LogicInterasteroidSenderConfig.ID, new[] {
-                    ("on_glow", LightStyle.Green, At(0f, 0.7f)) } },
-                { LogicInterasteroidReceiverConfig.ID, new[] {
-                    ("on_glow", LightStyle.Green, At(0f, 0.5f)) } },
-                // The panel on the base of the Auto-Miner.
-                { AutoMinerConfig.ID, new[] {
-                    ("light_bloom", LightStyle.Yellow, At(-0.73f, 0.46f)) } },
-                // The scanner stripes of the Conveyor Meter, while items pass.
-                { SolidLimitValveConfig.ID, new[] {
-                    ("light_bloom_scan", LightStyle.Teal, At(0f, 0.65f)) } },
+                #endregion
+
+                #region Operations
                 // The burner under the Research Station's flask.
                 { ResearchCenterConfig.ID, new[] {
                     ("flame_bloom", LightStyle.Orange, At(0.55f, 1.45f)) } },
@@ -852,26 +930,59 @@ namespace OniTrueDarkness
                 { AdvancedResearchCenterConfig.ID, new[] {
                     ("screenjunk", LightStyle.Green,
                         At(-0.8f, 1.7f, -0.2f, 2.5f, 1f, 2.3f)) } },
-                // The screen of the Virtual Planetarium. The globe is left dark: the hat of the
-                // Duplicant sitting in it is light enough.
-                { DLC1CosmicResearchCenterConfig.ID, new[] {
-                    ("grid_fg", LightStyle.Green, At(1.05f, 0.9f)) } },
+                // The Materials Study Terminal's screen.
+                { NuclearResearchCenterConfig.ID, new[] {
+                    ("screen_fx", LightStyle.Green, At(1.65f, 2.35f)) } },
                 // The screen of the Orbital Data Collection Lab, and the sample it lights up.
                 { OrbitalResearchCenterConfig.ID, new[] {
                     ("green_bar", LightStyle.Green, At(-0.25f, 2.75f, 0.25f, 2.75f)),
                     ("glow_shimmer", LightStyle.Green, At(-0.85f, 1.9f)) } },
-                // The Materials Study Terminal's screen.
-                { NuclearResearchCenterConfig.ID, new[] {
-                    ("screen_fx", LightStyle.Green, At(1.65f, 2.35f)) } },
-                // The Crafting Station's welding beam, which is between two tiles.
-                { CraftingTableConfig.ID, new[] {
-                    ("beam_bloom", LightStyle.Orange, At(-0.25f, 1.2f, 0.25f, 1.2f)) } },
+                // The screen of the Virtual Planetarium. The globe is left dark: the hat of the
+                // Duplicant sitting in it is light enough.
+                { DLC1CosmicResearchCenterConfig.ID, new[] {
+                    ("grid_fg", LightStyle.Green, At(1.05f, 0.9f)) } },
                 // The Geotuner's screen.
                 { GeoTunerConfig.ID, new[] {
                     ("oscillatorthing_bloom", LightStyle.Green, At(1.5f, 1.5f)) } },
+                // The Crafting Station's welding beam, which is between two tiles.
+                { CraftingTableConfig.ID, new[] {
+                    ("beam_bloom", LightStyle.Orange, At(-0.25f, 1.2f, 0.25f, 1.2f)) } },
+                #endregion
+
+                #region Utilities
+                // The Space Heater's coil.
+                { SpaceHeaterConfig.ID, new[] {
+                    ("halo_bloom", LightStyle.DeepOrange, At(-0.5f, 1.3f, 0.5f, 1.3f)) } },
+                // The glow as Sweepy empties into its dock.
+                { SweepBotStationConfig.ID, new[] {
+                    ("glow", LightStyle.Green, At(-0.5f, 0.5f, 0.5f, 0.5f)) } },
+                #endregion
+
+                #region Automation
+                // The rings and lamps of the Automation Broadcaster and Receiver, one tile each.
+                { LogicInterasteroidSenderConfig.ID, new[] {
+                    ("on_glow", LightStyle.Green, At(0f, 0.7f)) } },
+                { LogicInterasteroidReceiverConfig.ID, new[] {
+                    ("on_glow", LightStyle.Green, At(0f, 0.5f)) } },
+                // The red panel on the Space Scanner, which flashes while it detects something.
+                { CometDetectorConfig.ID, new[] {
+                    ("meteor_flashing", LightStyle.Red, At(0.3f, 0.35f)) } },
+                #endregion
+
+                #region Shipping
+                // The scanner stripes of the Conveyor Meter, while items pass.
+                { SolidLimitValveConfig.ID, new[] {
+                    ("light_bloom_scan", LightStyle.Teal, At(0f, 0.65f)) } },
+                // The panel on the base of the Auto-Miner.
+                { AutoMinerConfig.ID, new[] {
+                    ("light_bloom", LightStyle.Yellow, At(-0.73f, 0.46f)) } },
+                #endregion
+
+                #region Rocket modules
                 // The Cartographic Module's screen, which is two tiles tall.
                 { ScannerModuleConfig.ID, new[] {
                     ("screen_light", LightStyle.Green, At(1.05f, 2.6f, 1.05f, 3.5f)) } },
+                #endregion
             };
 
         public static void Postfix(BuildingComplete __instance)
@@ -1152,10 +1263,12 @@ namespace OniTrueDarkness
         private static readonly Dictionary<string, Vector2[]> Astride =
             new Dictionary<string, Vector2[]>
             {
+                #region Power
                 { WoodGasGeneratorConfig.ID,
                     BuildingComplete_OnSpawn_Patch.At(-0.25f, 2.73f, 0.25f, 2.73f) },
                 { PeatGeneratorConfig.ID,
                     BuildingComplete_OnSpawn_Patch.At(1.04f, 1.75f, 1.04f, 2.25f) },
+                #endregion
             };
 
         public static void Postfix(Tinkerable __instance)

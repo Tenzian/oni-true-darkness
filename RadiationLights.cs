@@ -13,10 +13,15 @@ namespace OniTrueDarkness
     {
         private static readonly Dictionary<string, Vector2> Rings = new Dictionary<string, Vector2>
         {
+            #region Radiation
             { HighEnergyParticleRedirectorConfig.ID, new Vector2(0f, 0.57f) },
             { HEPBridgeTileConfig.ID, new Vector2(0.48f, 0.51f) },
+            #endregion
+
+            #region Insulated Radbolt Joint Plate mod
             // Sanchozz's Insulated Radbolt Joint Plate, in either of its two styles of art.
             { "HighEnergyParticleWallBridgeRedirector", new Vector2(-1f, 0.5f) },
+            #endregion
         };
 
         public static void Postfix(BuildingComplete __instance)

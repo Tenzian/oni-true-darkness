@@ -17,19 +17,24 @@ namespace OniTrueDarkness
         private static readonly Dictionary<string, Action<GameObject, KBatchedAnimController>>
             Buildings = new Dictionary<string, Action<GameObject, KBatchedAnimController>>
             {
+                #region Rocketry
                 { ClusterTelescopeConfig.ID, LightTelescope },
                 { ClusterTelescopeEnclosedConfig.ID, LightEnclosedTelescope },
-                { LaunchPadConfig.ID, LightRocketPlatform },
-                { MissileLauncherConfig.ID, LightMeteorBlaster },
-                { MissionControlClusterConfig.ID, LightMissionControl },
                 { MissionControlConfig.ID, LightMissionControl },
-                { OrbitalCargoModuleConfig.ID, LightOrbitalCargoModule },
-                { RailGunConfig.ID, LightInterplanetaryLauncher },
-                { ResearchClusterModuleConfig.ID, LightResearchModule },
+                { MissionControlClusterConfig.ID, LightMissionControl },
+                { LaunchPadConfig.ID, LightRocketPlatform },
                 { RoboPilotCommandModuleConfig.ID, LightRoboPilot },
-                { RoboPilotModuleConfig.ID, LightRoboPilot },
                 { RocketControlStationConfig.ID, LightControlStation },
+                { RailGunConfig.ID, LightInterplanetaryLauncher },
+                { MissileLauncherConfig.ID, LightMeteorBlaster },
+                #endregion
+
+                #region Rocket modules
+                { RoboPilotModuleConfig.ID, LightRoboPilot },
+                { OrbitalCargoModuleConfig.ID, LightOrbitalCargoModule },
                 { ScoutModuleConfig.ID, LightRoversModule },
+                { ResearchClusterModuleConfig.ID, LightResearchModule },
+                #endregion
             };
 
         public static void Postfix(BuildingComplete __instance)
