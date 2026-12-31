@@ -39,9 +39,7 @@ namespace OniTrueDarkness
         }
 
         /// <param name="halved">Half the brightness.</param>
-        /// <param name="faint">Half the colour strength.</param>
-        public static void Configure(
-            Light2D light, Color colour, bool halved = false, bool faint = false)
+        public static void Configure(Light2D light, Color colour, bool halved = false)
         {
             light.shape = LightShape.Circle;
             light.Range = LightStyle.Range;
@@ -49,7 +47,7 @@ namespace OniTrueDarkness
             light.Color = colour;
             // The overlay is what draws the rays.
             light.drawOverlay = false;
-            light.IntensityAnimation = LightStyle.Chosen.GaugeColourStrength * (faint ? 0.5f : 1f);
+            light.IntensityAnimation = LightStyle.Chosen.GaugeColourStrength;
         }
 
         /// <summary>Makes a disabled light at the base of the given object.</summary>

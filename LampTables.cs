@@ -14,8 +14,6 @@ namespace OniTrueDarkness
         Usual,
         // Half the brightness, for lights close enough together to add up.
         Halved,
-        // Half the colour strength as well, for a glow that hides what it is on.
-        Faded,
         // The other colours are taken away, as adding more cannot tint nearly white art.
         TakesColour,
     }
@@ -46,9 +44,9 @@ namespace OniTrueDarkness
 
         public void Treat(StateLight light)
         {
-            if (Look == Look.Halved || Look == Look.Faded)
+            if (Look == Look.Halved)
             {
-                light.Halve(strengthToo: Look == Look.Faded);
+                light.Halve();
             }
             else if (Look == Look.TakesColour)
             {
@@ -288,9 +286,10 @@ namespace OniTrueDarkness
                 { SpiceGrinderConfig.ID, new Lamp[] {
                     (LightStyle.Teal, Running, At(-0.17f, 2.14f)) } },
                 // The small green and orange lamps on the Dehydrator's base, which share one light,
-                // and the glow over the food in its window.
+                // of no colour as any colour turns both pale, and the glow over the food in its
+                // window.
                 { FoodDehydratorConfig.ID, new Lamp[] {
-                    (LightStyle.Yellow, Running, At(-0.05f, 0.45f)),
+                    (LightStyle.NoGlow, Running, At(-0.05f, 0.45f)),
                     (LightStyle.Yellow, new[] { "working_loop" },
                         At(-0.9f, 1.6f, -0.9f, 2.3f)) } },
                 #endregion

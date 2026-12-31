@@ -30,7 +30,6 @@ namespace OniTrueDarkness
         private Vector2? pinned;
         private Func<Vector3> tracked;
         private bool halved;
-        private bool faint;
         private float taken;
         private float takenOff;
         private Action<Light2D> restyle;
@@ -96,11 +95,9 @@ namespace OniTrueDarkness
         }
 
         /// <summary>For a light in a cluster, to be given half the brightness.</summary>
-        /// <param name="strengthToo">Halves the colour strength as well.</param>
-        public StateLight Halve(bool strengthToo = false)
+        public StateLight Halve()
         {
             halved = true;
-            faint = strengthToo;
             return this;
         }
 
@@ -229,7 +226,7 @@ namespace OniTrueDarkness
             Color shone = share > 0f ? Against(colour, Amount(colour) * share) : colour;
             if (!lamp.enabled)
             {
-                LightKit.Configure(lamp, shone, halved, faint);
+                LightKit.Configure(lamp, shone, halved);
                 if (point)
                 {
                     LightKit.AsGlow(lamp, rays: share <= 0f);
