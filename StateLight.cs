@@ -287,9 +287,10 @@ namespace OniTrueDarkness
         {
             int count = Math.Max(1, tiles.Length);
             // A tile gets half as much again from a lit tile beside it, and a quarter from one
-            // across a corner, so each of two or four tiles is given less to come to the same.
+            // across a corner, so each of two or four tiles is given less to come to the same. The
+            // game rounds each share down, so that of a pair is rounded up.
             int lux = count == 4 ? brightness * 4 / 9
-                : count == 2 ? brightness * 2 / 3
+                : count == 2 ? (brightness * 2 + 2) / 3
                 : brightness;
             while (spread.Count < count)
             {

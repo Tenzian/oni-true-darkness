@@ -16,8 +16,8 @@ namespace OniTrueDarkness
         Halved,
         // The other colours are taken away, as adding more cannot tint nearly white art.
         TakesColour,
-        // Twice the brightness of a point lamp, for impressive Gravitas technology.
-        Doubled,
+        // A point lamp bright enough to make its tiles Well Lit, for impressive Gravitas technology.
+        WellLit,
     }
 
     // One lamp or glow of the table, as made by its Point and Diffuse. But marks one that differs
@@ -53,9 +53,9 @@ namespace OniTrueDarkness
             {
                 light.TakeAway();
             }
-            else if (Look == Look.Doubled)
+            else if (Look == Look.WellLit)
             {
-                light.Brighten(2 * LightStyle.VeryDim);
+                light.Brighten(1000);
             }
         }
     }
@@ -448,9 +448,9 @@ namespace OniTrueDarkness
                 // glow around while it runs. They bob, and each is drawn across two tiles.
                 { MassiveHeatSinkConfig.ID, new[] {
                     Point("crystal1", LightStyle.Magenta, Working, At(-1.54f, 1.5f, -1.54f, 2.4f))
-                        .But(Look.Doubled),
+                        .But(Look.WellLit),
                     Point("crystal2", LightStyle.Magenta, Working, At(1.48f, 1.5f, 1.48f, 2.4f))
-                        .But(Look.Doubled) } },
+                        .But(Look.WellLit) } },
                 // The crystal of the Temporal Tear Opener, which glows once it can take radbolts.
                 { TemporalTearOpenerConfig.ID, new[] {
                     Diffuse(LightStyle.Magenta,
