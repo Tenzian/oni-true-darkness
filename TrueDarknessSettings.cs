@@ -79,11 +79,6 @@ namespace OniTrueDarkness
         [JsonProperty]
         public int HatRange { get; set; }
 
-        [Option("Hat colour strength", "How strongly the orange glow of skill hats is drawn, where 1 is as the game draws it. Does not change the lux. Applies the next time a colony is loaded.", "Hats", Format = "F1")]
-        [Limit(0, 8)]
-        [JsonProperty]
-        public float HatColourStrength { get; set; }
-
         #endregion
 
         #region Gauges
@@ -124,7 +119,6 @@ namespace OniTrueDarkness
             FadeSeconds = 0.4f;
             DarkPenalty = 30;
             HatRange = 4;
-            HatColourStrength = 2f;
             GaugeColourStrength = 2f;
             RobotRange = 2;
             RobotColourStrength = 2f;
