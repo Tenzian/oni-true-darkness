@@ -332,12 +332,16 @@ namespace OniTrueDarkness
         }
 
         // Red and blue count for so little towards brightness that taking much away adds enough of
-        // them to flood the black lines about the lamp.
+        // them to flood the black lines about the lamp. Red takes away least, as more turns a red
+        // lamp a purer red than the game's art has.
         private static float Amount(Color colour)
         {
-            return colour == LightStyle.Red || colour == LightStyle.DimRed || colour == LightStyle.Blue
-                ? 1.5f
-                : 2.5f;
+            if (colour == LightStyle.Red)
+            {
+                return 0.75f;
+            }
+
+            return colour == LightStyle.DimRed || colour == LightStyle.Blue ? 1.5f : 2.5f;
         }
 
         // The game adds its lights together, so a colour below zero takes that colour away. The
