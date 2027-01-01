@@ -35,6 +35,9 @@ namespace OniTrueDarkness
         // The tiles of a point lamp, or a place for each light of a diffuse glow.
         public Vector2[] Places;
         public Look Look;
+        // For a lamp whose colour follows the building's state, in place of Colour and LitIn: the
+        // animations in which it shows each. It is unlit in the others.
+        public (string[] LitIn, Color Colour)[] States;
 
         public Lamp But(Look look)
         {
@@ -69,7 +72,7 @@ namespace OniTrueDarkness
     // indicator lamps are point lamps, whose rays follow their sprite if they have one. Fires,
     // windows, screens and other soft glows are diffuse. The lights are steady where the art
     // pulses.
-    public static class LampTable
+    public static partial class LampTable
     {
         private static readonly string[] Working = { "working_pre", "working_loop", "working_pst" };
         // For art that starts to glow only as working_pre ends.
@@ -102,7 +105,7 @@ namespace OniTrueDarkness
         // The lamps of each building, in build menu order and then by name. A point lamp has a
         // tile, or two on a border, or four on a corner, and a diffuse glow a light for each tile
         // that it reaches. Places are in tiles from the origin of the art, which others need not
-        // share.
+        // share. The lamps of Ronivan's Legacy are in a file of their own.
         private static readonly Dictionary<string, Lamp[]>
             Lamps = new Dictionary<string, Lamp[]>
             {
@@ -481,9 +484,11 @@ namespace OniTrueDarkness
                 #endregion
             };
 
+        private static readonly Dictionary<string, Lamp[]> RonivanLamps = RonivanLegacyLamps();
+
         public static void Add(GameObject owner, KBatchedAnimController anim, string id)
         {
-            if (!Lamps.TryGetValue(id, out var lamps))
+            if (!Lamps.TryGetValue(id, out var lamps) && !RonivanLamps.TryGetValue(id, out lamps))
             {
                 return;
             }
@@ -492,6 +497,13 @@ namespace OniTrueDarkness
             {
                 Color Colour()
                 {
+                    if (lamp.States != null)
+                    {
+                        // Where no state matches, the default colour is Color.clear.
+                        return lamp.States.FirstOrDefault(
+                            state => state.LitIn.Any(name => anim.currentAnim == name)).Colour;
+                    }
+
                     bool lit = lamp.LitIn != null
                         ? lamp.LitIn.Any(name => anim.currentAnim == name)
                         // The Data Miner's lamp is drawn even while it is off.
@@ -531,6 +543,12 @@ namespace OniTrueDarkness
             return new Lamp { Colour = colour, Sprite = sprite, Places = places };
         }
 
+        private static Lamp Diffuse(
+            Vector2[] places, params (string[] LitIn, Color Colour)[] states)
+        {
+            return new Lamp { Places = places, States = states };
+        }
+
         private static Lamp Point(Color colour, string[] litIn, Vector2[] tiles)
         {
             Lamp lamp = Diffuse(colour, litIn, tiles);
@@ -549,6 +567,13 @@ namespace OniTrueDarkness
         {
             Lamp lamp = Point(colour, litIn, tiles);
             lamp.Sprite = sprite;
+            return lamp;
+        }
+
+        private static Lamp Point(Vector2[] tiles, params (string[] LitIn, Color Colour)[] states)
+        {
+            Lamp lamp = Diffuse(tiles, states);
+            lamp.IsPoint = true;
             return lamp;
         }
     }

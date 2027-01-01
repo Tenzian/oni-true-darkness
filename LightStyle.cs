@@ -45,7 +45,8 @@ namespace OniTrueDarkness
         // For red over nearly white art, where Red floods it: dimmer, and a little towards yellow.
         public static readonly Color DimRed = new Color(0.45f, 0.2f, 0.1f, 1f);
         public static readonly Color Green = new Color(0.2f, 0.8f, 0.2f, 1f);
-        // For a green lamp that looks too green when the other colours are taken away.
+        // For yellow-green art, and for a green lamp that looks too green when the other colours are
+        // taken away.
         public static readonly Color Lime = new Color(0.5f, 0.8f, 0.2f, 1f);
         public static readonly Color Magenta = new Color(0.9f, 0.2f, 0.8f, 1f);
         // Gives lux, which lifts the darkness, but draws nothing over the art. Color.clear would

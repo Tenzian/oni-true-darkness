@@ -397,6 +397,59 @@ namespace OniTrueDarkness
                 { (MorbRoverMakerConfig.ID, "meter_germs"), ("meter_germs_fill", LightStyle.Green) },
                 { (MorbRoverMakerConfig.ID, "meter_robot"), ("meter_robot_fill", LightStyle.Blue) },
                 #endregion
+
+                #region Ronivan's Legacy mod
+                // The Eco Diesel Generator's bar, which is not the sprite that its art leads with.
+                { ("Biochemistry_BiodieselGenerator", "meter"), ("meter_level", LightStyle.Lime) },
+                // The Custom Gas Generator's tube, amber where the art it copies is pink.
+                { ("CustomMethaneGenerator", "meter"), ("energy meter", LightStyle.Orange) },
+                // The Custom Steam Turbine's ring, green at any output.
+                { ("CustomSteamGenerator", "meter"), ("meter_level", LightStyle.Green) },
+                // The Voloxidation Calcinator's bar, green at any level.
+                { ("HepCalcinator", "meter"), ("meter_level", LightStyle.Green) },
+                #endregion
+            };
+
+        // Gauges whose colour changes with their level in a way of their own.
+        private static readonly Dictionary<(Tag Building, string Meter),
+                (string Symbol, Func<float, Color> Colour, bool OneColour)>
+            LevelGauges = new Dictionary<(Tag, string), (string, Func<float, Color>, bool)>
+            {
+                #region Ronivan's Legacy mod
+                // The bar of the mod's powered fridges.
+                { ("FridgePod", "meter"), ("meter_fill", FridgeColour, true) },
+                { ("HightechBigFridge", "meter"), ("meter_fill", FridgeColour, true) },
+                { ("HightechSmallFridge", "meter"), ("meter_fill", FridgeColour, true) },
+                // The same bar on its cabinets and Storage Pod, which has no orange.
+                { ("CabinetFrozen", "meter"), ("meter_fill", CabinetColour, true) },
+                { ("CabinetNormal", "meter"), ("meter_fill", CabinetColour, true) },
+                { ("StoragePod", "meter"), ("meter_fill", CabinetColour, true) },
+                // The Household Fridge's gauge, each part of which has its own colour.
+                { ("AIO_FridgeLarge", "meter"), ("meter_level",
+                    level => level < 0.4f ? LightStyle.Teal
+                        : level < 0.75f ? LightStyle.Yellow
+                        : LightStyle.Orange,
+                    false) },
+                // The ring of pips on the Heavy-Duty Loader.
+                { ("HPA_InBox", "meter"), ("gauge_bg",
+                    level => level < 0.36f ? LightStyle.Green
+                        : level < 0.7f ? LightStyle.Yellow
+                        : LightStyle.Red,
+                    true) },
+                // The Selective Arc-Furnace's bar, red when full.
+                { ("Chemical_SelectiveArcFurnace", "meter"), ("meter_fill",
+                    level => level < 0.99f ? LightStyle.Cyan : LightStyle.Red,
+                    true) },
+                // The coolant arc of the Advanced Metal Refinery.
+                { ("Chemical_AdvancedMetalRefinery", "meter_coolant"), ("meter_level",
+                    level => level < 0.23f ? LightStyle.Red
+                        : level < 0.71f ? LightStyle.Yellow
+                        : level < 0.99f ? LightStyle.Green
+                        : LightStyle.Blue,
+                    true) },
+                // The temperature of the ABWR Reactor, banded as the Research Reactor's is.
+                { ("LightReactor", "meter_temperature"), ("meter_level", BandColour, false) },
+                #endregion
             };
 
         public static void Postfix(
@@ -449,6 +502,15 @@ namespace OniTrueDarkness
                 building_controller.gameObject.AddOrGet<GaugeLights>().Add(
                     __instance.meterController, named.Symbol, level => named.Colour,
                     darkWhenEmpty: true, oneLight: onSuitDock);
+                return;
+            }
+
+            if (LevelGauges.TryGetValue(
+                    (building_controller.PrefabID(), meter_animation), out var banded))
+            {
+                building_controller.gameObject.AddOrGet<GaugeLights>().Add(
+                    __instance.meterController, banded.Symbol, banded.Colour,
+                    darkWhenEmpty: true, oneColour: banded.OneColour);
                 return;
             }
 
@@ -562,6 +624,7 @@ namespace OniTrueDarkness
             // Pitcher Pump or bottle emptier only the bottle filling up. The Ice Liquefier's two
             // show the water in its kettle and its bottle.
             if (lit == null
+                || building_controller.PrefabID() == "CustomSolarPanel"
                 || building_controller.PrefabID() == WideFarmTileConfig.ID
                 || building_controller.PrefabID() == IceKettleConfig.ID
                 || building_controller.TryGetComponent<LiquidPumpingStation>(out _)
@@ -583,6 +646,18 @@ namespace OniTrueDarkness
                 oneColour: building_controller.TryGetComponent<SteamTurbine>(out _)
                     || building_controller.TryGetComponent<TravelTubeEntrance>(out _),
                 covered: lit == "meter_color");
+        }
+
+        private static Color CabinetColour(float level)
+        {
+            return level < 0.49f ? LightStyle.Green
+                : level < 0.81f ? LightStyle.Yellow
+                : LightStyle.Red;
+        }
+
+        private static Color FridgeColour(float level)
+        {
+            return level < 0.99f && level >= 0.81f ? LightStyle.Orange : CabinetColour(level);
         }
 
         /// <summary>The colour of a banded level gauge: green, then yellow, then red.</summary>
