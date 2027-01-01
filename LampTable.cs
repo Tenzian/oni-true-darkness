@@ -471,6 +471,14 @@ namespace OniTrueDarkness
                 { "PowerTransformer2MW", new[] {
                     Diffuse(LightStyle.Yellow, Working, At(-1.03f, 1.46f, 1.04f, 0.45f)) } },
                 #endregion
+
+                #region Resource Count Sensor mod
+                // The mod's sensor wears the Germ Sensor's art, and is lit as that is: green while
+                // it sends a green signal and red while not. It is no Switch, so has its place here.
+                { "ResourceCountSensor", new[] {
+                    Diffuse(LightStyle.Green, new[] { "on_pre", "on_loop" }, At(0f, 0.5f)),
+                    Diffuse(LightStyle.Red, new[] { "on_pst", "off" }, At(0f, 0.5f)) } },
+                #endregion
             };
 
         public static void Add(GameObject owner, KBatchedAnimController anim, string id)
