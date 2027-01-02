@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -78,6 +79,36 @@ namespace OniTrueDarkness
 
             light.enabled = true;
             light.FullRefresh();
+        }
+    }
+
+    #endregion
+
+    #region Power to light by
+
+    public static class PowerSupply
+    {
+        /// <summary>
+        /// Gives whether a building that needs electricity has none, to be asked as often as needed.
+        /// Peter Han's Airlock Door works on from a charge of its own when its circuit is dead, so
+        /// it has none only once that has run out too.
+        /// </summary>
+        /// <param name="consumer">Null for a building that needs no electricity.</param>
+        public static Func<bool> Lacking(EnergyConsumer consumer)
+        {
+            if (consumer == null)
+            {
+                return () => false;
+            }
+
+            Component airlock = consumer.GetComponent("AirlockDoor");
+            if (airlock == null)
+            {
+                return () => !consumer.IsPowered;
+            }
+
+            var charge = Traverse.Create(airlock).Property<float>("EnergyAvailable");
+            return () => !consumer.IsPowered && charge.Value <= 0f;
         }
     }
 

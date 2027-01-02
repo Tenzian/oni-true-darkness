@@ -33,7 +33,7 @@ namespace OniTrueDarkness
         private float taken;
         private float takenOff;
         private Action<Light2D> restyle;
-        private EnergyConsumer power;
+        private Func<bool> unpowered;
         private bool point;
         private int brightness = LightStyle.VeryDim;
         private Vector2[] tiles;
@@ -183,14 +183,14 @@ namespace OniTrueDarkness
         {
             base.OnSpawn();
             // A gauge's object is a child of its building, whose power it goes by.
-            power = GetComponentInParent<EnergyConsumer>();
+            unpowered = PowerSupply.Lacking(GetComponentInParent<EnergyConsumer>());
         }
 
         // On the game's render tick, which keeps a light in step with an object that moves.
         public void RenderEveryTick(float dt)
         {
             bool on = isOn();
-            Color colour = power != null && !power.IsPowered ? Color.clear
+            Color colour = unpowered != null && unpowered() ? Color.clear
                 : on ? onColour()
                 : offColour;
             Vector2 place = on ? onPlace : offPlace;

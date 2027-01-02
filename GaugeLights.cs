@@ -46,7 +46,7 @@ namespace OniTrueDarkness
         }
 
         private readonly List<Gauge> gauges = new List<Gauge>();
-        private EnergyConsumer power;
+        private Func<bool> unpowered;
 
         /// <param name="colourAt">Color.clear leaves the gauge unlit.</param>
         public void Add(
@@ -103,12 +103,12 @@ namespace OniTrueDarkness
 
         private void Start()
         {
-            power = GetComponent<EnergyConsumer>();
+            unpowered = PowerSupply.Lacking(GetComponent<EnergyConsumer>());
         }
 
         private void LateUpdate()
         {
-            bool unpowered = power != null && !power.IsPowered;
+            bool dark = unpowered();
             for (int i = gauges.Count - 1; i >= 0; i--)
             {
                 Gauge gauge = gauges[i];
@@ -128,7 +128,7 @@ namespace OniTrueDarkness
                 // as a sliver, so the position of the gauge has to be checked too.
                 Matrix2x3 sprite = gauge.Anim.GetSymbolLocalTransform(gauge.Symbol, out bool inFrame);
                 float level = gauge.Anim.GetPositionPercent();
-                bool on = !unpowered && inFrame && gauge.Anim.enabled
+                bool on = !dark && inFrame && gauge.Anim.enabled
                     && gauge.Anim.gameObject.activeSelf
                     && !(gauge.DarkWhenEmpty && level <= 0f) && gauge.ColourAt(level) != Color.clear;
                 if (!on)

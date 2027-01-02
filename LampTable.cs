@@ -90,15 +90,16 @@ namespace OniTrueDarkness
 
         // The lamp on each of the two doors of Peter Han's Airlock Door. A lamp slides out of
         // sight as its door opens, so it is unlit until that door has closed again, while the
-        // other door's stays red. Both are unlit with no power, though the art is red then.
+        // other door's stays red. Both are red while the door is out of use, as while it charges, and
+        // dark only once it has neither mains power nor charge.
         private static readonly Lamp[] AirlockLamps =
         {
             Diffuse(LightStyle.Green, new[] { "idle" }, At(-0.99f, 1.5f)),
             Diffuse(LightStyle.Green, new[] { "idle" }, At(0.99f, 1.5f)),
             // The left door's lamp, then the right's.
-            Diffuse(LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst", "vacuum",
+            Diffuse(LightStyle.Red, new[] { "off", "locked_pre", "locked", "locked_pst", "vacuum",
                 "open_right", "exit_right", "static_right", "close_right" }, At(-0.99f, 1.5f)),
-            Diffuse(LightStyle.Red, new[] { "locked_pre", "locked", "locked_pst", "vacuum",
+            Diffuse(LightStyle.Red, new[] { "off", "locked_pre", "locked", "locked_pst", "vacuum",
                 "open_left", "exit_left", "static_left", "close_left" }, At(0.99f, 1.5f)),
         };
 
